@@ -229,7 +229,7 @@ page 3 (
                 select ora_budapest as ORA,
                        feed_type as FEED,
                        sikeresek as SIKERES,
-                       percek_lefedve as "Perc lefedve"
+                       percek_lefedve as PERC_LEFEDVE
                 from kfg_vw_quality_gaps
                 order by ora desc
                 fetch first 50 rows only
