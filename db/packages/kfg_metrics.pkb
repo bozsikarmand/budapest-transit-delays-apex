@@ -226,6 +226,32 @@ create or replace package body kfg_metrics as
   end build_missing_trips;
 
   -- --------------------------------------------------------------------------
+  -- Megalloszantu napi kesesaggregatum
+  -- --------------------------------------------------------------------------
+  procedure build_stop_day(p_day in date default null) is
+  begin
+    delete from kfg_agg_stop_day
+    where p_day is null or nap = p_day;
+
+    insert into kfg_agg_stop_day (
+      route_id, nap, stop_id, obs_count,
+      avg_keses_s, median_keses_s, p90_keses_s, pct_gt5)
+    select d.route_id,
+           d.nap,
+           d.stop_id,
+           count(*),
+           round(avg(d.keses_mp), 1),
+           percentile_cont(0.5) within group (order by d.keses_mp),
+           percentile_cont(0.9) within group (order by d.keses_mp),
+           round(avg(case when d.keses_mp > 300 then 100 else 0 end), 1)
+    from kfg_vw_dep_delay_obs d
+    where (p_day is null or d.nap = p_day)
+      and d.route_id in (select route_id from kfg_chosen_route)
+    group by d.route_id, d.nap, d.stop_id;
+    commit;
+  end build_stop_day;
+
+  -- --------------------------------------------------------------------------
   -- Minden aggregacio ujraepitese (+ retencio)
   -- --------------------------------------------------------------------------
   procedure build_all is
@@ -233,6 +259,7 @@ create or replace package body kfg_metrics as
     build_route_hourly;
     build_headway;
     build_missing_trips;
+    build_stop_day;
     purge_old_data;
   end build_all;
 

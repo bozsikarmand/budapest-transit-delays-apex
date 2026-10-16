@@ -32,3 +32,18 @@ create table kfg_agg_missing (
   obs_count       integer default 0 not null,   -- TU sorok száma az órában
   constraint kfg_agg_missing_pk primary key (route_id, nap, ora)
 );
+
+-- Megalloszentu NAPI kesesaggregatum: a "hol keletkezik a keses" elemzes
+-- orokre megmarad (a perc-szintu STU csak 3 orat el), merete kicsi:
+-- ~12 vonal x ~500 megallo x nap = par ezer sor/nap
+create table kfg_agg_stop_day (
+  route_id     varchar2(64) not null,
+  nap          date         not null,
+  stop_id      varchar2(64) not null,
+  obs_count    integer default 0 not null,
+  avg_keses_s  number,
+  median_keses_s number,
+  p90_keses_s  number,
+  pct_gt5      number,
+  constraint kfg_agg_stop_day_pk primary key (route_id, nap, stop_id)
+);

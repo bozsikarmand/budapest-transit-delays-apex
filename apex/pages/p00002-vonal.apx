@@ -147,14 +147,14 @@ page 2 (
             sqlQuery:
                 ```sql
                 select st.stop_name as MEGALLO,
-                       count(*) as MEGFIGYELESEK,
-                       round(avg(d.keses_mp)/60, 1) as ATLAG_KES_PERC,
-                       round(avg(case when d.keses_mp > 300 then 100 else 0 end), 1) as PCT_GT5
-                from kfg_vw_dep_delay_obs d
-                join kfg_st_stop st on st.stop_id = d.stop_id
-                where d.route_id = :P2_VONAL
-                  and d.nap = trunc(sysdate)
-                group by st.stop_name
+                       a.obs_count as MEGFIGYELESEK,
+                       round(a.avg_keses_s/60, 1) as ATLAG_KES_PERC,
+                       round(a.median_keses_s/60, 1) as MEDIAN_KES_PERC,
+                       round(a.pct_gt5, 1) as PCT_GT5
+                from kfg_agg_stop_day a
+                join kfg_st_stop st on st.stop_id = a.stop_id
+                where a.route_id = :P2_VONAL
+                  and a.nap = trunc(sysdate)
                 order by 3 desc
                 fetch first 30 rows only
                 ```
@@ -203,8 +203,19 @@ page 2 (
             }
         )
 
-        column PCT_GT5 (
+        column MEDIAN_KES_PERC (
             reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Medián késés (perc)
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        column PCT_GT5 (
+            reportColumnQueryId: 5
             derivedColumn: N
             heading {
                 heading: >5 perc (%)

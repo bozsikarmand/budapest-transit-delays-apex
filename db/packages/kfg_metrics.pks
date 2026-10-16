@@ -23,5 +23,9 @@ create or replace package kfg_metrics as
   -- Tervezett vs. megfigyelt jaratok (vonal+ora): torol + ujraepiti a napot
   procedure build_missing_trips(p_day in date default null);
 
+  -- Megalloszantu napi kesesaggregatum (a vonal-oldali "hol keletkezik" elemzes
+  -- orokre megmarado resze)
+  procedure build_stop_day(p_day in date default null);
+
 end kfg_metrics;
 /
