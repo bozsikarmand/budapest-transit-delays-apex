@@ -1,0 +1,259 @@
+page 1 (
+    name: Áttekintő
+    alias: HOME
+    title: Áttekintő
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region bevezeto (
+        name: Mi ez?
+        title: Késésfigyelő
+        type: staticContent
+        source {
+            htmlCode: A rendszer percenként gyűjti a budapesti közösségi közlekedés valós idejű adatait (BKK GTFS-RT), és azt mutatja meg, hogy <b>melyik vonalon, mikor romlik el a menetrend</b> - és mennyi plusz várakozást jelent ez az utasnak. Adatforrás: BKK Zrt., CC BY 4.0.
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/hero
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region pontszam-magyarazat (
+        name: Pontszám magyarázat
+        type: staticContent
+        source {
+            htmlCode: <b>Reliability pontszám (0-100):</b> 100 = minden járat pontos indul. A levonás két tényezőből adódik - átlagos késés (max. 50 pont) és az 5 percnél nagyobb késések aránya (max. 50 pont). A mutató definíciója a MODSZERTAN.md-ben.
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region pontszam-chart (
+        name: Vonali pontosság ma
+        title: Megbízhatósági pontszám vonalanként (ma)
+        type: chart
+        layout {
+            sequence: 30
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        chart {
+            type: bar
+        }
+        legend {
+            show: false
+        }
+
+        axis x (
+            identification {
+                name: x
+                title: Vonal
+            }
+        )
+
+        axis y (
+            identification {
+                name: y
+                title: Pontszám
+            }
+            value {
+                min: 0
+                max: 100
+            }
+        )
+
+        series pontszam (
+            name: Pontszám
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select r.route_short_name as vonal,
+                           kfg_metrics.reliability_score(a.route_id, a.nap) as pontszam
+                    from kfg_agg_route_hour a
+                    join kfg_st_route r on r.route_id = a.route_id
+                    where a.nap = trunc(sysdate)
+                    group by r.route_short_name, a.route_id, a.nap
+                    order by pontszam desc
+                    ```
+            }
+            columnMapping {
+                label: VONAL
+                value: PONTSZAM
+            }
+        )
+
+    )
+
+    region pontszam-mondat (
+        name: Pontszám mondat
+        type: staticContent
+        source {
+            htmlCode: Ez a grafikon azt mutatja, hogy a mai napon melyik vonal áll legközelebb a menetrendjéhez - minél magasabb az oszlop, annál megbízhatóbb a vonal.
+        }
+        layout {
+            sequence: 40
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region vonal-tablazat (
+        name: Vonali adatok ma
+        title: Vonalankénti összesítés (ma)
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select r.route_short_name as VONAL,
+                       sum(a.obs_count) as MEGFIGYELESEK,
+                       sum(a.tu_count) as JARAT_MEGFIGYELESEK,
+                       round(avg(a.median_dep_delay)/60, 1) as ATLAG_MEDIAN_PERC,
+                       round(avg(a.p90_dep_delay)/60, 1) as ATLAG_P90_PERC,
+                       round(avg(a.pct_dep_gt5), 1) as PCT_GT5
+                from kfg_agg_route_hour a
+                join kfg_st_route r on r.route_id = a.route_id
+                where a.nap = trunc(sysdate)
+                group by r.route_short_name
+                order by 4 desc
+                ```
+        }
+        layout {
+            sequence: 50
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        column VONAL (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Vonal
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column MEGFIGYELESEK (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Megfigyelések (db)
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column JARAT_MEGFIGYELESEK (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Járat-megfigyelések
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column ATLAG_MEDIAN_PERC (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Átlagos medián késés (perc)
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        column ATLAG_P90_PERC (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Átlagos P90 késés (perc)
+            }
+            layout {
+                sequence: 5
+            }
+        )
+
+        column PCT_GT5 (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: >5 perc késés (%)
+            }
+            layout {
+                sequence: 6
+            }
+        )
+
+        reportLayout {
+            numberOfRows: 50
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region tablazat-mondat (
+        name: Táblázat mondat
+        type: staticContent
+        source {
+            htmlCode: A táblázat ugyanazokat a vonalakat sorolja ki számszerűen - minden szám mögött ennyi megfigyelés áll, így látható, mennyire megbízható az adat.
+        }
+        layout {
+            sequence: 60
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+)

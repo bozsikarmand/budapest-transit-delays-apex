@@ -1,0 +1,272 @@
+page 2 (
+    name: Vonal részletesen
+    alias: VONAL
+    title: Vonal részletesen
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region szuro (
+        name: Szűrő
+        title: Válassz vonalat
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P2_VONAL (
+        type: selectList
+        label {
+            label: Vonal
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @vonalak
+        }
+        layout {
+            sequence: 10
+            region: @szuro
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region ora-chart (
+        name: Óránkénti késés
+        title: Indulási késés az óra folyamán (perc, medián - ma)
+        type: chart
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        chart {
+            type: line
+        }
+        legend {
+            show: false
+        }
+
+        axis x (
+            identification {
+                name: x
+                title: Óra
+            }
+        )
+
+        axis y (
+            identification {
+                name: y
+                title: Medián késés (perc)
+            }
+            value {
+                min: 0
+            }
+        )
+
+        series keses (
+            name: Medián késés (perc)
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select a.ora as ora,
+                           round(a.median_dep_delay/60, 1) as keses_perc
+                    from kfg_agg_route_hour a
+                    where a.route_id = :P2_VONAL
+                      and a.nap = trunc(sysdate)
+                    order by a.ora
+                    ```
+            }
+            columnMapping {
+                label: ORA
+                value: KESES_PERC
+            }
+        )
+
+    )
+
+    region ora-mondat (
+        name: Óra mondat
+        type: staticContent
+        source {
+            htmlCode: Ez a görbe mutatja, hogyan alakult a kiválasztott vonal indulási pontossága a nap óráiban - a csúcsoknál többet kellett várni a járatokra.
+        }
+        layout {
+            sequence: 30
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region megallo-report (
+        name: Megállónkénti késés
+        title: Hol késnek a járatok? (ma, megállónként)
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select st.stop_name as MEGALLO,
+                       count(*) as MEGFIGYELESEK,
+                       round(avg(d.keses_mp)/60, 1) as ATLAG_KES_PERC,
+                       round(avg(case when d.keses_mp > 300 then 100 else 0 end), 1) as PCT_GT5
+                from kfg_vw_dep_delay_obs d
+                join kfg_st_stop st on st.stop_id = d.stop_id
+                where d.route_id = :P2_VONAL
+                  and d.nap = trunc(sysdate)
+                group by st.stop_name
+                order by 3 desc
+                fetch first 30 rows only
+                ```
+        }
+        layout {
+            sequence: 40
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        column MEGALLO (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Megálló
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column MEGFIGYELESEK (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Megfigyelések
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column ATLAG_KES_PERC (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Átlagos késés (perc)
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column PCT_GT5 (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: >5 perc (%)
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        reportLayout {
+            numberOfRows: 30
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region megallo-mondat (
+        name: Megálló mondat
+        type: staticContent
+        source {
+            htmlCode: A lista azokat a megállókat sorolja, ahol a járatok átlagosan a legtöbbet késtek ma - a késés halmozódása jelzi, hol keletkezik a probléma a vonal mentén.
+        }
+        layout {
+            sequence: 50
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    dynamicAction vonal-valtas (
+        name: Vonal váltás - frissítés
+        execution {
+            sequence: 10
+        }
+        when {
+            event: change
+            selectionType: items
+            items: P2_VONAL
+        }
+
+        action frissit-ora (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @ora-chart
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action frissit-megallo (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @megallo-report
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)

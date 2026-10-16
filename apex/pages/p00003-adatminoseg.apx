@@ -1,0 +1,348 @@
+page 3 (
+    name: Adatminőség
+    alias: MINOSEG
+    title: Adatminőség
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region bevezeto (
+        name: Minőség bevezető
+        type: staticContent
+        source {
+            htmlCode: Ez az oldal azt mutatja, hogy a gyűjtő <b>tényleg folyamatosan fut-e</b> - óránként hány lekérdezés sikerült, mennyi jármű és járat látszott, és hol vannak lyukak az adatban.
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region fetch-ora (
+        name: Lekérdezések óránként
+        title: Lekérdezések és sikeresség óránként
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select to_char(ora, 'yyyy-mm-dd hh24:mi') as ORA,
+                       feed_type as FEED,
+                       lekerdezesek as LEKERDEZESEK,
+                       sikeresek as SIKERES,
+                       hibasak as HIBAS,
+                       percek_lefedve as PERC_LEFEDVE,
+                       atlag_meret_b as ATLAG_MERET
+                from kfg_vw_quality_hourly
+                order by ora desc, feed_type
+                fetch first 100 rows only
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        column ORA (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Óra
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column FEED (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Feed
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column LEKERDEZESEK (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Lekérdezések
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column SIKERES (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Sikeres
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        column HIBAS (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Hibás
+            }
+            layout {
+                sequence: 5
+            }
+        )
+
+        column PERC_LEFEDVE (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Perc lefedve
+            }
+            layout {
+                sequence: 6
+            }
+        )
+
+        column ATLAG_MERET (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            heading {
+                heading: Átlag méret (B)
+            }
+            layout {
+                sequence: 7
+            }
+        )
+
+        reportLayout {
+            numberOfRows: 100
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region fetch-mondat (
+        name: Fetch mondat
+        type: staticContent
+        source {
+            htmlCode: A táblázat szerint óránként kb. 60 sikeres lekérdezésnek kell lennie feed-típusonként - ha a „Perc lefedve" jóval kevesebb, vagy a „Hibás" nem nulla, ott a gyűjtő akadozott (és a következő percben magától helyreállt).
+        }
+        layout {
+            sequence: 30
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region megfigyeles-ora (
+        name: Megfigyelések óránként
+        title: Látott járművek és járatok óránként
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select to_char(ora, 'yyyy-mm-dd hh24:mi') as ORA,
+                       mi as TIPUS,
+                       db as DARAB
+                from kfg_vw_quality_obs_hourly
+                order by ora desc, mi
+                fetch first 100 rows only
+                ```
+        }
+        layout {
+            sequence: 40
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        column ORA (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Óra
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column TIPUS (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Típus
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column DARAB (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Darab
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        reportLayout {
+            numberOfRows: 100
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region megfigyeles-mondat (
+        name: Megfigyelés mondat
+        type: staticContent
+        source {
+            htmlCode: Itt az látható, hogy az adatban tényleg megjelentek-e a járművek és járatok - ha egy órában nulla a járműszám, az nem a gyűjtő hibája, hanem éjszakai csend (vagy feed-probléma).
+        }
+        layout {
+            sequence: 50
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region lyukak (
+        name: Lyukak
+        title: Gyanús órák (kevés sikeres lekérdezés)
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select to_char(ora, 'yyyy-mm-dd hh24:mi') as ORA,
+                       feed_type as FEED,
+                       sikeresek as SIKERES,
+                       percek_lefedve as "Perc lefedve"
+                from kfg_vw_quality_gaps
+                order by ora desc
+                fetch first 50 rows only
+                ```
+        }
+        layout {
+            sequence: 60
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        column ORA (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Óra
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column FEED (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Feed
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column SIKERES (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Sikeres
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column PERC_LEFEDVE (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Perc lefedve
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        reportLayout {
+            numberOfRows: 50
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region lyukak-mondat (
+        name: Lyukak mondat
+        type: staticContent
+        source {
+            htmlCode: Ez a lista csak a lyukakat gyűjti össze - üres, ha a gyűjtő hibátlanul ment végig.
+        }
+        layout {
+            sequence: 70
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+)

@@ -1,0 +1,64 @@
+list navigation-menu (
+    name: Navigation Menu
+
+    entry attekinto (
+        label: Áttekintő
+        icon {
+            imageIconCssClasses: fa-dashboard
+        }
+        layout {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 1
+            }
+        }
+    )
+
+    entry vonal (
+        label: Vonal részletesen
+        icon {
+            imageIconCssClasses: fa-bus
+        }
+        layout {
+            sequence: 20
+        }
+        link {
+            target: {
+                page: 2
+            }
+        }
+    )
+
+    entry elemzes (
+        label: Elemzés
+        icon {
+            imageIconCssClasses: fa-chart-line
+        }
+        layout {
+            sequence: 30
+        }
+        link {
+            target: {
+                page: 4
+            }
+        }
+    )
+
+    entry minoseg (
+        label: Adatminőség
+        icon {
+            imageIconCssClasses: fa-heartbeat
+        }
+        layout {
+            sequence: 40
+        }
+        link {
+            target: {
+                page: 3
+            }
+        }
+    )
+
+)

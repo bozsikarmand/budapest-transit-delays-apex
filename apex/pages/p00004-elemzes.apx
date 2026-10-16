@@ -1,0 +1,261 @@
+page 4 (
+    name: Elemzés
+    alias: ELEMZES
+    title: Elemzés
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region modszer (
+        name: Módszer
+        title: Mit és hogyan mérünk?
+        type: staticContent
+        source {
+            htmlCode: A megbízhatóságot nem egyszerűen „hány perc a késés"-sel mérjük, hanem <b>medián + 90. percentilis indulási késéssel</b> és az <b>5 percnél nagyobb késések arányával</b> - így egy-egy elakadt jármű nem torzítja el az egész vonal képét. Sűrű vonalon (4-6) a menetrendi késés helyett a <b>járművek követési szabálytalansága</b> számít, mert az utas úgyis felszáll az elsőre - a plusz várakozás a követés szórásából adódik. A teljes definíció a MODSZERTAN.md-ben olvasható.
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region rangsor (
+        name: Megbízhatósági rangsor
+        title: Vonalak rangsora ma (reliability pontszám)
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                with s as (
+                    select r.route_short_name as vonal,
+                           kfg_metrics.reliability_score(a.route_id, a.nap) as pontszam,
+                           sum(a.obs_count) as megfigyelesek,
+                           round(avg(a.median_dep_delay)/60, 1) as median_perc,
+                           round(avg(a.pct_dep_gt5), 1) as pct_gt5
+                    from kfg_agg_route_hour a
+                    join kfg_st_route r on r.route_id = a.route_id
+                    where a.nap = trunc(sysdate)
+                    group by r.route_short_name, a.route_id, a.nap
+                )
+                select vonal as VONAL,
+                       pontszam as PONTSZAM,
+                       megfigyelesek as MEGFIGYELESEK,
+                       median_perc as MEDIAN_PERC,
+                       pct_gt5 as PCT_GT5
+                from s
+                order by pontszam desc
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        column VONAL (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Vonal
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column PONTSZAM (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Pontszám
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column MEGFIGYELESEK (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Megfigyelések (db)
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column MEDIAN_PERC (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Medián késés (perc)
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        column PCT_GT5 (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: >5 perc (%)
+            }
+            layout {
+                sequence: 5
+            }
+        )
+
+        reportLayout {
+            numberOfRows: 20
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region rangsor-mondat (
+        name: Rangsor mondat
+        type: staticContent
+        source {
+            htmlCode: A táblázat tetején a 3 legmegbízhatóbb, az alján a 3 legkevésbé megbízható vonal áll - mindegyik mögött ott a megfigyelések száma, hogy lásd, mennyi adatból számolunk.
+        }
+        layout {
+            sequence: 30
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region napi-chart (
+        name: Pontosság az óra folyamán
+        title: Medián indulási késés az órákban - 4-es és 6-os villamos (perc)
+        type: chart
+        layout {
+            sequence: 40
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        chart {
+            type: line
+        }
+        legend {
+            show: true
+        }
+
+        axis x (
+            identification {
+                name: x
+                title: Óra
+            }
+        )
+
+        axis y (
+            identification {
+                name: y
+                title: Medián késés (perc)
+            }
+            value {
+                min: 0
+            }
+        )
+
+        series negyes (
+            name: 4-es villamos
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select a.ora as ora,
+                           round(avg(a.median_dep_delay)/60, 1) as keses_perc
+                    from kfg_agg_route_hour a
+                    join kfg_st_route r on r.route_id = a.route_id
+                    where r.route_short_name = '4'
+                      and a.nap = trunc(sysdate)
+                    group by a.ora
+                    order by a.ora
+                    ```
+            }
+            columnMapping {
+                label: ORA
+                value: KESES_PERC
+            }
+        )
+
+        series hatos (
+            name: 6-os villamos
+            execution {
+                sequence: 20
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select a.ora as ora,
+                           round(avg(a.median_dep_delay)/60, 1) as keses_perc
+                    from kfg_agg_route_hour a
+                    join kfg_st_route r on r.route_id = a.route_id
+                    where r.route_short_name = '6'
+                      and a.nap = trunc(sysdate)
+                    group by a.ora
+                    order by a.ora
+                    ```
+            }
+            columnMapping {
+                label: ORA
+                value: KESES_PERC
+            }
+        )
+
+    )
+
+    region napi-mondat (
+        name: Napi mondat
+        type: staticContent
+        source {
+            htmlCode: Ez a két görbe a 4-es és 6-os villamos óránkénti pontosságát hasonlítja össze - azonos irányú emelkedésük csúcsforgalmi hatás, eltérésük a vonal saját problémáit jelzi. (A 4-6 közös pályán fut, így a különbség még érdekesebb.)
+        }
+        layout {
+            sequence: 50
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+)
