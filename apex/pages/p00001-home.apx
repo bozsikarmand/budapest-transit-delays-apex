@@ -104,7 +104,7 @@ page 1 (
             column: CIM
         }
         body {
-            advancedFormatting: Y
+            advancedFormatting: true
             htmlExpression: <div style="font-size:2.1rem;font-weight:700;text-align:center;color:#0f766e;line-height:1.2;margin:8px 0">#ERTEK#</div>
         }
         subtitle {
