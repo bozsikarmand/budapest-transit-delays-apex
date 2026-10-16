@@ -1,8 +1,8 @@
 create or replace package body kfg_parse as
 
-  type t_route_by_trip  is table of varchar2(64) index by varchar2(64);
+  type t_route_by_trip  is table of varchar2(64) index by varchar2(400);   -- az RT trip_id-k hosszuak lehetnek!
   type t_chosen_set     is table of integer index by varchar2(64);
-  type t_seen_vehicles  is table of integer index by varchar2(64);
+  type t_seen_vehicles  is table of integer index by varchar2(400);        -- a jarmu-azonositok is
 
   -- --------------------------------------------------------------------------
   -- Belső: kiválasztott route_id-k és trip->route térkép betöltése
@@ -188,7 +188,7 @@ create or replace package body kfg_parse as
 
         if e.has_vehicle = 1 then
           declare
-            l_vid varchar2(400) := nvl(e.vehicle.vehicle.vehicle_id, e.vehicle.vehicle.label);
+            l_vid varchar2(400) := trim(nvl(e.vehicle.vehicle.vehicle_id, e.vehicle.vehicle.label));
           begin
             if l_vid is null or l_seen.exists(l_vid) then
               l_skipped := l_skipped + 1;  -- feeden beluli duplikalt jarmu
@@ -259,11 +259,14 @@ create or replace package body kfg_parse as
       exception
         when others then
           l_errors := l_errors + 1;  -- entitas szintu vedelem
+          if l_note is null then
+            l_note := 'elso serult entitas: ' || e.entity_id || ' - ' || sqlerrm;
+          end if;
       end;
     end loop;
 
     if l_errors > 0 then
-      l_note := l_errors || ' entitas serult (kihagyva)';
+      l_note := l_errors || ' entitas serult (kihagyva). ' || l_note;
     end if;
     l_ent_count := l_entities.count;
 

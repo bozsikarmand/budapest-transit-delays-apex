@@ -22,7 +22,7 @@ create table kfg_st_route (
 );
 
 create table kfg_st_trip (
-  trip_id       varchar2(64) primary key,
+  trip_id       varchar2(256) primary key,
   route_id      varchar2(64) not null references kfg_st_route(route_id),
   service_id    varchar2(64) not null,
   trip_headsign varchar2(200),
@@ -41,7 +41,7 @@ create table kfg_st_stop (
 -- Menetrendi megalloidok. A GTFS "HH:MM:SS" szoveget masodpercben is taroljuk
 -- (a szolgaltatasi nap 0:00-jatol; lehet > 86400, pl. "25:30:00" = 91800).
 create table kfg_st_stop_time (
-  trip_id          varchar2(64) not null references kfg_st_trip(trip_id),
+  trip_id          varchar2(256) not null references kfg_st_trip(trip_id),
   stop_sequence    integer      not null,
   stop_id          varchar2(64) not null references kfg_st_stop(stop_id),
   arrival_time     varchar2(8),

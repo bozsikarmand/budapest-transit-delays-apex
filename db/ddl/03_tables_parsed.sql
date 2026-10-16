@@ -9,7 +9,7 @@ create table kfg_rt_trip_update (
   trip_update_id      integer generated always as identity primary key,
   raw_id              integer not null references kfg_rt_raw(raw_id),
   entity_id           varchar2(256),
-  trip_id             varchar2(64) not null,
+  trip_id             varchar2(256) not null,
   route_id            varchar2(64),
   direction_id        integer,
   trip_start_date     varchar2(8),
@@ -29,7 +29,7 @@ create index kfg_rt_tu_ix2 on kfg_rt_trip_update (route_id, observed_at);
 create table kfg_rt_stop_time_update (
   stu_id                integer generated always as identity primary key,
   raw_id                integer not null references kfg_rt_raw(raw_id),
-  trip_id               varchar2(64) not null,   -- denormalizalt: konnyebb elemzes, unique kulcshoz kell
+  trip_id               varchar2(256) not null,  -- denormalizalt: konnyebb elemzes, unique kulcshoz kell
   stop_sequence         integer,
   stop_id               varchar2(64),
   arrival_delay         integer,
@@ -55,7 +55,7 @@ create table kfg_rt_vehicle_position (
   vehicle_pos_id      integer generated always as identity primary key,
   raw_id              integer not null references kfg_rt_raw(raw_id),
   entity_id           varchar2(256),
-  trip_id             varchar2(64),
+  trip_id             varchar2(256),
   route_id            varchar2(64),
   direction_id        integer,
   trip_start_date     varchar2(8),
@@ -99,7 +99,7 @@ create table kfg_rt_alert_entity (
   agency_id        varchar2(64),
   route_id         varchar2(64),
   route_type       integer,
-  trip_id          varchar2(64),
+  trip_id          varchar2(256),
   stop_id          varchar2(64),
   affects_chosen   integer default 0 not null    -- erinti-e a kivalasztott vonalainkat
 );
