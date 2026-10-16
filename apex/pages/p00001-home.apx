@@ -23,13 +23,175 @@ page 1 (
         }
         layout {
             sequence: 10
-            slot: contentBody
+            slot: body
         }
         appearance {
             template: @/hero
             templateOptions: #DEFAULT#
         }
     )
+
+    region kpik (
+        name: Mai számok
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                with agg as (
+                    select * from kfg_agg_route_hour
+                    where nap = trunc(sysdate)
+                      and route_id in (select route_id from kfg_chosen_route)
+                ),
+                ossz as (
+                    select round(avg(median_dep_delay)/60, 1) as med_perc,
+                           sum(obs_count) as obs
+                    from agg
+                ),
+                rang as (
+                    select r.route_short_name as vonal,
+                           round(median(a.median_dep_delay)/60, 1) as med_perc,
+                           round(avg(a.pct_dep_gt5), 0) as pct5
+                    from agg a join kfg_st_route r on r.route_id = a.route_id
+                    group by r.route_short_name
+                )
+                select 1 as sorszam, 'Átlagos medián késés ma' as cim,
+                       med_perc || ' perc' as ertek,
+                       obs || ' megfigyelés alapján' as reszlet
+                from ossz
+                union all
+                select 2, 'Legrosszabb vonal ma',
+                       vonal || ' · ' || med_perc || ' perc',
+                       pct5 || '% járat >5 perc késés'
+                from (select * from rang order by med_perc desc fetch first 1 rows only)
+                union all
+                select 3, 'Legjobb vonal ma',
+                       vonal || ' · ' || med_perc || ' perc',
+                       pct5 || '% járat >5 perc késés'
+                from (select * from rang order by med_perc asc fetch first 1 rows only)
+                union all
+                select 4, 'Adatgyűjtés állapota',
+                       sum(percek_lefedve) || ' perc', 'sikeres lekérdezés az elmúlt órában'
+                from kfg_vw_quality_hourly
+                where ora > systimestamp - interval '1' hour
+                union all
+                select 5, 'Aktív járművek',
+                       count(distinct vehicle_id) || ' jármű', 'a választott vonalakon, elmúlt 5 perc'
+                from kfg_rt_vehicle_position
+                where observed_at > systimestamp - interval '5' minute
+                order by 1
+                ```
+        }
+        layout {
+            sequence: 15
+            slot: body
+        }
+        appearance {
+            template: @/cards-container
+            templateOptions: [
+                #DEFAULT#
+                t-CardsRegion--styleB
+            ]
+        }
+        componentAppearance {
+            layout: grid
+        }
+        card {
+            cssClasses: a-CardView--noUI
+        }
+        title {
+            column: CIM
+        }
+        body {
+            column: ERTEK
+        }
+        subtitle {
+            column: RESZLET
+        }
+    )
+
+    region gombok (
+        name: Műveletek
+        type: staticContent
+        layout {
+            sequence: 16
+            slot: body
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: [
+                #DEFAULT#
+                t-ButtonRegion--noPadding
+            ]
+        }
+    )
+
+    button frissites (
+        buttonName: FRISSITES
+        label: Frissítés (AJAX)
+        layout {
+            sequence: 10
+            region: @gombok
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: false
+            templateOptions: #DEFAULT#
+            icon: fa-refresh
+        }
+    )
+
+    dynamicAction frissites-da (
+        name: Frissítés - AJAX
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @frissites
+        }
+
+        action frissit-kpik (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @kpik
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action frissit-chart (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @pontszam-chart
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action frissit-tabla (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @vonal-tablazat
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+    )
+
 
     region pontszam-magyarazat (
         name: Pontszám magyarázat
@@ -39,7 +201,7 @@ page 1 (
         }
         layout {
             sequence: 20
-            slot: contentBody
+            slot: body
         }
         appearance {
             template: @/standard
@@ -53,7 +215,7 @@ page 1 (
         type: chart
         layout {
             sequence: 30
-            slot: contentBody
+            slot: body
         }
         appearance {
             template: @/standard
@@ -125,7 +287,7 @@ page 1 (
         }
         layout {
             sequence: 40
-            slot: contentBody
+            slot: body
         }
         appearance {
             template: @/standard
@@ -158,7 +320,7 @@ page 1 (
         }
         layout {
             sequence: 50
-            slot: contentBody
+            slot: body
         }
         appearance {
             template: @/standard
@@ -250,7 +412,7 @@ page 1 (
         }
         layout {
             sequence: 60
-            slot: contentBody
+            slot: body
         }
         appearance {
             template: @/standard

@@ -21,7 +21,7 @@ page 9999 (
         type: staticContent
         layout {
             sequence: 10
-            slot: contentBody
+            slot: body
         }
         appearance {
             template: @/login

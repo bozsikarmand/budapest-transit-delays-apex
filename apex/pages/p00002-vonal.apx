@@ -17,7 +17,7 @@ page 2 (
         type: staticContent
         layout {
             sequence: 10
-            slot: contentBody
+            slot: body
         }
         appearance {
             template: @/standard
@@ -45,6 +45,13 @@ page 2 (
             template: @/optional-floating
             templateOptions: #DEFAULT#
         }
+        default {
+            type: sqlQuerySingleValue
+            sqlQuerySingleValue:
+                ```sql
+                select route_id from kfg_chosen_route where route_short_name = '4'
+                ```
+        }
     )
 
     region ora-chart (
@@ -53,7 +60,7 @@ page 2 (
         type: chart
         layout {
             sequence: 20
-            slot: contentBody
+            slot: body
         }
         appearance {
             template: @/standard
@@ -122,7 +129,7 @@ page 2 (
         }
         layout {
             sequence: 30
-            slot: contentBody
+            slot: body
         }
         appearance {
             template: @/standard
@@ -154,7 +161,7 @@ page 2 (
         }
         layout {
             sequence: 40
-            slot: contentBody
+            slot: body
         }
         appearance {
             template: @/standard
@@ -224,7 +231,7 @@ page 2 (
         }
         layout {
             sequence: 50
-            slot: contentBody
+            slot: body
         }
         appearance {
             template: @/standard

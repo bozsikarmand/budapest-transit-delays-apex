@@ -20,7 +20,7 @@ page 4 (
         }
         layout {
             sequence: 10
-            slot: contentBody
+            slot: body
         }
         appearance {
             template: @/standard
@@ -60,7 +60,7 @@ page 4 (
         }
         layout {
             sequence: 20
-            slot: contentBody
+            slot: body
         }
         appearance {
             template: @/standard
@@ -141,7 +141,7 @@ page 4 (
         }
         layout {
             sequence: 30
-            slot: contentBody
+            slot: body
         }
         appearance {
             template: @/standard
@@ -155,7 +155,7 @@ page 4 (
         type: chart
         layout {
             sequence: 40
-            slot: contentBody
+            slot: body
         }
         appearance {
             template: @/standard
@@ -251,7 +251,7 @@ page 4 (
         }
         layout {
             sequence: 50
-            slot: contentBody
+            slot: body
         }
         appearance {
             template: @/standard

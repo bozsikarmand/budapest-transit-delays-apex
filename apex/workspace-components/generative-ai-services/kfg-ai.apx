@@ -1,0 +1,11 @@
+genAIService kfg-ai (
+    name: KFG AI helyi (Ollama)
+    provider: ollama
+    endpointUrl {
+        url: http://localhost:11434
+    }
+    advanced {
+        modelName: llama3.2
+        providerApi: chatCompletions
+    }
+)
