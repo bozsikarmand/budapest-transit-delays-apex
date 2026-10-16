@@ -69,32 +69,161 @@ create or replace package body kfg_metrics as
   procedure purge_old_data is
   begin
     delete from kfg_rt_stop_time_update
-    where observed_at < systimestamp - interval '3' hour;
+    where observed_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '3' hour;
 
     delete from kfg_rt_trip_update
-    where observed_at < systimestamp - interval '48' hour;
+    where observed_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '48' hour;
 
     delete from kfg_rt_vehicle_position
-    where observed_at < systimestamp - interval '48' hour;
+    where observed_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '48' hour;
 
     delete from kfg_rt_alert_entity ae
     where exists (select 1 from kfg_rt_alert a
                   where a.alert_row_id = ae.alert_row_id
-                    and a.observed_at < systimestamp - interval '48' hour);
+                    and a.observed_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '48' hour);
 
     delete from kfg_rt_alert
-    where observed_at < systimestamp - interval '48' hour;
+    where observed_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '48' hour;
 
     update kfg_rt_raw
     set payload = null
     where payload is not null
-      and fetched_at < systimestamp - interval '6' hour;
+      and fetched_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '6' hour;
 
     delete from kfg_rt_raw
-    where fetched_at < systimestamp - interval '7' day
+    where fetched_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '7' day
       and parse_status in ('DUPLICATE','ERROR');
     commit;
   end purge_old_data;
+
+  -- --------------------------------------------------------------------------
+  -- Suru vonali (4-6) kovetesi ido
+  -- Esemeny: jarmu elso STOPPED_AT perce egy megalloban (iranyonkent).
+  -- Headway: egymast koveto erkezesek idokulonbsege ugyanazon a megallon.
+  -- --------------------------------------------------------------------------
+  procedure build_headway(p_day in date default null) is
+  begin
+    delete from kfg_agg_headway
+    where p_day is null or nap = p_day;
+
+    insert into kfg_agg_headway (
+      route_id, nap, slot, direction_id,
+      headway_avg_s, headway_stddev_s, cv, extra_wait_s, events_count)
+    with vp_filt as (
+      select vehicle_id, route_id, direction_id, stop_id, observed_at
+      from kfg_rt_vehicle_position
+      where route_id in (select route_id from kfg_chosen_route
+                         where route_short_name in ('4','6'))
+        and current_status = 1
+        and stop_id is not null
+        and (p_day is null or trunc(observed_at) = p_day)
+    ),
+    elsofuttatas as (
+      -- csak az elso STOPPED_AT perc egy (jarmu, megallo) parhoz
+      select vehicle_id, route_id, direction_id, stop_id, observed_at,
+             lag(stop_id) over (partition by vehicle_id, route_id, direction_id
+                                order by observed_at) as elozo_stop
+      from vp_filt
+    ),
+    esemenyek as (
+      select vehicle_id, route_id, direction_id, stop_id, observed_at
+      from elsofuttatas
+      where elozo_stop is null or elozo_stop != stop_id
+    ),
+    erkezesek as (
+      -- egy jarmu egy megalloban naponta egyszer szamit (a legkorabbi erkezes)
+      select vehicle_id, route_id, direction_id, stop_id,
+             min(observed_at) as erkezett
+      from esemenyek
+      group by vehicle_id, route_id, direction_id, stop_id
+    ),
+    headway_sorok as (
+      select route_id, direction_id, stop_id, erkezett,
+             extract(day    from d) * 86400 +
+             extract(hour   from d) * 3600  +
+             extract(minute from d) * 60    +
+             extract(second from d)             as headway_s
+      from (
+        select route_id, direction_id, stop_id, erkezett,
+               erkezett - lag(erkezett) over (partition by route_id, direction_id, stop_id
+                                               order by erkezett) as d
+        from erkezesek
+      )
+    )
+    select route_id,
+           trunc(erkezett) as nap,
+           trunc(erkezett, 'hh24') + floor(to_number(to_char(erkezett, 'mi')) / 15) / 96 as slot,
+           direction_id,
+           round(avg(headway_s), 1),
+           round(stddev(headway_s), 1),
+           round(stddev(headway_s) / nullif(avg(headway_s), 0), 3),
+           round(avg(headway_s) / 2 * power(stddev(headway_s) / nullif(avg(headway_s), 0), 2), 1),
+           count(*)
+    from headway_sorok
+    where headway_s between 60 and 1800   -- 1-30 perc kozotti kovetes ertelmes
+    group by route_id, direction_id, trunc(erkezett),
+             trunc(erkezett, 'hh24') + floor(to_number(to_char(erkezett, 'mi')) / 15) / 96;
+    commit;
+  end build_headway;
+
+  -- --------------------------------------------------------------------------
+  -- Tervezett vs. megfigyelt jaratok (vonal+ora szinten)
+  -- A statikus menetrendbol: a szolgaltatasi napon uzemelo jaratok elso
+  -- indulasanak oraja; az RT-bol: megfigyelt kulonbozo jaratok szama orankent.
+  -- --------------------------------------------------------------------------
+  procedure build_missing_trips(p_day in date default null) is
+  begin
+    delete from kfg_agg_missing
+    where p_day is null or nap = p_day;
+
+    insert into kfg_agg_missing (
+      route_id, nap, ora, scheduled_trips, observed_trips, missing_trips, obs_count)
+    with napok as (
+      select distinct trunc(d.observed_at) as nap
+      from kfg_rt_trip_update d
+      where p_day is null or trunc(d.observed_at) = p_day
+    ),
+    tervezett as (
+      select route_id, nap, ora, count(*) as tervezett_db
+      from (
+        select t.route_id, n.nap,
+               floor(min(st.departure_secs) / 3600) as ora
+        from kfg_st_trip t
+        join napok n
+          on exists (select 1 from kfg_st_calendar_dates cd
+                     where cd.service_id = t.service_id
+                       and cd.date_str = to_char(n.nap, 'YYYYMMDD')
+                       and cd.exception_type = 1)
+        join kfg_st_stop_time st
+          on st.trip_id = t.trip_id and st.stop_sequence = 1
+        where t.route_id in (select route_id from kfg_chosen_route)
+        group by t.trip_id, t.route_id, n.nap
+      )
+      group by route_id, nap, ora
+    ),
+    megfigyelt as (
+      select d.route_id, trunc(d.observed_at) as nap,
+             to_number(to_char(from_tz(d.observed_at, 'UTC') at time zone 'Europe/Budapest', 'hh24')) as ora,
+             count(distinct d.trip_id) as megfigyelt_db,
+             count(*) as sor_db
+      from kfg_rt_trip_update d
+      where d.route_id in (select route_id from kfg_chosen_route)
+        and (p_day is null or trunc(d.observed_at) = p_day)
+      group by d.route_id, trunc(d.observed_at),
+               to_number(to_char(from_tz(d.observed_at, 'UTC') at time zone 'Europe/Budapest', 'hh24'))
+    )
+    select coalesce(t.route_id, m.route_id),
+           coalesce(t.nap, m.nap),
+           coalesce(t.ora, m.ora),
+           nvl(t.tervezett_db, 0),
+           nvl(m.megfigyelt_db, 0),
+           nvl(t.tervezett_db, 0) - nvl(m.megfigyelt_db, 0),
+           nvl(m.sor_db, 0)
+    from tervezett t
+    full outer join megfigyelt m
+      on m.route_id = t.route_id and m.nap = t.nap and m.ora = t.ora;
+    commit;
+  end build_missing_trips;
 
   -- --------------------------------------------------------------------------
   -- Minden aggregacio ujraepitese (+ retencio)
@@ -102,6 +231,8 @@ create or replace package body kfg_metrics as
   procedure build_all is
   begin
     build_route_hourly;
+    build_headway;
+    build_missing_trips;
     purge_old_data;
   end build_all;
 

@@ -122,10 +122,10 @@ create or replace package body kfg_fetch as
     end if;
 
     insert into kfg_rt_raw (
-      feed_type, http_status, feed_timestamp, payload, payload_bytes,
+      feed_type, fetched_at, http_status, feed_timestamp, payload, payload_bytes,
       error_msg, parse_status
     ) values (
-      p_feed_type, l_status, l_feed_ts, l_blob, l_bytes,
+      p_feed_type, cast(sys_extract_utc(systimestamp) as timestamp), l_status, l_feed_ts, l_blob, l_bytes,
       l_err,
       case when l_err is not null then 'ERROR'
            when l_feed_ts is null then 'ERROR'
@@ -137,8 +137,8 @@ create or replace package body kfg_fetch as
       -- Utolsó vedelem: a fetch SOHA nem dobja vissza a hibát a schedulernek.
       l_errm := sqlerrm;
       begin
-        insert into kfg_rt_raw (feed_type, http_status, error_msg, parse_status)
-        values (p_feed_type, l_status,
+        insert into kfg_rt_raw (feed_type, fetched_at, http_status, error_msg, parse_status)
+        values (p_feed_type, cast(sys_extract_utc(systimestamp) as timestamp), l_status,
                 substr('Váratlan fetch hiba: ' || l_errm, 1, 4000), 'ERROR');
         commit;
       exception when others then
@@ -172,9 +172,9 @@ create or replace package body kfg_fetch as
     end;
 
     insert into kfg_rt_raw (
-      feed_type, http_status, payload, payload_bytes, error_msg, parse_status
+      feed_type, fetched_at, http_status, payload, payload_bytes, error_msg, parse_status
     ) values (
-      c_feed_gtfs_zip, l_status, l_blob, l_bytes, l_err,
+      c_feed_gtfs_zip, cast(sys_extract_utc(systimestamp) as timestamp), l_status, l_blob, l_bytes, l_err,
       case when l_err is not null then 'ERROR' else 'NEW' end
     );
     commit;
@@ -182,8 +182,8 @@ create or replace package body kfg_fetch as
     when others then
       l_errm := sqlerrm;
       begin
-        insert into kfg_rt_raw (feed_type, http_status, error_msg, parse_status)
-        values (c_feed_gtfs_zip, l_status,
+        insert into kfg_rt_raw (feed_type, fetched_at, http_status, error_msg, parse_status)
+        values (c_feed_gtfs_zip, cast(sys_extract_utc(systimestamp) as timestamp), l_status,
                 substr('Váratlan fetch hiba: ' || l_errm, 1, 4000), 'ERROR');
         commit;
       exception when others then rollback;

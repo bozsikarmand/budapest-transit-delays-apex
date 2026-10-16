@@ -36,7 +36,7 @@ page 3 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select to_char(ora, 'yyyy-mm-dd hh24:mi') as ORA,
+                select ora_budapest as ORA,
                        feed_type as FEED,
                        lekerdezesek as LEKERDEZESEK,
                        sikeresek as SIKERES,
@@ -170,7 +170,7 @@ page 3 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select to_char(ora, 'yyyy-mm-dd hh24:mi') as ORA,
+                select ora_budapest as ORA,
                        mi as TIPUS,
                        db as DARAB
                 from kfg_vw_quality_obs_hourly
@@ -256,7 +256,7 @@ page 3 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select to_char(ora, 'yyyy-mm-dd hh24:mi') as ORA,
+                select ora_budapest as ORA,
                        feed_type as FEED,
                        sikeresek as SIKERES,
                        percek_lefedve as "Perc lefedve"

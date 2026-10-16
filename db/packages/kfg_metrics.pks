@@ -17,5 +17,11 @@ create or replace package kfg_metrics as
   -- Retencio (lasd a torzs kommentjet) - a build_all hivja
   procedure purge_old_data;
 
+  -- Suru vonali (4-6) kovetesi ido: torol + ujraepiti a napot (null = minden nap)
+  procedure build_headway(p_day in date default null);
+
+  -- Tervezett vs. megfigyelt jaratok (vonal+ora): torol + ujraepiti a napot
+  procedure build_missing_trips(p_day in date default null);
+
 end kfg_metrics;
 /

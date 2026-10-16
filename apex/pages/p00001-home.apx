@@ -74,12 +74,12 @@ page 1 (
                 select 4, 'Adatgyűjtés állapota',
                        sum(percek_lefedve) || ' perc', 'sikeres lekérdezés az elmúlt órában'
                 from kfg_vw_quality_hourly
-                where ora > systimestamp - interval '1' hour
+                where ora > cast(sys_extract_utc(systimestamp) as timestamp) - interval '1' hour
                 union all
                 select 5, 'Aktív járművek',
                        count(distinct vehicle_id) || ' jármű', 'a választott vonalakon, elmúlt 5 perc'
                 from kfg_rt_vehicle_position
-                where observed_at > systimestamp - interval '5' minute
+                where observed_at > cast(sys_extract_utc(systimestamp) as timestamp) - interval '5' minute
                 order by 1
                 ```
         }
