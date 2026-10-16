@@ -153,7 +153,7 @@ create or replace package body kfg_metrics as
     select route_id,
            trunc(erkezett) as nap,
            trunc(erkezett, 'hh24') + floor(to_number(to_char(erkezett, 'mi')) / 15) / 96 as slot,
-           direction_id,
+           coalesce(direction_id, -1) as direction_id,   -- a feedben null lehet; a peronspecifikus stop_id választja szét az irányokat
            round(avg(headway_s), 1),
            round(stddev(headway_s), 1),
            round(stddev(headway_s) / nullif(avg(headway_s), 0), 3),
@@ -161,7 +161,7 @@ create or replace package body kfg_metrics as
            count(*)
     from headway_sorok
     where headway_s between 60 and 1800   -- 1-30 perc kozotti kovetes ertelmes
-    group by route_id, direction_id, trunc(erkezett),
+    group by route_id, coalesce(direction_id, -1), trunc(erkezett),
              trunc(erkezett, 'hh24') + floor(to_number(to_char(erkezett, 'mi')) / 15) / 96;
     commit;
   end build_headway;
