@@ -1,11 +1,14 @@
 genAIService kfg-ai (
-    name: KFG AI helyi (Ollama)
-    provider: ollama
+    name: KFG AI (Groq)
+    provider: genericOpenaiApiCompatible
     endpointUrl {
-        url: http://localhost:11434
+        url: https://api.groq.com/openai/v1/chat/completions
+    }
+    authentication {
+        credentials: @kfg-groq-key
     }
     advanced {
-        modelName: llama3.2
+        modelName: openai/gpt-oss-120b
         providerApi: chatCompletions
     }
 )

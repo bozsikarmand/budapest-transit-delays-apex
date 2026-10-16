@@ -76,15 +76,15 @@ A sűrű (5 percnél gyakoribb) vonal: **4–6** (csúcsidőben 2–3 percenkén
 
 ## AI asszisztens (Select AI)
 
-Az app tartalmaz egy AI Agentet ("Késésfigyelő asszisztens") és egy helyi
-**Ollama** GenAI szolgáltatást (api kulcs nem kell hozzá). Indítás:
+Az app tartalmaz egy AI Agentet ("Késésfigyelő asszisztens", magyar
+system prompttal) és egy **Groq** GenAI szolgáltatást
+(`openai/gpt-oss-120b`, OpenAI-kompatibilis API). A Groq API kulcs a
+repóba NEM kerül be:
 
 ```bash
-ollama pull llama3.2 && ollama serve
+# .env-be: GROQ_API_KEY=gsk_...
+./scripts/set_groq_key.sh      # titkon beállítja a workspace credentialt
 ```
-
-Felhős providerhez (OCI GenAI, OpenAI, …) a szolgáltatás a Workspace
-**Generative AI Services** oldalán cserélhető.
 
 Az asszisztens megnyitásához az app 1. oldalán a gombra egy dinamikus akciót
 kell kapcsolni (Page Designer: gomb → Create Dynamic Action → Action:
