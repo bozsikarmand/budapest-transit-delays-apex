@@ -92,4 +92,6 @@ MODSZERTAN.md   mutató-definíciók, döntések, ismert korlátok
 
 ## Licenc
 
-A BKK adatok a BKK OpenData feltételei szerint érhetők el. A kód: MIT.
+A BKK adatok **CC BY 4.0** licensz alatt érhetők el; forrásmegjelölés:
+„Data source: BKK Zrt., CC BY 4.0" (lásd az opendata.bkk.hu/data-sources
+oldalt). A kód: MIT.

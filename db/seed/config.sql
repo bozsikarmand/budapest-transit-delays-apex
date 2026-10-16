@@ -11,9 +11,12 @@ begin
   kfg_conf.set_value('API_KEY_PARAM',         'key');
 
   -- Atfedes-vedelmi zarolasok (a kfg_fetch.try_lock hasznalja: for update skip locked)
-  insert into kfg_config (key, value) values ('LOCK_FETCH_RT', 'lock');
-  insert into kfg_config (key, value) values ('LOCK_FETCH_STATIC', 'lock');
-  insert into kfg_config (key, value) values ('LOCK_PARSE', 'lock');
+  merge into kfg_config c
+  using (select 'LOCK_FETCH_RT' as key, 'lock' as value from dual union all
+         select 'LOCK_FETCH_STATIC', 'lock' from dual union all
+         select 'LOCK_PARSE', 'lock' from dual) s
+  on (c.key = s.key)
+  when not matched then insert (key, value) values (s.key, s.value);
   commit;
 end;
 /
