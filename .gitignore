@@ -1,0 +1,27 @@
+# --- Titkok és kornyezeti valtozok ---
+.env
+.env.*
+!.env.example
+*.wallet/
+*.pem
+*cwallet*.sso
+creds/
+
+# --- Fejlesztoisegelyek, lokalis adat ---
+*.log
+*.pkb.bak
+*.pks.bak
+local/
+tmp/
+
+# --- APEX exportok kivetelevel minden generalt ---
+apex/*.zip
+apex/install*.sql
+
+# --- Helyi dokumentumok, nem részei a repónak ---
+*.docx
+.~lock.*
+
+# --- OS ---
+.DS_Store
+Thumbs.db

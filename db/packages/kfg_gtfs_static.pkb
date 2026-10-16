@@ -1,0 +1,313 @@
+create or replace package body kfg_gtfs_static as
+
+  -- Forward deklaraciok
+  procedure load_stop_times_filtered(p_blob in blob);
+
+  -- --------------------------------------------------------------------------
+  -- CSV sor feldarabolasa (idezojelek kezelesevel, "" escape)
+  -- --------------------------------------------------------------------------
+  function parse_csv_line(p_line in varchar2) return kfg_varchar_list is
+    l_fields kfg_varchar_list := kfg_varchar_list();
+    l_field  varchar2(32767);
+    l_ch     varchar2(1);
+    l_in_q   boolean := false;
+  begin
+    for i in 1 .. length(p_line) loop
+      l_ch := substr(p_line, i, 1);
+      if l_in_q then
+        if l_ch = '"' then
+          if substr(p_line, i + 1, 1) = '"' then
+            l_field := l_field || '"';
+          else
+            l_in_q := false;
+          end if;
+        else
+          l_field := l_field || l_ch;
+        end if;
+      else
+        if l_ch = ',' then
+          l_fields.extend; l_fields(l_fields.count) := l_field; l_field := null;
+        elsif l_ch = '"' then
+          l_in_q := true;
+        else
+          l_field := l_field || l_ch;
+        end if;
+      end if;
+    end loop;
+    l_fields.extend; l_fields(l_fields.count) := l_field;
+    return l_fields;
+  end parse_csv_line;
+
+  function blob_to_clob(p_blob in blob) return clob is
+    l_clob     clob;
+    l_w        integer;
+    l_dest_off integer := 1;
+    l_src_off  integer := 1;
+    l_ctx      integer := 0;
+  begin
+    dbms_lob.createtemporary(l_clob, true);
+    dbms_lob.converttoclob(l_clob, p_blob, dbms_lob.lobmaxsize,
+                           l_dest_off, l_src_off,
+                           nls_charset_id('AL32UTF8'), l_ctx, l_w);
+    return l_clob;
+  end blob_to_clob;
+
+  -- --------------------------------------------------------------------------
+  -- GTFS ido -> masodperc (lehet > 24 ora, pl. "25:30:00" -> 91800)
+  -- --------------------------------------------------------------------------
+  function gtfs_time_to_secs(p_time in varchar2) return integer is
+    l_h integer; l_m integer; l_s integer;
+  begin
+    if p_time is null or not regexp_like(p_time, '^\d{1,3}:\d{2}:\d{2}$') then
+      return null;
+    end if;
+    l_h := to_number(substr(p_time, 1, instr(p_time, ':') - 1));
+    l_m := to_number(substr(p_time, instr(p_time, ':') + 1, 2));
+    l_s := to_number(substr(p_time, instr(p_time, ':', 1, 2) + 1, 2));
+    return l_h * 3600 + l_m * 60 + l_s;
+  end gtfs_time_to_secs;
+
+  -- --------------------------------------------------------------------------
+  -- Szam parse tizedesponttal, NLS-tol fuggetlenul
+  -- --------------------------------------------------------------------------
+  function to_bd(p_val in varchar2) return binary_double is
+  begin
+    return to_binary_double(replace(p_val, ',', '.') default null on conversion error);
+  end to_bd;
+
+  -- --------------------------------------------------------------------------
+  -- Fajl sorain iteralo seged (sor-szintu hibaturo: rossz sor kihagyva)
+  -- --------------------------------------------------------------------------
+  procedure load_file(
+    p_blob       in blob,
+    p_handler    in varchar2   -- 'ROUTES'|'TRIPS'|'STOPS'|'CALENDAR'|'CAL_DATES'
+  ) is
+    l_clob  clob;
+    l_len   integer;
+    l_pos   integer := 1;
+    l_eol   integer;
+    l_line  varchar2(32767);
+    l_f     kfg_varchar_list;
+    l_line_no integer := 0;
+    l_bad   integer := 0;
+  begin
+    if p_blob is null then
+      return;  -- opcionalis fajl hianyozhat
+    end if;
+    l_clob := blob_to_clob(p_blob);
+    l_len  := dbms_lob.getlength(l_clob);
+
+    while l_pos <= l_len loop
+      l_eol := dbms_lob.instr(l_clob, chr(10), l_pos);
+      if l_eol = 0 then
+        l_eol := l_len + 1;
+      end if;
+      l_line := dbms_lob.substr(l_clob, least(l_eol - l_pos, 32767), l_pos);
+      l_pos  := l_eol + 1;
+      l_line := rtrim(l_line, chr(13));
+      l_line_no := l_line_no + 1;
+
+      if l_line_no = 1 then
+        continue;  -- fejlec kihagyva
+      end if;
+      if l_line is null then
+        continue;
+      end if;
+
+      begin
+        l_f := parse_csv_line(l_line);
+        case p_handler
+          when 'ROUTES' then
+            insert into kfg_st_route (route_id, agency_id, route_short_name, route_long_name, route_type)
+            values (l_f(1), l_f(2), l_f(3), l_f(4), to_number(l_f(5) default null on conversion error));
+          when 'TRIPS' then
+            -- oszlopok: route_id, service_id, trip_id, trip_headsign, ..., direction_id, ..., shape_id
+            insert into kfg_st_trip (route_id, service_id, trip_id, trip_headsign, direction_id, shape_id)
+            values (l_f(1), l_f(2), l_f(3), l_f(4),
+                    to_number(l_f(6) default null on conversion error),
+                    l_f(8));
+          when 'STOPS' then
+            -- oszlopok: stop_id, stop_code, stop_name, stop_desc, stop_lat, stop_lon, ...
+            insert into kfg_st_stop (stop_id, stop_name, stop_lat, stop_lon)
+            values (l_f(1), l_f(3), to_bd(l_f(5)), to_bd(l_f(6)));
+          when 'CALENDAR' then
+            insert into kfg_st_calendar (service_id, monday, tuesday, wednesday, thursday,
+                                         friday, saturday, sunday, start_date, end_date)
+            values (l_f(1),
+                    to_number(l_f(2) default null on conversion error),
+                    to_number(l_f(3) default null on conversion error),
+                    to_number(l_f(4) default null on conversion error),
+                    to_number(l_f(5) default null on conversion error),
+                    to_number(l_f(6) default null on conversion error),
+                    to_number(l_f(7) default null on conversion error),
+                    to_number(l_f(8) default null on conversion error),
+                    l_f(9), l_f(10));
+          when 'CAL_DATES' then
+            insert into kfg_st_calendar_dates (service_id, date_str, exception_type)
+            values (l_f(1), l_f(2), to_number(l_f(3) default null on conversion error));
+        end case;
+      exception
+        when others then
+          l_bad := l_bad + 1;  -- serult sor nem viheti el a betoltest
+      end;
+    end loop;
+    dbms_lob.freetemporary(l_clob);
+    if l_bad > 0 then
+      dbms_output.put_line('load_file(' || p_handler || '): ' || l_bad || ' serult sor kihagyva');
+    end if;
+  end load_file;
+
+  -- --------------------------------------------------------------------------
+  -- stop_times betoltese csak a kivalasztott vonalak jarataihoz
+  -- --------------------------------------------------------------------------
+  procedure load_stop_times_filtered(p_blob in blob) is
+    l_clob  clob;
+    l_len   integer;
+    l_pos   integer := 1;
+    l_eol   integer;
+    l_line  varchar2(32767);
+    l_f     kfg_varchar_list;
+    l_line_no integer := 0;
+    l_bad   integer := 0;
+  begin
+    l_clob := blob_to_clob(p_blob);
+    l_len  := dbms_lob.getlength(l_clob);
+
+    while l_pos <= l_len loop
+      l_eol := dbms_lob.instr(l_clob, chr(10), l_pos);
+      if l_eol = 0 then
+        l_eol := l_len + 1;
+      end if;
+      l_line := dbms_lob.substr(l_clob, least(l_eol - l_pos, 32767), l_pos);
+      l_pos  := l_eol + 1;
+      l_line := rtrim(l_line, chr(13));
+      l_line_no := l_line_no + 1;
+
+      if l_line_no = 1 then
+        continue;  -- fejlec
+      end if;
+      if l_line is null then
+        continue;
+      end if;
+
+      begin
+        l_f := parse_csv_line(l_line);
+        -- oszlopok: trip_id, arrival_time, departure_time, stop_id, stop_sequence, ...
+        insert into kfg_st_stop_time (
+          trip_id, stop_sequence, stop_id,
+          arrival_time, departure_time, arrival_secs, departure_secs)
+        select l_f(1),
+               to_number(l_f(5) default null on conversion error),
+               l_f(4), l_f(2), l_f(3),
+               gtfs_time_to_secs(l_f(2)), gtfs_time_to_secs(l_f(3))
+        from dual
+        where exists (
+          select 1 from kfg_st_trip t
+          join kfg_chosen_route c on c.route_id = t.route_id
+          where t.trip_id = l_f(1));
+      exception
+        when others then
+          l_bad := l_bad + 1;
+      end;
+    end loop;
+    dbms_lob.freetemporary(l_clob);
+    if l_bad > 0 then
+      dbms_output.put_line('load_stop_times_filtered: ' || l_bad || ' serult sor kihagyva');
+    end if;
+  end load_stop_times_filtered;
+
+  -- --------------------------------------------------------------------------
+  -- Fo belepesi pont: egy GTFS_ZIP nyers sor feldolgozasa
+  -- --------------------------------------------------------------------------
+  procedure load_from_raw(p_raw_id in integer) is
+    l_raw     kfg_rt_raw%rowtype;
+    l_zip     blob;
+    l_routes  blob; l_trips blob; l_stops blob; l_stimes blob;
+    l_cal     blob; l_caldates blob; l_feedinfo blob;
+    l_version varchar2(64);
+    l_f       kfg_varchar_list;
+    l_n_routes integer; l_n_trips integer; l_n_stops integer; l_n_stimes integer;
+    l_errm    varchar2(4000);
+  begin
+    select * into l_raw from kfg_rt_raw where raw_id = p_raw_id for update;
+    if l_raw.parse_status != 'NEW' then
+      commit;
+      return;
+    end if;
+    l_zip := l_raw.payload;
+
+    -- Kicsomagolas (opcionalis fajlok hianya nem hiba)
+    l_routes   := kfg_zip.extract_file(l_zip, 'routes.txt');
+    l_trips    := kfg_zip.extract_file(l_zip, 'trips.txt');
+    l_stops    := kfg_zip.extract_file(l_zip, 'stops.txt');
+    l_stimes   := kfg_zip.extract_file(l_zip, 'stop_times.txt');
+    begin l_cal      := kfg_zip.extract_file(l_zip, 'calendar.txt');       exception when others then null; end;
+    begin l_caldates := kfg_zip.extract_file(l_zip, 'calendar_dates.txt'); exception when others then null; end;
+    begin l_feedinfo := kfg_zip.extract_file(l_zip, 'feed_info.txt');      exception when others then null; end;
+
+    -- feed_version: feed_info elso adatsoranak 3. oszlopa
+    if l_feedinfo is not null then
+      declare
+        l_clob clob; l_len integer; l_eol integer;
+      begin
+        l_clob := blob_to_clob(l_feedinfo);
+        l_len  := dbms_lob.getlength(l_clob);
+        l_eol  := dbms_lob.instr(l_clob, chr(10), 1);
+        l_f := parse_csv_line(rtrim(dbms_lob.substr(l_clob,
+                 least(case when l_eol > 0 then l_eol - 1 else l_len end, 32767), 1), chr(13)));
+        if l_f.count >= 3 then l_version := l_f(3); end if;
+        dbms_lob.freetemporary(l_clob);
+      end;
+    end if;
+
+    -- Regi torlese (child -> parent), igy a betoltes ujrafuttathato
+    delete from kfg_st_stop_time;
+    delete from kfg_st_trip;
+    delete from kfg_st_stop;
+    delete from kfg_st_route;
+    delete from kfg_st_calendar_dates;
+    delete from kfg_st_calendar;
+
+    load_file(l_routes,   'ROUTES');
+    load_file(l_trips,    'TRIPS');
+    load_file(l_stops,    'STOPS');
+    load_file(l_cal,      'CALENDAR');
+    load_file(l_caldates, 'CAL_DATES');
+    load_stop_times_filtered(l_stimes);
+
+    select count(*) into l_n_routes from kfg_st_route;
+    select count(*) into l_n_trips  from kfg_st_trip;
+    select count(*) into l_n_stops  from kfg_st_stop;
+    select count(*) into l_n_stimes from kfg_st_stop_time;
+
+    -- Chosen route feloldas a short_name alapjan
+    update kfg_chosen_route c
+    set route_id = (select r.route_id from kfg_st_route r
+                    where r.route_short_name = c.route_short_name
+                      and rownum = 1);
+
+    insert into kfg_gtfs_load (raw_id, feed_version) values (p_raw_id, l_version);
+
+    update kfg_rt_raw
+    set parse_status = 'OK', parsed_at = systimestamp,
+        entities_count = l_n_routes + l_n_trips + l_n_stops + l_n_stimes,
+        error_msg = 'routes:' || l_n_routes || ' trips:' || l_n_trips ||
+                    ' stops:' || l_n_stops || ' stop_times:' || l_n_stimes
+    where raw_id = p_raw_id;
+    commit;
+  exception
+    when others then
+      rollback;
+      l_errm := sqlerrm;
+      begin
+        update kfg_rt_raw
+        set parse_status = 'ERROR', parsed_at = systimestamp,
+            error_msg = substr('GTFS betoltesi hiba: ' || l_errm, 1, 4000)
+        where raw_id = p_raw_id and parse_status = 'NEW';
+        commit;
+      exception when others then rollback;
+      end;
+  end load_from_raw;
+
+end kfg_gtfs_static;
+/
