@@ -1,20 +1,18 @@
 -- ============================================================================
--- kfg_zip.pks - Minimalis ZIP olvaso (store + deflate; ZIP64 nelkul)
--- Cel: a statikus GTFS zip kicsomagolasa tiszta PL/SQL-ben, kulso fugoseg
--- nelkul. A deflate adathoz az UTL_COMPRESS.LZ_UNCOMPRESS-t hasznaljuk
--- jol ismert zlib-fejléc prefix trukkel (RFC 1950 fejlec + raw deflate).
+-- kfg_zip.pks - ZIP olvaso
+--
+-- Kicsomagolas: APEX_ZIP (Oracle-által tamogatott, ADB-n is elerheto).
+-- Döntés (MODSZERTAN.md): az eredeti tisztan PL/SQL inflate-ot készítettunk,
+-- de az UTL_COMPRESS.LZ_UNCOMPRESS 26ain ellenorzi az Adler32-t, igy a nyers
+-- deflate folyamra nem hasznalhato.
+-- Fajllista: sajat central-directory bejaras (inflalas nelkul, czoma fuggoseg
+-- nelkul) - az APEX_ZIP GET_FILES csomagszintu PL/SQL-tabla tipust ad vissza,
+-- amire kivulrol nem hivatkozhatunk.
 -- ============================================================================
 create or replace package kfg_zip as
 
-  type t_zip_entry is record (
-    file_name         varchar2(400),
-    compression_method integer,       -- 0 = store, 8 = deflate
-    data              blob
-  );
-  type t_zip_entry_list is table of t_zip_entry;
-
-  -- Osszes fajl kicsomagolasa (kivéve mappakat)
-  function extract_all(p_zip in blob) return t_zip_entry_list;
+  -- A zipben levo fajlnevek (mappak nelkul)
+  function file_list(p_zip in blob) return kfg_varchar_list;
 
   -- Egy adott fajl kicsomagolasa; kivetelt dob, ha nincs meg
   function extract_file(p_zip in blob, p_file_name in varchar2) return blob;

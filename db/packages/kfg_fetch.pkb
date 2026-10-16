@@ -89,7 +89,8 @@ create or replace package body kfg_fetch as
   begin
     l_url := kfg_conf.feed_url(p_feed_type);
     begin
-      http_get(l_url || '?apiKey=' || kfg_conf.get_api_key, l_blob, l_status);
+      http_get(l_url || '?' || kfg_conf.get_value('API_KEY_PARAM') || '='
+               || kfg_conf.get_api_key, l_blob, l_status);
       if l_status = 200 then
         l_feed_ts := extract_feed_timestamp(l_blob);
         l_bytes   := dbms_lob.getlength(l_blob);

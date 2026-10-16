@@ -9,7 +9,7 @@ create or replace package body kfg_gtfs_static as
   function parse_csv_line(p_line in varchar2) return kfg_varchar_list is
     l_fields kfg_varchar_list := kfg_varchar_list();
     l_field  varchar2(32767);
-    l_ch     varchar2(1);
+    l_ch     varchar2(1 char);   -- FONTOS: byte-szemantika alatt az ekezetes karakter 2 bajt!
     l_in_q   boolean := false;
   begin
     for i in 1 .. length(p_line) loop
@@ -90,6 +90,7 @@ create or replace package body kfg_gtfs_static as
     l_f     kfg_varchar_list;
     l_line_no integer := 0;
     l_bad   integer := 0;
+    l_first_err varchar2(4000);
   begin
     if p_blob is null then
       return;  -- opcionalis fajl hianyozhat
@@ -118,18 +119,20 @@ create or replace package body kfg_gtfs_static as
         l_f := parse_csv_line(l_line);
         case p_handler
           when 'ROUTES' then
+            -- BKK: agency_id, route_id, route_short_name, route_long_name, route_type, ...
             insert into kfg_st_route (route_id, agency_id, route_short_name, route_long_name, route_type)
-            values (l_f(1), l_f(2), l_f(3), l_f(4), to_number(l_f(5) default null on conversion error));
+            values (l_f(2), l_f(1), l_f(3), l_f(4),
+                    to_number(l_f(5) default null on conversion error));
           when 'TRIPS' then
-            -- oszlopok: route_id, service_id, trip_id, trip_headsign, ..., direction_id, ..., shape_id
+            -- BKK: route_id, trip_id, service_id, trip_headsign, direction_id, block_id, shape_id, ...
             insert into kfg_st_trip (route_id, service_id, trip_id, trip_headsign, direction_id, shape_id)
-            values (l_f(1), l_f(2), l_f(3), l_f(4),
-                    to_number(l_f(6) default null on conversion error),
-                    l_f(8));
+            values (l_f(1), l_f(3), l_f(2), l_f(4),
+                    to_number(l_f(5) default null on conversion error),
+                    l_f(7));
           when 'STOPS' then
-            -- oszlopok: stop_id, stop_code, stop_name, stop_desc, stop_lat, stop_lon, ...
+            -- BKK: stop_id, stop_name, stop_lat, stop_lon, stop_code, ...
             insert into kfg_st_stop (stop_id, stop_name, stop_lat, stop_lon)
-            values (l_f(1), l_f(3), to_bd(l_f(5)), to_bd(l_f(6)));
+            values (l_f(1), l_f(2), to_bd(l_f(3)), to_bd(l_f(4)));
           when 'CALENDAR' then
             insert into kfg_st_calendar (service_id, monday, tuesday, wednesday, thursday,
                                          friday, saturday, sunday, start_date, end_date)
@@ -149,27 +152,45 @@ create or replace package body kfg_gtfs_static as
       exception
         when others then
           l_bad := l_bad + 1;  -- serult sor nem viheti el a betoltest
+          if l_first_err is null then
+            l_first_err := sqlerrm;
+          end if;
       end;
     end loop;
     dbms_lob.freetemporary(l_clob);
     if l_bad > 0 then
-      dbms_output.put_line('load_file(' || p_handler || '): ' || l_bad || ' serult sor kihagyva');
+      dbms_output.put_line('load_file(' || p_handler || '): ' || l_bad || ' serult sor kihagyva; elso hiba: ' || l_first_err);
     end if;
   end load_file;
 
   -- --------------------------------------------------------------------------
   -- stop_times betoltese csak a kivalasztott vonalak jarataihoz
+  -- Gyorsitas: a trip_id a sor elotagja (az elso vesszoig), igy a ~96%-nyi
+  -- erintetlen sorhoz EGYALTALAN nem kell CSV-t parolni, csak egy hash
+  -- letezes-ellenorzes. (Az 5M soros fajl soronkenti SQL alapszuresere
+  -- tul lassu lenne.)
   -- --------------------------------------------------------------------------
   procedure load_stop_times_filtered(p_blob in blob) is
-    l_clob  clob;
-    l_len   integer;
-    l_pos   integer := 1;
-    l_eol   integer;
-    l_line  varchar2(32767);
-    l_f     kfg_varchar_list;
+    type t_trip_set is table of integer index by varchar2(64);
+    l_trips  t_trip_set;
+    l_clob   clob;
+    l_len    integer;
+    l_pos    integer := 1;
+    l_eol    integer;
+    l_line   varchar2(32767);
+    l_tid    varchar2(64);
+    l_f      kfg_varchar_list;
     l_line_no integer := 0;
-    l_bad   integer := 0;
+    l_bad    integer := 0;
   begin
+    for r in (
+      select t.trip_id
+      from kfg_st_trip t
+      join kfg_chosen_route c on c.route_id = t.route_id
+    ) loop
+      l_trips(r.trip_id) := 1;
+    end loop;
+
     l_clob := blob_to_clob(p_blob);
     l_len  := dbms_lob.getlength(l_clob);
 
@@ -180,31 +201,32 @@ create or replace package body kfg_gtfs_static as
       end if;
       l_line := dbms_lob.substr(l_clob, least(l_eol - l_pos, 32767), l_pos);
       l_pos  := l_eol + 1;
-      l_line := rtrim(l_line, chr(13));
       l_line_no := l_line_no + 1;
-
       if l_line_no = 1 then
         continue;  -- fejlec
       end if;
       if l_line is null then
         continue;
       end if;
+      l_line := rtrim(l_line, chr(13));
+
+      -- elotag-ellenorzes parse nelkul
+      l_tid := substr(l_line, 1, instr(l_line, ',') - 1);
+      if not l_trips.exists(l_tid) then
+        continue;
+      end if;
 
       begin
         l_f := parse_csv_line(l_line);
-        -- oszlopok: trip_id, arrival_time, departure_time, stop_id, stop_sequence, ...
+        -- BKK: trip_id, stop_id, arrival_time, departure_time, stop_sequence, ...
         insert into kfg_st_stop_time (
           trip_id, stop_sequence, stop_id,
           arrival_time, departure_time, arrival_secs, departure_secs)
-        select l_f(1),
-               to_number(l_f(5) default null on conversion error),
-               l_f(4), l_f(2), l_f(3),
-               gtfs_time_to_secs(l_f(2)), gtfs_time_to_secs(l_f(3))
-        from dual
-        where exists (
-          select 1 from kfg_st_trip t
-          join kfg_chosen_route c on c.route_id = t.route_id
-          where t.trip_id = l_f(1));
+        values (
+          l_f(1),
+          to_number(l_f(5) default null on conversion error),
+          l_f(2), l_f(3), l_f(4),
+          gtfs_time_to_secs(l_f(3)), gtfs_time_to_secs(l_f(4)));
       exception
         when others then
           l_bad := l_bad + 1;
@@ -255,7 +277,9 @@ create or replace package body kfg_gtfs_static as
         l_eol  := dbms_lob.instr(l_clob, chr(10), 1);
         l_f := parse_csv_line(rtrim(dbms_lob.substr(l_clob,
                  least(case when l_eol > 0 then l_eol - 1 else l_len end, 32767), 1), chr(13)));
-        if l_f.count >= 3 then l_version := l_f(3); end if;
+        -- BKK feed_info: feed_id, feed_publisher_name, feed_publisher_url, feed_lang,
+        --                 feed_start_date, feed_end_date, feed_version
+        if l_f.count >= 7 then l_version := l_f(7); end if;
         dbms_lob.freetemporary(l_clob);
       end;
     end if;
@@ -269,6 +293,14 @@ create or replace package body kfg_gtfs_static as
     delete from kfg_st_calendar;
 
     load_file(l_routes,   'ROUTES');
+
+    -- Chosen route feloldas a short_name alapjan (a stop_times szureshez
+    -- mar a trips betoltese elott kell!)
+    update kfg_chosen_route c
+    set route_id = (select r.route_id from kfg_st_route r
+                    where r.route_short_name = c.route_short_name
+                      and rownum = 1);
+
     load_file(l_trips,    'TRIPS');
     load_file(l_stops,    'STOPS');
     load_file(l_cal,      'CALENDAR');
@@ -279,12 +311,6 @@ create or replace package body kfg_gtfs_static as
     select count(*) into l_n_trips  from kfg_st_trip;
     select count(*) into l_n_stops  from kfg_st_stop;
     select count(*) into l_n_stimes from kfg_st_stop_time;
-
-    -- Chosen route feloldas a short_name alapjan
-    update kfg_chosen_route c
-    set route_id = (select r.route_id from kfg_st_route r
-                    where r.route_short_name = c.route_short_name
-                      and rownum = 1);
 
     insert into kfg_gtfs_load (raw_id, feed_version) values (p_raw_id, l_version);
 

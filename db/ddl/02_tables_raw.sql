@@ -26,11 +26,14 @@ create index kfg_rt_raw_ix2 on kfg_rt_raw (feed_type, fetched_at);
 
 -- Igazi duplikacio-vedelem: egy (feed_type, feed_timestamp) parbol csak egy
 -- feldolgozott/pending (OK/NEW) sor lehet. A fetch elore is ellenorzi, ez az
--- index az esetleges versenyhelyzetet zarja ki. (Az ERROR sor ujraprobálható,
--- a DUPLICATE a letoltesi kiserlet naplozasa.)
+-- index az esetleges versenyhelyzetet zarja ki. A harmadik kifejezes azert
+-- kell, hogy az ERROR/DUPLICATE sorok (NULL, NULL) kulcsai ne utkozzenek:
+-- azokat a raw_id egyedive teszi. (Az ERROR sor ujraprobálható, a DUPLICATE
+-- a letoltesi kiserlet naplozasa.)
 create unique index kfg_rt_raw_uq on kfg_rt_raw (
   case when parse_status in ('NEW','OK') then feed_type end,
-  case when parse_status in ('NEW','OK') then feed_timestamp end
+  case when parse_status in ('NEW','OK') then feed_timestamp end,
+  case when parse_status not in ('NEW','OK') then raw_id end
 );
 
 comment on table  kfg_rt_raw is 'Nyers GTFS-RT feed futasok: minden lekerdezesi kiserlet egy sor, payload valtozatlanul';
