@@ -91,6 +91,15 @@ Megállószakaszonként (irány + stop_sequence pár) az indulási késés
 átlaga/mediánja: ahol a késés **keletkezik**, ott a szakasz-késés ugrása
 növekszik, nem csak az összkésés.
 
+### 2.4 Hiányzó járatok (`kfg_agg_missing`)
+
+Mivel az RT `trip_id` FUTÁR-belső azonosító (1.1), a tervezett és a megfigyelt
+járatok **vonal+óra szinten, darabszámként** vethetők össze: a statikus
+menetrendből a szolgáltatási napon üzemelő járatok első indulásának órája,
+az RT-ből az órában látott különböző járatok száma. A különbség lehet
+valódi kiesés vagy azonosítási határ – ezért a táblázat mellett mindig ott
+a megfigyelésszám.
+
 ## 3. „Utasnyelv": a mutató lefordítása plusz várakozásra
 
 - Ritkább vonal (H > 5 perc): a menetrendi induláshoz mért késés ≈ közvetlen
