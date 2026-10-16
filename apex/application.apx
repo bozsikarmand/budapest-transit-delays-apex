@@ -1,7 +1,8 @@
 app KESFIG (
     name: Késésfigyelő
     logo {
-        type: text
+        type: imageAndText
+        imageUrl: #APP_FILES#icons/app-icon-32.png
         text: &APP_TITLE.
     }
     navigation {

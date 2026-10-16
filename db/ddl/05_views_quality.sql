@@ -8,7 +8,7 @@
 create or replace view kfg_vw_quality_hourly as
 select
   trunc(r.fetched_at, 'hh24')                                   as ora,
-  to_char(from_tz(trunc(r.fetched_at, 'hh24'), 'UTC') at time zone 'Europe/Budapest',
+  to_char(from_tz(cast(trunc(r.fetched_at, 'hh24') as timestamp), 'UTC') at time zone 'Europe/Budapest',
            'yyyy-mm-dd hh24:mi')                                as ora_budapest,
   r.feed_type,
   count(*)                                                      as lekerdezesek,
@@ -26,15 +26,24 @@ group by trunc(r.fetched_at, 'hh24'), r.feed_type;
 create or replace view kfg_vw_quality_obs_hourly as
 select *
 from (
-  select trunc(observed_at, 'hh24') as ora, 'JARMU' as mi, count(distinct vehicle_id) as db
+  select trunc(observed_at, 'hh24') as ora,
+         to_char(from_tz(cast(trunc(observed_at, 'hh24') as timestamp), 'UTC') at time zone 'Europe/Budapest',
+                  'yyyy-mm-dd hh24:mi') as ora_budapest,
+         'JARMU' as mi, count(distinct vehicle_id) as db
   from kfg_rt_vehicle_position
   group by trunc(observed_at, 'hh24')
   union all
-  select trunc(observed_at, 'hh24'), 'JARAT', count(distinct trip_id)
+  select trunc(observed_at, 'hh24'),
+         to_char(from_tz(cast(trunc(observed_at, 'hh24') as timestamp), 'UTC') at time zone 'Europe/Budapest',
+                  'yyyy-mm-dd hh24:mi'),
+         'JARAT', count(distinct trip_id)
   from kfg_rt_trip_update
   group by trunc(observed_at, 'hh24')
   union all
-  select trunc(observed_at, 'hh24'), 'TU_SOR', count(*)
+  select trunc(observed_at, 'hh24'),
+         to_char(from_tz(cast(trunc(observed_at, 'hh24') as timestamp), 'UTC') at time zone 'Europe/Budapest',
+                  'yyyy-mm-dd hh24:mi'),
+         'TU_SOR', count(*)
   from kfg_rt_trip_update
   group by trunc(observed_at, 'hh24')
 );

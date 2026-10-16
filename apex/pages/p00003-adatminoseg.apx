@@ -15,7 +15,7 @@ page 3 (
         name: Minőség bevezető
         type: staticContent
         source {
-            htmlCode: Ez az oldal azt mutatja, hogy a gyűjtő <b>tényleg folyamatosan fut-e</b> - óránként hány lekérdezés sikerült, mennyi jármű és járat látszott, és hol vannak lyukak az adatban.
+            htmlCode: Ez az oldal azt mutatja, hogy a gyűjtő <b>tényleg folyamatosan fut</b>: óránként hány lekérdezés sikerült, mennyi jármű és járat látszott az adatban, és hol vannak lyukak.
         }
         layout {
             sequence: 10
@@ -145,21 +145,6 @@ page 3 (
         }
     )
 
-    region fetch-mondat (
-        name: Fetch mondat
-        type: staticContent
-        source {
-            htmlCode: A táblázat szerint óránként kb. 60 sikeres lekérdezésnek kell lennie feed-típusonként - ha a „Perc lefedve" jóval kevesebb, vagy a „Hibás" nem nulla, ott a gyűjtő akadozott (és a következő percben magától helyreállt).
-        }
-        layout {
-            sequence: 30
-            slot: body
-        }
-        appearance {
-            template: @/standard
-            templateOptions: #DEFAULT#
-        }
-    )
 
     region megfigyeles-ora (
         name: Megfigyelések óránként
@@ -231,21 +216,6 @@ page 3 (
         }
     )
 
-    region megfigyeles-mondat (
-        name: Megfigyelés mondat
-        type: staticContent
-        source {
-            htmlCode: Itt az látható, hogy az adatban tényleg megjelentek-e a járművek és járatok - ha egy órában nulla a járműszám, az nem a gyűjtő hibája, hanem éjszakai csend (vagy feed-probléma).
-        }
-        layout {
-            sequence: 50
-            slot: body
-        }
-        appearance {
-            template: @/standard
-            templateOptions: #DEFAULT#
-        }
-    )
 
     region lyukak (
         name: Lyukak
@@ -323,26 +293,14 @@ page 3 (
         reportLayout {
             numberOfRows: 50
         }
+        headerAndFooter {
+            footerText: Ez a lista csak a gyanús órákat gyűjti össze - üres, ha a gyűjtő hibátlanul ment végig.
+        }
         componentAppearance {
             template: @/standard
             templateOptions: #DEFAULT#
         }
     )
 
-    region lyukak-mondat (
-        name: Lyukak mondat
-        type: staticContent
-        source {
-            htmlCode: Ez a lista csak a lyukakat gyűjti össze - üres, ha a gyűjtő hibátlanul ment végig.
-        }
-        layout {
-            sequence: 70
-            slot: body
-        }
-        appearance {
-            template: @/standard
-            templateOptions: #DEFAULT#
-        }
-    )
 
 )

@@ -297,7 +297,7 @@ page 4 (
                 type: sqlQuery
                 sqlQuery:
                     ```sql
-                    select to_char(from_tz(h.slot, 'UTC') at time zone 'Europe/Budapest', 'hh24:mi') as slot,
+                    select to_char(from_tz(cast(h.slot as timestamp), 'UTC') at time zone 'Europe/Budapest', 'hh24:mi') as slot,
                            avg(h.cv) as cv
                     from kfg_agg_headway h
                     join kfg_st_route r on r.route_id = h.route_id
