@@ -1,0 +1,95 @@
+# Késésfigyelő
+
+Budapesti közösségi közlekedés (BKK) valós idejű adataiból épülő elemző rendszer:
+**melyik vonalon, mikor és hol romlik el a menetrend – és mennyi plusz várakozást
+jelent ez az utasnak?**
+
+A rendszer teljes egészében az **Oracle adatbázison belül** fut: a gyűjtő is
+(DBMS_SCHEDULER + UTL_HTTP), a feldolgozás is (tiszta PL/SQL protobuf-decoder),
+az adattárolás is (Oracle 26ai), a webes felület is (Oracle APEX). Nincs külön
+alkalmazásszerver, amely kieshet.
+
+## Architektúra
+
+```
+                +------------------- ORACLE 26ai / ADB -------------------+
+                |                                                        |
+ BKK GTFS-RT    |  KFG_FETCH_RT (perc)  ->  kfg_rt_raw (NYERS BLOB)      |
+ feedek  ------> |  KFG_PARSE_RT  (perc)  ->  kfg_rt_* (feldolgozott)    |
+ (TripUpdates,   |  KFG_FETCH_STATIC (nap)-> kfg_st_* (statikus GTFS)     |
+  VehiclePos,    |  KFG_BUILD_METRICS (óra)-> kfg_agg_* (mutatók)          |
+  Alerts)        |                                                        |
+                |  APEX webalkalmazás (áttekintő / vonal / adatminőség / |
+ BKK GTFS zip ->|  elemzés oldalak)                                       |
+                +--------------------------------------------------------+
+```
+
+- **Nyers és feldolgozott adat szigorúan külön** (`kfg_rt_raw` vs `kfg_rt_*`):
+  egy hibás feldolgozás után a nyers adatból minden újraépíthető.
+- **Deduplikáció** feed-szinten (`feed_type` + feed saját `timestamp` unique
+  index + fetch-előtti ellenőrzés) és parse-szinten (unique kulcsok
+  `(raw_id, entitás)` szinten).
+- **Hibatűrés**: egy kiesett lekérdezés / hibás válasz sosem állítja le a
+  gyűjtőt – minden kísérlet naplózva, az adatminőség-nézet mutatja a lyukakat.
+
+## Gyors kezdés (fejlesztői környezet)
+
+1. Oracle 26ai + APEX (pl. [UC Local APEX Dev](https://github.com/United-Codes/uc-local-apex-dev))
+   vagy OCI Always Free Autonomous Database.
+2. `KFG` séma létrehozása (APEX workspace-kel együtt).
+3. Telepítés:
+   ```bash
+   ./scripts/install.sh <sqlcl-kapcsolatnév>
+   ```
+4. Hálózati ACL (SYS/DBA joggal, egyszer):
+   ```bash
+   podman exec <db-konténer> sqlplus -s / as sysdba @/tmp/grant_network.sql KFG
+   ```
+5. API kulcs beállítása (`.env`-ből, a kulcs sosem kerül a repóba):
+   ```bash
+   cp .env.example .env   # BKK_API_KEY kitöltése
+   ./scripts/set_api_key.sh
+   ```
+6. Jobok engedélyezése:
+   ```sql
+   @scripts/enable_jobs.sql
+   ```
+7. Tesztek:
+   ```bash
+   ./scripts/run_tests.sh
+   ```
+
+## Környezeti változók
+
+Lásd [.env.example](.env.example). A BKK kulcs az `opendata.bkk.hu`-n
+regisztráció után igényelhető; a rendszer a `?key=...` paramétert használja.
+
+## Választott vonalak (12)
+
+| short | típus | megjegyzés |
+|---|---|---|
+| 1, 2, 4, 6, 47, 51 | villamos | 4 és 6: közös pálya = sűrű vonal a követési-idő vizsgálathoz |
+| 7, 8E, 105 | busz | 7: legforgalmasabb; 8E: csúcsidőben sűrű |
+| 70, 72, 79 | trolibusz | |
+
+A sűrű (5 percnél gyakoribb) vonal: **4–6** (csúcsidőben 2–3 percenként).
+
+## Repó-szerkezet
+
+```
+db/
+  ddl/          típusok, táblák (nyers/feldolgozott/statikus/aggregált), nézetek
+  packages/     PL/SQL csomagok (decoder, fetch, parse, zip, static, metrics)
+  scheduler/    DBMS_SCHEDULER job-definíciók
+  seed/         konfiguráció + választott vonalak
+  install.sql   master telepítő
+tests/          egységtesztek (futtatás: scripts/run_tests.sh)
+scripts/        telepítő, ACL, job-kezelő, teszt-futtató shell/sql scriptek
+apex/           APEX alkalmazás export (később)
+docs/           adatbázis-séma dokumentáció
+MODSZERTAN.md   mutató-definíciók, döntések, ismert korlátok
+```
+
+## Licenc
+
+A BKK adatok a BKK OpenData feltételei szerint érhetők el. A kód: MIT.

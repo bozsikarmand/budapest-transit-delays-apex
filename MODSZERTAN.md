@@ -1,0 +1,116 @@
+# Módszertan – Késésfigyelő
+
+Dokumentum célja: a megbízhatósági mutatók definíciója, a döntések
+indoklása és az ismert korlátok.
+
+## 1. Adatforrás és annak természete
+
+- **Statikus GTFS** (`kfg_st_*`): menetrend, a BKK nyilvános, kulcs nélkül
+  letölthető ZIP-je naponta frissül (a rendszer naponta 03:40-kor újratölti).
+- **GTFS-Realtime** (`kfg_rt_*`):
+  - `TripUpdates`: járat- és megállószintű **késésbecslés** (`delay` mező,
+    másodperc, a menetrendi induláshoz/érkezéshez képest), abszolút
+    becsült időponttal (`time`), bizonytalansággal (`uncertainty`).
+  - `VehiclePositions`: járműpozíció, aktuális megálló, jármű-állapot
+    (`INCOMING_AT / STOPPED_AT / IN_TRANSIT_TO`), fedélzeti timestamp.
+  - `Alerts`: forgalmi zavarok.
+
+### 1.1 A feed becslést vagy tényleges időt ad?
+
+A TripUpdates `delay` értéke **előrejelzés**: a FUTÁR becslése arra, hogy az
+adott megállóban az indulás/érkezés mennyire fog eltérni a menetrendtől – a
+jármű aktuális helyzete és sebessége alapján. A `VehiclePositions` timestampje
+viszont a **fedélzeti GPS-állapot** ideje: ez közelebb áll a tényleges
+eseményhez.
+
+**Döntés – „mikor indult el valóban egy jármű egy megállóból?":** két
+megfigyelési csatornát külön kezelünk:
+- *Becslés-alapú* indulási késés: a TripUpdates `departure.delay` (percenkénti
+  mintából, a járat teljes útvonalára).
+- *Esemény-alapú* indulás: a VehiclePositions sorok időrendi feldolgozásával –
+  ha egy jármű `STOPPED_AT` állapotból (`stop_id` = S) átmegy `IN_TRANSIT_TO`
+  állapotba a következő mintában, akkor az az első olyan minta **fedélzeti
+  timestampje** az indulás ideje S-ből. Ez a módszer később pontosabb, de a
+  60 mp-es mintavételezés miatt kb. ±1 perces felbontású.
+
+### 1.2 Eltűnő és meg nem jelentő járatok
+
+- Ha egy járat az adatból eltűnik, majd visszatér: a megállószintű
+  `schedule_relationship` figyelésével és az érintett szakasz különjelölésével
+  kezeljük (a `NO_DATA`/`SKIPPED` értékek és a hiányzó minták számolva).
+- Ha egy járat egyáltalán nem jelenik meg az adatban: a tervezett (statikus)
+  és megfigyelt járatok összevetésével, naponként és vonalanként
+  (`kfg_agg_missing`).
+
+## 2. Megbízhatósági mutatók (v0 definíció, az adatok alapján hangoljuk)
+
+Minden mutató mögött ott a **megfigyelésszám** (`obs_count`).
+
+### 2.1 Vonali pontosság, óránként (`kfg_agg_route_hour`)
+
+- `median_dep_delay`: az órában mért indulási késések **mediánja** (mp) –
+  a medián ellenáll a kiugró értékeknek (elakadt járművek, végállomási
+  várakozások).
+- `p90_dep_delay`: 90. percentilis – a „rossz nap" mutatója.
+- `pct_dep_gt5`: az 5 percnél nagyobb késésű megálló-megfigyelések aránya (%).
+- `avg_dep_delay`: átlag (érzékeny a torlódások hosszára, ezért csak
+  kiegészítő).
+
+**Reliability pontszám (0–100, v0):**
+`100 − min(átlag_késés,600)/600·50 − (>5perc_arány)/100·50`
+– azaz max. 50 pont levonható az átlagos késésért (10 perc fölött teljes),
+és max. 50 a gyakori nagy késésekért. *A v0 súlyokat az első adatnapok után
+kalibráljuk és itt dokumentáljuk a változást.*
+
+### 2.2 Sűrű vonal – követési idő (4–6)
+
+Menetrendi késés helyett az **utas szempontból releváns mutató a várakozás**:
+szabályos H perces követésnél az átlagos várakozás H/2; szabálytalan követésnél
+(irregularitási együttható CV = szórás/átlag):
+
+  E[várakozás] ≈ (H/2)·(1 + CV²),  **plusz várakozás ≈ (H/2)·CV²**
+
+A járműpozíciók alapján azonos megálló-érkezési események páronkénti időkülönbségéből
+számolunk headway-sorozatot irányonként, és ebből H és CV-t (csúcsidőre és
+egész napra is).
+
+### 2.3 Késéshalmozódás a vonal mentén
+
+Megállószakaszonként (irány + stop_sequence pár) az indulási késés
+átlaga/mediánja: ahol a késés **keletkezik**, ott a szakasz-késés ugrása
+növekszik, nem csak az összkésés.
+
+## 3. „Utasnyelv": a mutató lefordítása plusz várakozásra
+
+- Ritkább vonal (H > 5 perc): a menetrendi induláshoz mért késés ≈ közvetlen
+  plusz várakozás (ha a járatot menetrend szerint várja az utas).
+- Sűrű vonal: a követési szabálytalanság + konkrét járatkiesés számít –
+  lásd 2.2.
+- Minden vonalra: „átlagosan ennyi perc plusz várakozás óránként" =
+  `avg_dep_delay`-ből és a headway-CV-ből számolt érték, az oldalon
+  szövegesen is megjelenítve.
+
+## 4. Gyűjtési döntések
+
+- **Gyakoriság**: 60 mp (TU+VP), Alerts 5 percenként. Indoklás: a FUTÁR feedje
+  kb. 10–20 mp-en frissül; 60 mp a perces schedulerrel megbízhatóan tartható, a
+  BKK irányelveivel (ne terheld) összhangban van; az esemény-detektáláshoz
+  (indulás) ±1 perc pontosságot ad.
+- **Hol fut**: az adatbázison belül (DBMS_SCHEDULER). A gyűjtő életciklusa az
+  adatbáziséval azonos: nincs külön hoszt, amely kieshet. Élesben Oracle Cloud
+  Always Free Autonomous Database.
+- **Újrafuttathatóság**: nyers BLOB + `parse_status` állapotgép + unique
+  kulcsok; a parse tetszőlegesen újraindítható.
+
+## 5. Ismert korlátok
+
+- A `TripUpdates.delay` **becslés**: a vonal elején (nagy `uncertainty`)
+  kevésbé megbízható; ezért medián + P90, nem max.
+- 60 mp-es mintavételezés: az esemény-időpontok ±1 perc; a headway-CV ennek
+  megfelelően enyhén torzított (a mintavételi zajt a CV-becslésnél
+  figyelembe vesszük).
+- Az eltűnő járművek oka (GPS-hiba vs. tényleges kiesés) a feedből nem
+  dönthető el: a `schedule_relationship` és az ismétlődés vizsgálatával
+  becsüljük, és a bizonytalanságot jelöljük.
+- A statikus GTFS betöltése (410 MB stop_times, PL/SQL) percekig tart –
+  ezért fut éjjel 3:40-kor.
