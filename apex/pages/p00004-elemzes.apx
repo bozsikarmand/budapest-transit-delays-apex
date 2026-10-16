@@ -46,6 +46,7 @@ page 4 (
                     from kfg_agg_route_hour a
                     join kfg_st_route r on r.route_id = a.route_id
                     where a.nap = trunc(sysdate)
+                      and a.route_id in (select route_id from kfg_chosen_route)
                     group by r.route_short_name, a.route_id, a.nap
                 )
                 select vonal as VONAL,

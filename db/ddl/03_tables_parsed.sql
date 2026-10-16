@@ -39,6 +39,8 @@ create table kfg_rt_stop_time_update (
   departure_time        integer,
   departure_uncertainty integer,
   schedule_relationship integer,
+  sched_arrival_time    integer,              -- realcity ext: menetrendi erkezes (epoch mp)
+  sched_departure_time  integer,              -- realcity ext: menetrendi indulas (epoch mp)
   observed_at           timestamp not null
 );
 -- Unique kulcs (index formaban, mert coalesce kell benne):
@@ -103,3 +105,8 @@ create table kfg_rt_alert_entity (
 );
 create index kfg_rt_ae_ix1 on kfg_rt_alert_entity (route_id);
 create index kfg_rt_ae_ix2 on kfg_rt_alert_entity (alert_row_id);
+
+-- Retenciohoz: index az observed_at-ra (a purge ezen keresztul torol)
+create index kfg_rt_tu_ix3 on kfg_rt_trip_update (observed_at);
+create index kfg_rt_vp_ix4 on kfg_rt_vehicle_position (observed_at);
+create index kfg_rt_stu_ix3 on kfg_rt_stop_time_update (observed_at);

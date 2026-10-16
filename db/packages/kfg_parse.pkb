@@ -83,6 +83,8 @@ create or replace package body kfg_parse as
     l_skipped      integer := 0;
     l_errors       integer := 0;
     l_ent_count    integer;
+    l_now_epoch    integer;
+    l_event_epoch  integer;
     l_errm         varchar2(4000);
     l_note         varchar2(4000);
     l_route        varchar2(64);
@@ -103,6 +105,12 @@ create or replace package body kfg_parse as
 
     -- 1) Dekodolas
     kfg_gtfs_rt.decode_feed(l_raw.payload, l_version, l_hdr_ts, l_incr, l_entities);
+
+    -- STU-szures: a feed a jaratok TELES hatralevo utvonalat kuldi percenkent
+    -- (~140e sor/min) - ebol csak a kozeljovoben (30 percen belul) erintett
+    -- megallok kellenek az indulasi keses-elemzeshez. A feed sajat idejehez
+    -- (l_hdr_ts, epoch mp) merunk.
+    l_now_epoch := l_hdr_ts;
 
     -- 2) Trip osszegyujtes + lookup tablak
     for i in 1 .. l_entities.count loop
@@ -143,11 +151,22 @@ create or replace package body kfg_parse as
               e.trip_update.tu_timestamp, e.trip_update.delay, l_raw.fetched_at
             );
             for j in 1 .. e.trip_update.stop_time_updates.count loop
+              -- csak a kozeljovoben (30 percen belul) erintett megallok
+              l_event_epoch := coalesce(
+                e.trip_update.stop_time_updates(j).departure.event_time,
+                e.trip_update.stop_time_updates(j).arrival.event_time);
+              if l_event_epoch is not null
+                 and (l_event_epoch < l_now_epoch - 300
+                      or l_event_epoch > l_now_epoch + 1800) then
+                l_skipped := l_skipped + 1;
+                continue;
+              end if;
               insert into kfg_rt_stop_time_update (
                 raw_id, trip_id, stop_sequence, stop_id,
                 arrival_delay, arrival_time, arrival_uncertainty,
                 departure_delay, departure_time, departure_uncertainty,
-                schedule_relationship, observed_at
+                schedule_relationship, sched_arrival_time, sched_departure_time,
+                observed_at
               ) values (
                 p_raw_id, l_trip_id,
                 e.trip_update.stop_time_updates(j).stop_sequence,
@@ -159,6 +178,8 @@ create or replace package body kfg_parse as
                 e.trip_update.stop_time_updates(j).departure.event_time,
                 e.trip_update.stop_time_updates(j).departure.uncertainty,
                 e.trip_update.stop_time_updates(j).schedule_relationship,
+                e.trip_update.stop_time_updates(j).sched_arrival_time,
+                e.trip_update.stop_time_updates(j).sched_departure_time,
                 l_raw.fetched_at
               );
             end loop;

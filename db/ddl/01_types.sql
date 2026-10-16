@@ -58,7 +58,11 @@ create or replace type kfg_stop_time_update as object (
   stop_id               varchar2(64),
   arrival               kfg_stop_time_event,
   departure             kfg_stop_time_event,
-  schedule_relationship integer
+  schedule_relationship integer,
+  -- realcity kiterjesztes (gtfs-realtime-realcity.proto, mezo 1006):
+  -- a menetrendi erkezesi/indulasi idopontok a feedben vannak!
+  sched_arrival_time    integer,
+  sched_departure_time  integer
 );
 /
 

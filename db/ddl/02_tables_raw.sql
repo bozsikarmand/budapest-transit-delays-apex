@@ -31,9 +31,9 @@ create index kfg_rt_raw_ix2 on kfg_rt_raw (feed_type, fetched_at);
 -- azokat a raw_id egyedive teszi. (Az ERROR sor ujraprobálható, a DUPLICATE
 -- a letoltesi kiserlet naplozasa.)
 create unique index kfg_rt_raw_uq on kfg_rt_raw (
-  case when parse_status in ('NEW','OK') then feed_type end,
-  case when parse_status in ('NEW','OK') then feed_timestamp end,
-  case when parse_status not in ('NEW','OK') then raw_id end
+  case when parse_status in ('NEW','OK') and feed_timestamp is not null then feed_type end,
+  case when parse_status in ('NEW','OK') and feed_timestamp is not null then feed_timestamp end,
+  case when parse_status not in ('NEW','OK') or feed_timestamp is null then raw_id end
 );
 
 comment on table  kfg_rt_raw is 'Nyers GTFS-RT feed futasok: minden lekerdezesi kiserlet egy sor, payload valtozatlanul';

@@ -14,5 +14,8 @@ create or replace package kfg_metrics as
   -- Megbizhatosagi pontszam 0..100 a vonal+nap alapjan (modszertan szerint)
   function reliability_score(p_route_id in varchar2, p_day in date) return number;
 
+  -- Retencio (lasd a torzs kommentjet) - a build_all hivja
+  procedure purge_old_data;
+
 end kfg_metrics;
 /

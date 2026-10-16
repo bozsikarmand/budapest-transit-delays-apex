@@ -5,10 +5,14 @@
 -- ============================================================================
 
 -- Megallosinti INDULASI keses-megfigyelesek a TripUpdates-bol.
--- A feed kesesBECSLest ad (delay mezo az elorejelzett keses mp-ben a
--- menetrendhez kepest); az abszolut departure_time + delay konzisztencia-
--- ellenorzeskent szolgal. A statikus menetrenddel valo parositas a
--- kfg_metrics feladata.
+--
+-- FONTOS (MODSZERTAN.md 1.1): a BKK feedje a StopTimeEvent-ben NEM kuldi a
+-- delay mezot - a realcity kiterjesztesben (gtfs-realtime-realcity.proto,
+-- mezo 1006) azonban megkapjuk a MENETRENDI idopontokat is. A kesest ezert
+-- a feed ket ertekebol szamoljuk:
+--   keses_mp = becsult indulas (departure_time) - menetrendi indulas
+--              (sched_departure_time)   [mindketto epoch mp]
+-- Csak SCHEDULED sorokat nezunk (NO_DATA/SKIPPED kizarva).
 create or replace view kfg_vw_dep_delay_obs as
 select
   s.stu_id,
@@ -18,17 +22,21 @@ select
   t.vehicle_id,
   s.stop_id,
   s.stop_sequence,
-  s.departure_delay                            as keses_mp,          -- BECSLT indulasi keses
   s.departure_time                             as becsult_indulas_epoch,
+  s.sched_departure_time                       as menetrendi_indulas_epoch,
+  (s.departure_time - s.sched_departure_time)  as keses_mp,
+  s.departure_delay,
   s.departure_uncertainty,
   s.schedule_relationship,
   s.observed_at,
-  trunc(s.observed_at)                         as nap,
-  to_number(to_char(s.observed_at, 'hh24'))    as ora
+  trunc(cast(from_tz(s.observed_at, 'UTC') at time zone 'Europe/Budapest' as date)) as nap,
+  to_number(to_char(from_tz(s.observed_at, 'UTC') at time zone 'Europe/Budapest', 'hh24')) as ora
 from kfg_rt_stop_time_update s
 join kfg_rt_trip_update t
   on t.raw_id = s.raw_id and t.trip_id = s.trip_id
-where s.departure_delay is not null;
+where s.departure_time is not null
+  and s.sched_departure_time is not null
+  and (s.schedule_relationship is null or s.schedule_relationship = 0);
 
 -- Menetrendi alap: kivalasztott vonalak jaratai megalloidokkel
 create or replace view kfg_vw_scheduled_trips as
@@ -42,6 +50,3 @@ select
 from kfg_st_trip t
 join kfg_st_route r on r.route_id = t.route_id
 join kfg_chosen_route c on c.route_id = t.route_id;
-
--- Reliability per vonal/nap/ora: a kfg_metrics tolti, itt csak a szerkezet
--- ( CREATE TABLE az aggregalt adathoz a 03-as helyett itt, mert a metrics kezeli )

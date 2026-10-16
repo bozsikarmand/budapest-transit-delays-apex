@@ -239,19 +239,32 @@ create or replace package body kfg_gtfs_rt as
   function decode_stop_time_update(p_blob in blob) return kfg_stop_time_update is
     l_f kfg_proto_field_list := parse_fields(p_blob);
     l_r kfg_stop_time_update;
+    l_ext kfg_proto_field_list;
   begin
     l_r := kfg_stop_time_update(
       stop_sequence         => f_varint(l_f, 1),
       stop_id               => f_string(l_f, 4),
       arrival               => null,
       departure             => null,
-      schedule_relationship => f_varint(l_f, 5)
+      schedule_relationship => f_varint(l_f, 5),
+      sched_arrival_time    => null,
+      sched_departure_time  => null
     );
     if f_blob(l_f, 2) is not null then
       l_r.arrival := decode_stop_time_event(f_blob(l_f, 2));
     end if;
     if f_blob(l_f, 3) is not null then
       l_r.departure := decode_stop_time_event(f_blob(l_f, 3));
+    end if;
+    -- realcity kiterjesztes (mezõ 1006): scheduled_arrival(1), scheduled_departure(2)
+    if f_blob(l_f, 1006) is not null then
+      l_ext := parse_fields(f_blob(l_f, 1006));
+      if f_blob(l_ext, 1) is not null then
+        l_r.sched_arrival_time := decode_stop_time_event(f_blob(l_ext, 1)).event_time;
+      end if;
+      if f_blob(l_ext, 2) is not null then
+        l_r.sched_departure_time := decode_stop_time_event(f_blob(l_ext, 2)).event_time;
+      end if;
     end if;
     return l_r;
   end decode_stop_time_update;

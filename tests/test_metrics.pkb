@@ -26,16 +26,17 @@ create or replace package body kfg_test_metrics as
     insert into kfg_st_trip (trip_id, route_id, service_id) values (c_trip, c_route, 'SVC');
     insert into kfg_chosen_route (route_short_name, route_id) values ('M1', c_route);
 
-    insert into kfg_rt_raw (feed_type, http_status, parse_status)
-    values ('TRIP_UPDATES', 200, 'NEW') returning raw_id into l_raw;
+    insert into kfg_rt_raw (feed_type, http_status, feed_timestamp, parse_status)
+    values ('TRIP_UPDATES', 200, 1729000999, 'NEW') returning raw_id into l_raw;
     insert into kfg_rt_trip_update (raw_id, entity_id, trip_id, route_id, observed_at)
     values (l_raw, 'm1', c_trip, c_route, systimestamp);
+    -- a BKK feed kesese: becsult - menetrendi indulas (epoch); itt 90 es 450 mp
     insert into kfg_rt_stop_time_update (raw_id, trip_id, stop_sequence, stop_id,
-                                         departure_delay, observed_at)
-    values (l_raw, c_trip, 1, 'S1', 90, systimestamp);
+                                         departure_time, sched_departure_time, observed_at)
+    values (l_raw, c_trip, 1, 'S1', 1792101600 + 3600, 1792101600 + 3600 - 90, systimestamp);
     insert into kfg_rt_stop_time_update (raw_id, trip_id, stop_sequence, stop_id,
-                                         departure_delay, observed_at)
-    values (l_raw, c_trip, 2, 'S2', 450, systimestamp);
+                                         departure_time, sched_departure_time, observed_at)
+    values (l_raw, c_trip, 2, 'S2', 1792101600 + 3600, 1792101600 + 3600 - 450, systimestamp);
     commit;
 
     kfg_metrics.build_route_hourly(trunc(sysdate));
@@ -44,7 +45,7 @@ create or replace package body kfg_test_metrics as
     into l_med, l_pct, l_obs
     from kfg_agg_route_hour
     where route_id = c_route and nap = trunc(sysdate)
-      and ora = to_number(to_char(sysdate, 'hh24'));
+      and ora = to_number(to_char(systimestamp at time zone 'Europe/Budapest', 'hh24'));
 
     kfg_test.assert_eq('agg: megfigyelesszam = 2', 2, l_obs);
     kfg_test.assert_eq('agg: median keses = 270 mp', 270, l_med);
@@ -67,6 +68,9 @@ create or replace package body kfg_test_metrics as
     when others then
       rollback;
       begin
+        delete from kfg_rt_stop_time_update where trip_id = c_trip;
+        delete from kfg_rt_trip_update where trip_id = c_trip;
+        delete from kfg_rt_raw where feed_timestamp = 1729000999;
         delete from kfg_agg_route_hour where route_id = c_route;
         delete from kfg_st_trip where trip_id = c_trip;
         delete from kfg_st_route where route_id = c_route;

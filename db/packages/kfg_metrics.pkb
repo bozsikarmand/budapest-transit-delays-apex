@@ -27,7 +27,8 @@ create or replace package body kfg_metrics as
       avg(d.keses_mp),
       avg(case when d.keses_mp > 300 then 100 else 0 end)
     from kfg_vw_dep_delay_obs d
-    where p_day is null or d.nap = p_day
+    where (p_day is null or d.nap = p_day)
+      and d.route_id in (select route_id from kfg_chosen_route)
     group by d.route_id, d.nap, d.ora;
     commit;
   end build_route_hourly;
@@ -57,11 +58,51 @@ create or replace package body kfg_metrics as
   end reliability_score;
 
   -- --------------------------------------------------------------------------
-  -- Minden aggregacio ujraepitese
+  -- Retencio: a nyers/feldolgozott nagy tablakkor tombolnank (a TU feed
+  -- ~140e sort kuld percenkent). Az aggregalt mutatok megmaradnak, a
+  -- reszletes sorok csak korlatozott ideig.
+  --   stu (megalloszintu kesesbecslesek): 3 ora (a vonal-oldal ez alapjan dolgozik)
+  --   tu, vp (jarat-, jarmuszinu sorok):   48 ora
+  --   raw payload (blob):                   6 ora utan torlodik (a metadata megmarad)
+  --   raw sorok (DUPLICATE/ERROR):          7 nap
+  -- --------------------------------------------------------------------------
+  procedure purge_old_data is
+  begin
+    delete from kfg_rt_stop_time_update
+    where observed_at < systimestamp - interval '3' hour;
+
+    delete from kfg_rt_trip_update
+    where observed_at < systimestamp - interval '48' hour;
+
+    delete from kfg_rt_vehicle_position
+    where observed_at < systimestamp - interval '48' hour;
+
+    delete from kfg_rt_alert_entity ae
+    where exists (select 1 from kfg_rt_alert a
+                  where a.alert_row_id = ae.alert_row_id
+                    and a.observed_at < systimestamp - interval '48' hour);
+
+    delete from kfg_rt_alert
+    where observed_at < systimestamp - interval '48' hour;
+
+    update kfg_rt_raw
+    set payload = null
+    where payload is not null
+      and fetched_at < systimestamp - interval '6' hour;
+
+    delete from kfg_rt_raw
+    where fetched_at < systimestamp - interval '7' day
+      and parse_status in ('DUPLICATE','ERROR');
+    commit;
+  end purge_old_data;
+
+  -- --------------------------------------------------------------------------
+  -- Minden aggregacio ujraepitese (+ retencio)
   -- --------------------------------------------------------------------------
   procedure build_all is
   begin
     build_route_hourly;
+    purge_old_data;
   end build_all;
 
 end kfg_metrics;

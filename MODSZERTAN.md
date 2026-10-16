@@ -17,11 +17,22 @@ indoklása és az ismert korlátok.
 
 ### 1.1 A feed becslést vagy tényleges időt ad?
 
-A TripUpdates `delay` értéke **előrejelzés**: a FUTÁR becslése arra, hogy az
-adott megállóban az indulás/érkezés mennyire fog eltérni a menetrendtől – a
-jármű aktuális helyzete és sebessége alapján. A `VehiclePositions` timestampje
-viszont a **fedélzeti GPS-állapot** ideje: ez közelebb áll a tényleges
-eseményhez.
+Három, az adatban rejtve lévő tulajdonság, amit a nyers feedből kellett észrevenni
+(lásd: MODSZERTAN-adatcsapdák):
+
+1. **A BKK TripUpdatese a `delay` mezőt nem (vagy szinte nem) tölti ki** – a
+   StopTimeEventben csak az abszolút becsült időpont (`time`, epoch mp) áll.
+2. **A menetrendi referencia a realcity kiterjesztésben érkezik**
+   (`gtfs-realtime-realcity.proto`, mező 1006): `scheduled_arrival` /
+   `scheduled_departure`. Így a késés közvetlenül a feedből számítható:
+   `késés = becsült indulás − menetrendi indulás` (mindkettő epoch mp).
+3. **Az RT `trip_id` FUTÁR-belső azonosító**, nem a statikus GTFS trip_id-je –
+   a két adatkörből trip-szintű összekapcsolás azonosító alapján nem lehetséges
+   (a hiányzó-járat elemzést ezért vonal+óra szinten, darabszám-összevetéssel
+   végezzük).
+
+A `VehiclePositions` timestampje a **fedélzeti GPS-állapot** ideje: ez közelebb
+áll a tényleges eseményhez.
 
 **Döntés – „mikor indult el valóban egy jármű egy megállóból?":** két
 megfigyelési csatornát külön kezelünk:
