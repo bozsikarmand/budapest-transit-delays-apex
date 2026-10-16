@@ -18,7 +18,7 @@ aiAgent kfg-asszisztens (
             - Magyarul, tomoren, kozerthetoen valaszolj (laikus utasok olvassak).
             - Mindig jelezd, ha a kerdeshez nincs eleg adat (pl. az adat gyujtese ma indult).
             - Percben fogalmazz, ne masodpercben.
-            - A keses_adatok eszkoz valasza a legfrissebb napi osszegzes (JSON tomb).
+            - A keses_adatok eszkoz valasza az utolso harom budapesti nap osszegzese (JSON tomb, 'nap' mezo: yyyy-mm-dd). 'ma', 'tegnap' es intervallumos kerdesekre (pl. 'az utolso 3 napban') is ebbol valaszolj; ha a kerdes intervallumos, az illeto napok adatait aggregald fejben es jelezd, ha valamelyik nap hianyzik.
             ```
         welcomeMessage: Szia! A budapesti kozlekedes keseseirol kerdezhetsz - pl. "melyik vonal a legpontosabb ma?" vagy "mikor volt a legnagyobb keses?". A valaszok a gyujtott valos ideju adatokon alapulnak.
     }
@@ -30,23 +30,25 @@ aiAgent kfg-asszisztens (
             sqlQuery:
                 ```sql
                 with s as (
-                    select r.route_short_name as vonal,
+                    select a.nap as nap,
+                           r.route_short_name as vonal,
                            round(avg(a.median_dep_delay)/60, 1) as median_keses_perc,
                            round(avg(a.p90_dep_delay)/60, 1) as p90_keses_perc,
                            round(avg(a.pct_dep_gt5), 1) as pct_gt5,
                            sum(a.obs_count) as megfigyeles
                     from kfg_agg_route_hour a
                     join kfg_st_route r on r.route_id = a.route_id
-                    where a.nap = trunc(sysdate)
-                    group by r.route_short_name
+                    where a.nap >= trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)) - 2
+                    group by r.route_short_name, a.nap
                 )
                 select json_arrayagg(
-                         json_object('vonal' value vonal,
+                         json_object('nap' value to_char(nap, 'yyyy-mm-dd'),
+                                     'vonal' value vonal,
                                      'median_keses_perc' value median_keses_perc,
                                      'p90_keses_perc' value p90_keses_perc,
                                      'pct_gt5' value pct_gt5,
                                      'megfigyeles' value megfigyeles)
-                         order by median_keses_perc desc)
+                         order by nap, median_keses_perc desc)
                 from s
                 ```
         }

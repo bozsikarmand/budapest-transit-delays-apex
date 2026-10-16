@@ -20,7 +20,7 @@ create or replace package body kfg_metrics as
       (select count(distinct tu.trip_id)
          from kfg_rt_trip_update tu
         where tu.route_id = d.route_id
-          and trunc(tu.observed_at) = d.nap
+          and trunc(cast(from_tz(tu.observed_at, 'UTC') at time zone 'Europe/Budapest' as date)) = d.nap
           and to_number(to_char(tu.observed_at, 'hh24')) = d.ora),
       percentile_cont(0.5) within group (order by d.keses_mp),
       percentile_cont(0.9)  within group (order by d.keses_mp),
@@ -116,7 +116,7 @@ create or replace package body kfg_metrics as
                          where route_short_name in ('4-6','4','6'))
         and current_status = 1
         and stop_id is not null
-        and (p_day is null or trunc(observed_at) = p_day)
+        and (p_day is null or trunc(cast(from_tz(observed_at, 'UTC') at time zone 'Europe/Budapest' as date)) = p_day)
     ),
     elsofuttatas as (
       -- csak az elso STOPPED_AT perc egy (jarmu, megallo) parhoz
@@ -151,7 +151,7 @@ create or replace package body kfg_metrics as
       )
     )
     select route_id,
-           trunc(erkezett) as nap,
+           trunc(cast(from_tz(erkezett, 'UTC') at time zone 'Europe/Budapest' as date)) as nap,
            trunc(erkezett, 'hh24') + floor(to_number(to_char(erkezett, 'mi')) / 15) / 96 as slot,
            coalesce(direction_id, -1) as direction_id,   -- a feedben null lehet; a peronspecifikus stop_id választja szét az irányokat
            round(avg(headway_s), 1),
@@ -161,7 +161,7 @@ create or replace package body kfg_metrics as
            count(*)
     from headway_sorok
     where headway_s between 60 and 1800   -- 1-30 perc kozotti kovetes ertelmes
-    group by route_id, coalesce(direction_id, -1), trunc(erkezett),
+    group by route_id, coalesce(direction_id, -1), trunc(cast(from_tz(erkezett, 'UTC') at time zone 'Europe/Budapest' as date)),
              trunc(erkezett, 'hh24') + floor(to_number(to_char(erkezett, 'mi')) / 15) / 96;
     commit;
   end build_headway;
@@ -179,9 +179,9 @@ create or replace package body kfg_metrics as
     insert into kfg_agg_missing (
       route_id, nap, ora, scheduled_trips, observed_trips, missing_trips, obs_count)
     with napok as (
-      select distinct trunc(d.observed_at) as nap
+      select distinct trunc(cast(from_tz(d.observed_at, 'UTC') at time zone 'Europe/Budapest' as date)) as nap
       from kfg_rt_trip_update d
-      where p_day is null or trunc(d.observed_at) = p_day
+      where p_day is null or trunc(cast(from_tz(d.observed_at, 'UTC') at time zone 'Europe/Budapest' as date)) = p_day
     ),
     tervezett as (
       select route_id, nap, ora, count(*) as tervezett_db
@@ -202,14 +202,14 @@ create or replace package body kfg_metrics as
       group by route_id, nap, ora
     ),
     megfigyelt as (
-      select d.route_id, trunc(d.observed_at) as nap,
+      select d.route_id, trunc(cast(from_tz(d.observed_at, 'UTC') at time zone 'Europe/Budapest' as date)) as nap,
              to_number(to_char(from_tz(d.observed_at, 'UTC') at time zone 'Europe/Budapest', 'hh24')) as ora,
              count(distinct d.trip_id) as megfigyelt_db,
              count(*) as sor_db
       from kfg_rt_trip_update d
       where d.route_id in (select route_id from kfg_chosen_route)
-        and (p_day is null or trunc(d.observed_at) = p_day)
-      group by d.route_id, trunc(d.observed_at),
+        and (p_day is null or trunc(cast(from_tz(d.observed_at, 'UTC') at time zone 'Europe/Budapest' as date)) = p_day)
+      group by d.route_id, trunc(cast(from_tz(d.observed_at, 'UTC') at time zone 'Europe/Budapest' as date)),
                to_number(to_char(from_tz(d.observed_at, 'UTC') at time zone 'Europe/Budapest', 'hh24'))
     )
     select coalesce(t.route_id, m.route_id),
@@ -297,7 +297,7 @@ create or replace package body kfg_metrics as
         and stop_id is not null
         and trip_id is not null
         and route_id in (select route_id from kfg_chosen_route)
-        and (p_day is null or trunc(observed_at) = p_day)
+        and (p_day is null or trunc(cast(from_tz(observed_at, 'UTC') at time zone 'Europe/Budapest' as date)) = p_day)
       group by trip_id, stop_id, route_id
     ),
     parok as (
@@ -312,7 +312,7 @@ create or replace package body kfg_metrics as
       from esemenyek e
     )
     select route_id,
-           trunc(tenyleges),
+           trunc(cast(from_tz(tenyleges, 'UTC') at time zone 'Europe/Budapest' as date)),
            to_number(to_char(from_tz(tenyleges, 'UTC') at time zone 'Europe/Budapest', 'hh24')),
            percentile_cont(0.5) within group (order by abs(tenyleges_epoch - becsult_epoch)),
            round(avg(abs(tenyleges_epoch - becsult_epoch)), 1),
@@ -321,7 +321,7 @@ create or replace package body kfg_metrics as
     from parok
     where becsult_epoch is not null
       and abs(tenyleges_epoch - becsult_epoch) <= 1800   -- 30 percnél nagyobb eltolas mar hibas parositas
-    group by route_id, trunc(tenyleges),
+    group by route_id, trunc(cast(from_tz(tenyleges, 'UTC') at time zone 'Europe/Budapest' as date)),
              to_number(to_char(from_tz(tenyleges, 'UTC') at time zone 'Europe/Budapest', 'hh24'));
     commit;
   end build_forecast;

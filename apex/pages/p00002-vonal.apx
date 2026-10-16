@@ -109,7 +109,7 @@ page 2 (
                            round(a.median_dep_delay/60, 1) as keses_perc
                     from kfg_agg_route_hour a
                     where a.route_id = :P2_VONAL
-                      and a.nap = trunc(sysdate)
+                      and a.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
                     order by a.ora
                     ```
             }
@@ -139,7 +139,7 @@ page 2 (
                 from kfg_agg_stop_day a
                 join kfg_st_stop st on st.stop_id = a.stop_id
                 where a.route_id = :P2_VONAL
-                  and a.nap = trunc(sysdate)
+                  and a.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
                 order by 3 desc
                 fetch first 30 rows only
                 ```

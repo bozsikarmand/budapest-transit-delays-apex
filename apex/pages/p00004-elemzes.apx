@@ -45,7 +45,7 @@ page 4 (
                            round(avg(a.pct_dep_gt5), 1) as pct_gt5
                     from kfg_agg_route_hour a
                     join kfg_st_route r on r.route_id = a.route_id
-                    where a.nap = trunc(sysdate)
+                    where a.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
                       and a.route_id in (select route_id from kfg_chosen_route)
                     group by r.route_short_name, a.route_id, a.nap
                 )
@@ -193,7 +193,7 @@ page 4 (
                     from kfg_agg_route_hour a
                     join kfg_st_route r on r.route_id = a.route_id
                     where r.route_short_name = '4-6'
-                      and a.nap = trunc(sysdate)
+                      and a.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
                     group by a.ora
                     order by a.ora
                     ```
@@ -218,7 +218,7 @@ page 4 (
                     from kfg_agg_route_hour a
                     join kfg_st_route r on r.route_id = a.route_id
                     where r.route_short_name = '4'
-                      and a.nap = trunc(sysdate)
+                      and a.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
                     group by a.ora
                     order by a.ora
                     ```
@@ -287,7 +287,7 @@ page 4 (
                     from kfg_agg_headway h
                     join kfg_st_route r on r.route_id = h.route_id
                     where r.route_short_name = '4-6'
-                      and h.nap = trunc(sysdate)
+                      and h.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
                     group by h.slot
                     order by h.slot
                     ```
@@ -317,7 +317,7 @@ page 4 (
                        m.missing_trips as HIANYZIK
                 from kfg_agg_missing m
                 join kfg_st_route r on r.route_id = m.route_id
-                where m.nap = trunc(sysdate)
+                where m.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
                   and m.route_id in (select route_id from kfg_chosen_route)
                   and m.ora >= 16
                 order by r.route_short_name, m.ora
@@ -459,7 +459,7 @@ page 4 (
                            d.score as pontszam
                     from kfg_agg_route_day d
                     join kfg_st_route r on r.route_id = d.route_id
-                    where d.nap >= trunc(sysdate) - 2
+                    where d.nap >= trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)) - 2
                       and d.route_id in (select route_id from kfg_chosen_route)
                     order by d.nap, d.score desc
                     ```
@@ -490,7 +490,7 @@ page 4 (
                        f.obs_count as MEGFIGYELESEK
                 from kfg_agg_forecast f
                 join kfg_st_route r on r.route_id = f.route_id
-                where f.nap = trunc(sysdate)
+                where f.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
                 order by f.med_abs_err_s desc
                 fetch first 20 rows only
                 ```

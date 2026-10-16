@@ -266,7 +266,7 @@ page 1 (
                            kfg_metrics.reliability_score(a.route_id, a.nap) as pontszam
                     from kfg_agg_route_hour a
                     join kfg_st_route r on r.route_id = a.route_id
-                    where a.nap = trunc(sysdate)
+                    where a.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
                       and a.route_id in (select route_id from kfg_chosen_route)
                     group by r.route_short_name, a.route_id, a.nap
                     order by pontszam desc
@@ -298,7 +298,7 @@ page 1 (
                        round(avg(a.pct_dep_gt5), 1) as PCT_GT5
                 from kfg_agg_route_hour a
                 join kfg_st_route r on r.route_id = a.route_id
-                where a.nap = trunc(sysdate)
+                where a.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
                   and a.route_id in (select route_id from kfg_chosen_route)
                 group by r.route_short_name
                 order by 4 desc
