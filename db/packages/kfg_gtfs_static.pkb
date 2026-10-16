@@ -301,14 +301,6 @@ create or replace package body kfg_gtfs_static as
     delete from kfg_st_calendar;
 
     load_file(l_routes,   'ROUTES');
-
-    -- Chosen route feloldas a short_name alapjan (a stop_times szureshez
-    -- mar a trips betoltese elott kell!)
-    update kfg_chosen_route c
-    set route_id = (select r.route_id from kfg_st_route r
-                    where r.route_short_name = c.route_short_name
-                      and rownum = 1);
-
     load_file(l_trips,    'TRIPS');
     load_file(l_stops,    'STOPS');
     load_file(l_cal,      'CALENDAR');
@@ -319,6 +311,23 @@ create or replace package body kfg_gtfs_static as
     select count(*) into l_n_trips  from kfg_st_trip;
     select count(*) into l_n_stops  from kfg_st_stop;
     select count(*) into l_n_stimes from kfg_st_stop_time;
+
+    -- Chosen route feloldas: a short_name alapjan, a LEGTOBB jaratot ado
+    -- valtozatot valasztjuk (pl. 4-6-bol a 3046-ot, nem a VP46-ot)
+    merge into kfg_chosen_route c
+    using (
+      select short_name, route_id from (
+        select r.route_short_name as short_name, r.route_id,
+               count(t.trip_id) as trip_db,
+               row_number() over (partition by r.route_short_name
+                                  order by count(t.trip_id) desc) as rn
+        from kfg_st_route r
+        left join kfg_st_trip t on t.route_id = r.route_id
+        group by r.route_short_name, r.route_id
+      ) where rn = 1
+    ) s
+    on (c.route_short_name = s.short_name)
+    when matched then update set c.route_id = s.route_id;
 
     insert into kfg_gtfs_load (raw_id, feed_version) values (p_raw_id, l_version);
 
