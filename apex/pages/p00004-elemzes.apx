@@ -127,6 +127,9 @@ page 4 (
         reportLayout {
             numberOfRows: 20
         }
+        headerAndFooter {
+            headerText: <b>Saját kérdés - mennyire pontos a FUTÁR késésbecslése?</b> A feed minden percben <i>becsüli</i>, mikor indul a jármű. Összepárosítottuk a becsült indulást a tényleges megálló-érkezéssel (ugyanazon a járművon, csak az érkezés előtt legalább 5 perccel készült becsléssel). Eredmény: a becslés medián hibája vonalanként <b>1 percen belül</b> van.
+        }
         componentAppearance {
             template: @/standard
             templateOptions: #DEFAULT#
@@ -312,21 +315,6 @@ page 4 (
 
     )
 
-    region headway-mondat (
-        name: Headway mondat
-        type: staticContent
-        source {
-            htmlCode: Ez a görbe a 4-6 villamos követési szabálytalanságát mutatja - a CV (szórás/átlag) minél magasabb, annál jobban "összetorlódnak" a villamosok, és annál többet kell az utasnak várakoznia a következőre (a plusz várakozás kb. (H/2)·CV²).
-        }
-        layout {
-            sequence: 56
-            slot: body
-        }
-        appearance {
-            template: @/standard
-            templateOptions: #DEFAULT#
-        }
-    )
 
     region hianyzo-report (
         name: Hiányzó járatok
@@ -469,6 +457,10 @@ page 4 (
             }
         )
 
+        headerAndFooter {
+            footerText: A grafikon az elmúlt napok napi pontszámait veti össze vonalanként - ahogy telnek a napok, a "(előző nap)" jelölésű pontokkal követhető, hogy romlik-e vagy javul-e egy vonal megbízhatósága.
+        }
+
         series napok (
             name: Pontszám
             execution {
@@ -495,38 +487,7 @@ page 4 (
 
     )
 
-    region napok-mondat (
-        name: Napok mondat
-        type: staticContent
-        source {
-            htmlCode: A grafikon az elmúlt napok napi pontszámait veti össze vonalanként - ahogy telnek a napok, a "(előző nap)" jelölésű pontokkal követhető, hogy romlik-e vagy javul-e egy vonal megbízhatósága.
-        }
-        layout {
-            sequence: 60
-            slot: body
-        }
-        appearance {
-            template: @/standard
-            templateOptions: #DEFAULT#
-        }
-    )
 
-    region sajat-kerdes (
-        name: Saját kérdés
-        title: Saját kérdés - mennyire pontos a FUTÁR késésbecslése?
-        type: staticContent
-        source {
-            htmlCode: <b>A kérdés:</b> a valós idejű feed minden percben <i>becsüli</i>, hogy mikor indul a jármű egy megállóból. Mennyire lehet ezt elhinni? Ehhez összepárosítottuk a becsült indulást (TripUpdates) a jármű tényleges megállóba érkezésével (VehiclePositions) - ugyanazon a járművon azonos belső azonosítóval, és csak olyan becslést néztünk, ami az érkezés előtt legalább 5 perccel készült. Az eredmény: a becslés medián hibája minden vonalon <b>1 percen belül</b> van - a FUTÁR előrejelzése meglepően pontos.
-        }
-        layout {
-            sequence: 61
-            slot: body
-        }
-        appearance {
-            template: @/standard
-            templateOptions: #DEFAULT#
-        }
-    )
 
     region forecast-report (
         name: Forecast pontosság
@@ -619,42 +580,15 @@ page 4 (
         reportLayout {
             numberOfRows: 20
         }
+        headerAndFooter {
+            headerText: <b>Saját kérdés - mennyire pontos a FUTÁR késésbecslése?</b> A feed minden percben <i>becsüli</i>, mikor indul a jármű. Összepárosítottuk a becsült indulást a tényleges megálló-érkezéssel (ugyanazon a járművon, csak az érkezés előtt legalább 5 perccel készült becsléssel). Eredmény: a becslés medián hibája vonalanként <b>1 percen belül</b> van.
+        }
         componentAppearance {
             template: @/standard
             templateOptions: #DEFAULT#
         }
     )
 
-    region hianyzo-mondat (
-        name: Hiányzó mondat
-        type: staticContent
-        source {
-            htmlCode: A táblázat azt mutatja, hogy óránként hány járatot ütemezett a menetrend, és hány jelent meg a valós idejű adatban. A különbség oka lehet kiesés, de az is, hogy a járat azonosítói a két rendszerben eltérnek - ezért vonal+óra szinten, darabszámokban mérünk.
-        }
-        layout {
-            sequence: 58
-            slot: body
-        }
-        appearance {
-            template: @/standard
-            templateOptions: #DEFAULT#
-        }
-    )
 
-    region napi-mondat (
-        name: Napi mondat
-        type: staticContent
-        source {
-            htmlCode: Ez a két görbe a 4-es és 6-os villamos óránkénti pontosságát hasonlítja össze - azonos irányú emelkedésük csúcsforgalmi hatás, eltérésük a vonal saját problémáit jelzi. (A 4-6 közös pályán fut, így a különbség még érdekesebb.)
-        }
-        layout {
-            sequence: 50
-            slot: body
-        }
-        appearance {
-            template: @/standard
-            templateOptions: #DEFAULT#
-        }
-    )
 
 )

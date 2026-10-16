@@ -111,50 +111,69 @@ page 1 (
         }
     )
 
-    region gombok (
-        name: Műveletek
+
+    region ai-fab (
+        name: AI asszisztens gomb
         type: staticContent
+        source {
+            htmlCode: <button id="kfg-ai-fab" aria-label="AI asszisztens" title="AI asszisztens - kérdezz a késésekről!" style="position:fixed;right:24px;bottom:24px;z-index:1200;width:58px;height:58px;border-radius:50%;border:none;background:#0f766e;color:#ffffff;font-size:26px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);line-height:1">🤖</button><script>setInterval(function(){apex.jQuery(document).trigger("kfg-refresh");},60000);</script>
+        }
         layout {
-            sequence: 16
+            sequence: 70
             slot: body
         }
         appearance {
-            template: @/buttons-container
+            template: @/blank-with-attributes
             templateOptions: [
                 #DEFAULT#
-                t-ButtonRegion--noPadding
+                t-Region--noPadding
+                t-Region--noUI
             ]
         }
     )
 
-    button frissites (
-        buttonName: FRISSITES
-        label: Frissítés (AJAX)
-        layout {
-            sequence: 10
-            region: @gombok
-            slot: regionBody
-        }
-        appearance {
-            buttonTemplate: @/text
-            hot: false
-            templateOptions: #DEFAULT#
-            icon: fa-refresh
-        }
-    )
-
-    dynamicAction frissites-da (
-        name: Frissítés - AJAX
+    dynamicAction ai-fab-klikk (
+        name: AI asszisztens megnyitása
         execution {
-            sequence: 10
+            sequence: 40
         }
         when {
             event: click
-            selectionType: button
-            button: @frissites
+            selectionType: jQuerySelector
+            jquerySelector: '#kfg-ai-fab'
         }
+        action ai-megnyit (
+            action: showAiAssistant
+            genAI {
+                agent: @kfg-asszisztens
+            }
+            appearance {
+                displayAs: dialog
+                title: Késésfigyelő AI asszisztens
+            }
+            quickActions {
+                message1: Melyik vonal a legpontosabb ma?
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+    )
 
-        action frissit-kpik (
+
+    dynamicAction kfg-refresh-kezelo (
+        name: KFG auto-refresh kezelő
+        execution {
+            sequence: 60
+        }
+        when {
+            event: custom
+            customEvent: kfg-refresh
+            selectionType: domObject
+            domObject: document
+        }
+        action rf-kpik (
             action: refresh
             affectedElements {
                 selectionType: region
@@ -165,8 +184,7 @@ page 1 (
                 fireOnInit: false
             }
         )
-
-        action frissit-chart (
+        action rf-chart (
             action: refresh
             affectedElements {
                 selectionType: region
@@ -177,8 +195,7 @@ page 1 (
                 fireOnInit: false
             }
         )
-
-        action frissit-tabla (
+        action rf-tabla (
             action: refresh
             affectedElements {
                 selectionType: region
@@ -189,25 +206,9 @@ page 1 (
                 fireOnInit: false
             }
         )
-
     )
 
 
-    region pontszam-magyarazat (
-        name: Pontszám magyarázat
-        type: staticContent
-        source {
-            htmlCode: <b>Reliability pontszám (0-100):</b> 100 = minden járat pontos indul. A levonás két tényezőből adódik - átlagos késés (max. 50 pont) és az 5 percnél nagyobb késések aránya (max. 50 pont). A mutató definíciója a MODSZERTAN.md-ben.
-        }
-        layout {
-            sequence: 20
-            slot: body
-        }
-        appearance {
-            template: @/standard
-            templateOptions: #DEFAULT#
-        }
-    )
 
     region pontszam-chart (
         name: Vonali pontosság ma
@@ -279,21 +280,6 @@ page 1 (
 
     )
 
-    region pontszam-mondat (
-        name: Pontszám mondat
-        type: staticContent
-        source {
-            htmlCode: Ez a grafikon azt mutatja, hogy a mai napon melyik vonal áll legközelebb a menetrendjéhez - minél magasabb az oszlop, annál megbízhatóbb a vonal.
-        }
-        layout {
-            sequence: 40
-            slot: body
-        }
-        appearance {
-            template: @/standard
-            templateOptions: #DEFAULT#
-        }
-    )
 
     region vonal-tablazat (
         name: Vonali adatok ma
@@ -398,26 +384,14 @@ page 1 (
         reportLayout {
             numberOfRows: 50
         }
+        headerAndFooter {
+            footerText: A táblázat ugyanazokat a vonalakat sorolja ki számszerűen - minden szám mögött ennyi megfigyelés áll, így látható, mennyire megbízható az adat.
+        }
         componentAppearance {
             template: @/standard
             templateOptions: #DEFAULT#
         }
     )
 
-    region tablazat-mondat (
-        name: Táblázat mondat
-        type: staticContent
-        source {
-            htmlCode: A táblázat ugyanazokat a vonalakat sorolja ki számszerűen - minden szám mögött ennyi megfigyelés áll, így látható, mennyire megbízható az adat.
-        }
-        layout {
-            sequence: 60
-            slot: body
-        }
-        appearance {
-            template: @/standard
-            templateOptions: #DEFAULT#
-        }
-    )
 
 )
