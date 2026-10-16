@@ -10,8 +10,9 @@
 -- ============================================================================
 insert into kfg_chosen_route (route_short_name, note) values ('1',   'villamos, Vizivaros - Belvaros, suru forgalom');
 insert into kfg_chosen_route (route_short_name, note) values ('2',   'villamos, Jozsefvaros - Koebanya, hosszu varosi szakasz');
-insert into kfg_chosen_route (route_short_name, note) values ('4',   'villamos (4-6 kozos palya), sűrű vizsgalati vonal');
-insert into kfg_chosen_route (route_short_name, note) values ('6',   'villamos (4-6 kozos palya), sűrű vizsgalati vonal');
+insert into kfg_chosen_route (route_short_name, note) values ('4-6', 'villamos, SURU kozos palya - a kovetesi ido vizsgalati vonala');
+insert into kfg_chosen_route (route_short_name, note) values ('4',   'villamos (4-6 kozos palya), betetjarat');
+insert into kfg_chosen_route (route_short_name, note) values ('6',   'villamos (4-6 kozos palya), betetjarat');
 insert into kfg_chosen_route (route_short_name, note) values ('47',  'villamos, budai oldal, Deak ter - buda');
 insert into kfg_chosen_route (route_short_name, note) values ('51',  'villamos, Csepel - Pesterzsebet, Duna-tuli szakasz');
 insert into kfg_chosen_route (route_short_name, note) values ('7',   'busz, Nagykorut, a legforgalmasabb buszvonal');

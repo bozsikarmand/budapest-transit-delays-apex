@@ -151,7 +151,7 @@ page 4 (
 
     region napi-chart (
         name: Pontosság az óra folyamán
-        title: Medián indulási késés az órákban - 4-es és 6-os villamos (perc)
+        title: Medián indulási késés az órákban - 4-6 villamos vs. 4-es betétjárat (perc)
         type: chart
         layout {
             sequence: 40
@@ -192,7 +192,7 @@ page 4 (
         )
 
         series negyes (
-            name: 4-es villamos
+            name: 4-6 villamos
             execution {
                 sequence: 10
             }
@@ -204,7 +204,7 @@ page 4 (
                            round(avg(a.median_dep_delay)/60, 1) as keses_perc
                     from kfg_agg_route_hour a
                     join kfg_st_route r on r.route_id = a.route_id
-                    where r.route_short_name = '4'
+                    where r.route_short_name = '4-6'
                       and a.nap = trunc(sysdate)
                     group by a.ora
                     order by a.ora
@@ -217,7 +217,7 @@ page 4 (
         )
 
         series hatos (
-            name: 6-os villamos
+            name: 4-es betétjárat
             execution {
                 sequence: 20
             }
@@ -229,7 +229,7 @@ page 4 (
                            round(avg(a.median_dep_delay)/60, 1) as keses_perc
                     from kfg_agg_route_hour a
                     join kfg_st_route r on r.route_id = a.route_id
-                    where r.route_short_name = '6'
+                    where r.route_short_name = '4'
                       and a.nap = trunc(sysdate)
                     group by a.ora
                     order by a.ora

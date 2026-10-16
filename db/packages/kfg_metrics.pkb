@@ -113,7 +113,7 @@ create or replace package body kfg_metrics as
       select vehicle_id, route_id, direction_id, stop_id, observed_at
       from kfg_rt_vehicle_position
       where route_id in (select route_id from kfg_chosen_route
-                         where route_short_name in ('4','6'))
+                         where route_short_name in ('4-6','4','6'))
         and current_status = 1
         and stop_id is not null
         and (p_day is null or trunc(observed_at) = p_day)
