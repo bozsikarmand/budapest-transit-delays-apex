@@ -22,4 +22,33 @@ aiAgent kfg-asszisztens (
             ```
         welcomeMessage: Szia! A budapesti kozlekedes keseseirol kerdezhetsz - pl. "melyik vonal a legpontosabb ma?" vagy "mikor volt a legnagyobb keses?". A valaszok a gyujtott valos ideju adatokon alapulnak.
     }
+    tool keses-adatok (
+        name: keses_adatok
+        type: retrieveData
+        executionPoint: augmentSystemPrompt
+        settings {
+            sqlQuery:
+                ```sql
+                with s as (
+                    select r.route_short_name as vonal,
+                           round(avg(a.median_dep_delay)/60, 1) as median_keses_perc,
+                           round(avg(a.p90_dep_delay)/60, 1) as p90_keses_perc,
+                           round(avg(a.pct_dep_gt5), 1) as pct_gt5,
+                           sum(a.obs_count) as megfigyeles
+                    from kfg_agg_route_hour a
+                    join kfg_st_route r on r.route_id = a.route_id
+                    where a.nap = trunc(sysdate)
+                    group by r.route_short_name
+                )
+                select json_arrayagg(
+                         json_object('vonal' value vonal,
+                                     'median_keses_perc' value median_keses_perc,
+                                     'p90_keses_perc' value p90_keses_perc,
+                                     'pct_gt5' value pct_gt5,
+                                     'megfigyeles' value megfigyeles)
+                         order by median_keses_perc desc)
+                from s
+                ```
+        }
+    )
 )
