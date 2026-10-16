@@ -47,3 +47,30 @@ create table kfg_agg_stop_day (
   pct_gt5      number,
   constraint kfg_agg_stop_day_pk primary key (route_id, nap, stop_id)
 );
+
+-- Napi vonali osszefoglalo (napok kozotti osszehasonlitashoz)
+create table kfg_agg_route_day (
+  route_id        varchar2(64) not null,
+  nap             date         not null,
+  obs_count       integer default 0 not null,
+  median_delay_s  number,
+  p90_delay_s     number,
+  pct_gt5         number,
+  score           number,
+  constraint kfg_agg_route_day_pk primary key (route_id, nap)
+);
+
+-- SAJÁT KÉRDÉS: mennyire pontos a FUTÁR késésbecslése?
+-- A becsult indulast (TripUpdates.departure_time, ~5 perccel az esemeny előtt
+-- készült legfrissebb becsles) vetjük össze a tényleges megalló-érkezéssel
+-- (VehiclePositions első STOPPED_AT perce) - mindkettő FUTÁR trip_id-n.
+create table kfg_agg_forecast (
+  route_id       varchar2(64) not null,
+  nap            date         not null,
+  ora            integer      not null,
+  med_abs_err_s  number,
+  avg_abs_err_s  number,
+  within_1min_pct number,     -- %: |hiba| <= 60 mp
+  obs_count      integer default 0 not null,
+  constraint kfg_agg_forecast_pk primary key (route_id, nap, ora)
+);

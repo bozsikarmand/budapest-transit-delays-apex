@@ -217,7 +217,9 @@ create or replace package body kfg_metrics as
            coalesce(t.ora, m.ora),
            nvl(t.tervezett_db, 0),
            nvl(m.megfigyelt_db, 0),
-           nvl(t.tervezett_db, 0) - nvl(m.megfigyelt_db, 0),
+           case when nvl(t.tervezett_db, 0) > nvl(m.megfigyelt_db, 0)
+                then t.tervezett_db - nvl(m.megfigyelt_db, 0)
+                else 0 end,   -- a tobblet (pl. betetjarat) nem "hiany"
            nvl(m.sor_db, 0)
     from tervezett t
     full outer join megfigyelt m
@@ -252,6 +254,79 @@ create or replace package body kfg_metrics as
   end build_stop_day;
 
   -- --------------------------------------------------------------------------
+  -- Napi vonali osszefoglalo (napok kozotti osszehasonlitashoz)
+  -- --------------------------------------------------------------------------
+  procedure build_route_day(p_day in date default null) is
+  begin
+    delete from kfg_agg_route_day
+    where p_day is null or nap = p_day;
+
+    insert into kfg_agg_route_day (
+      route_id, nap, obs_count, median_delay_s, p90_delay_s, pct_gt5, score)
+    select a.route_id,
+           a.nap,
+           sum(a.obs_count),
+           percentile_cont(0.5) within group (order by a.median_dep_delay),
+           percentile_cont(0.9) within group (order by a.p90_dep_delay),
+           round(avg(a.pct_dep_gt5), 1),
+           kfg_metrics.reliability_score(a.route_id, a.nap)
+    from kfg_agg_route_hour a
+    where (p_day is null or a.nap = p_day)
+      and a.route_id in (select route_id from kfg_chosen_route)
+    group by a.route_id, a.nap;
+    commit;
+  end build_route_day;
+
+  -- --------------------------------------------------------------------------
+  -- SAJAT KERDES: mennyire pontos a FUTAR kesesbecslese?
+  -- Esemeny: jarmu elso STOPPED_AT perce egy megalloban (VP, FUTAR trip_id).
+  -- Becsles: az adott trip+stop legfrissebb TU-becslese, amely az esemeny
+  -- elott legalabb 5 perccel keszult (osinte elorejelzes).
+  -- --------------------------------------------------------------------------
+  procedure build_forecast(p_day in date default null) is
+  begin
+    delete from kfg_agg_forecast
+    where p_day is null or nap = p_day;
+
+    insert into kfg_agg_forecast (
+      route_id, nap, ora, med_abs_err_s, avg_abs_err_s, within_1min_pct, obs_count)
+    with esemenyek as (
+      select trip_id, stop_id, route_id, min(observed_at) as tenyleges
+      from kfg_rt_vehicle_position
+      where current_status = 1
+        and stop_id is not null
+        and trip_id is not null
+        and route_id in (select route_id from kfg_chosen_route)
+        and (p_day is null or trunc(observed_at) = p_day)
+      group by trip_id, stop_id, route_id
+    ),
+    parok as (
+      select e.route_id, e.tenyleges,
+             (cast(e.tenyleges as date) - date '1970-01-01') * 86400 as tenyleges_epoch,
+             (select max(s.departure_time) keep (dense_rank last order by s.observed_at)
+                from kfg_rt_stop_time_update s
+               where s.trip_id = e.trip_id
+                 and s.stop_id = e.stop_id
+                 and s.departure_time is not null
+                 and s.observed_at <= e.tenyleges - interval '5' minute) as becsult_epoch
+      from esemenyek e
+    )
+    select route_id,
+           trunc(tenyleges),
+           to_number(to_char(from_tz(tenyleges, 'UTC') at time zone 'Europe/Budapest', 'hh24')),
+           percentile_cont(0.5) within group (order by abs(tenyleges_epoch - becsult_epoch)),
+           round(avg(abs(tenyleges_epoch - becsult_epoch)), 1),
+           round(avg(case when abs(tenyleges_epoch - becsult_epoch) <= 60 then 100 else 0 end), 1),
+           count(*)
+    from parok
+    where becsult_epoch is not null
+      and abs(tenyleges_epoch - becsult_epoch) <= 1800   -- 30 percnél nagyobb eltolas mar hibas parositas
+    group by route_id, trunc(tenyleges),
+             to_number(to_char(from_tz(tenyleges, 'UTC') at time zone 'Europe/Budapest', 'hh24'));
+    commit;
+  end build_forecast;
+
+  -- --------------------------------------------------------------------------
   -- Minden aggregacio ujraepitese (+ retencio)
   -- --------------------------------------------------------------------------
   procedure build_all is
@@ -260,6 +335,8 @@ create or replace package body kfg_metrics as
     build_headway;
     build_missing_trips;
     build_stop_day;
+    build_route_day;
+    build_forecast;
     purge_old_data;
   end build_all;
 

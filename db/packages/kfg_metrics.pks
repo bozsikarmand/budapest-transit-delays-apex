@@ -27,5 +27,11 @@ create or replace package kfg_metrics as
   -- orokre megmarado resze)
   procedure build_stop_day(p_day in date default null);
 
+  -- Napi vonali osszefoglalo (napok kozotti osszehasonlitas)
+  procedure build_route_day(p_day in date default null);
+
+  -- SAJAT KERDES: a FUTAR kesesbecslesenek pontossaga (TU vs VP)
+  procedure build_forecast(p_day in date default null);
+
 end kfg_metrics;
 /

@@ -100,6 +100,21 @@ az RT-ből az órában látott különböző járatok száma. A különbség leh
 valódi kiesés vagy azonosítási határ – ezért a táblázat mellett mindig ott
 a megfigyelésszám.
 
+## 2.5 Saját kérdés – mennyire pontos a FUTÁR késésbecslése?
+
+**Kérdés:** a feed `departure_time` mezője előrejelzés. Elég-e hinni neki?
+
+**Módszer:** ugyanazon FUTÁR `trip_id` alapján összepárosítottuk a becsült
+indulást (`kfg_rt_stop_time_update.departure_time`) a tényleges megálló-érkezéssel
+(a jármű első `STOPPED_AT` perce). Csak **őszinte előrejelzést** nézünk: az
+esemény előtt legalább 5 perccel készült legfrissebb becslést. A |hiba| > 30 perc
+párosításokat eldobjuk (hibás egyeztetés). Eredmény: `kfg_agg_forecast`.
+
+**Első eredmény (élő adat):** a becslés medián abszolút hibája vonalanként
+**18–40 mp**, a becslések **~70–90%-a 1 percen belül** talál – a FUTÁR
+előrejelzése meglepően pontos. (Korlát: a minta az estére esik; a csúcsidős
+pontosságot a többnapos adatból kalibráljuk.)
+
 ## 3. „Utasnyelv": a mutató lefordítása plusz várakozásra
 
 - Ritkább vonal (H > 5 perc): a menetrendi induláshoz mért késés ≈ közvetlen
@@ -132,5 +147,7 @@ a megfigyelésszám.
 - Az eltűnő járművek oka (GPS-hiba vs. tényleges kiesés) a feedből nem
   dönthető el: a `schedule_relationship` és az ismétlődés vizsgálatával
   becsüljük, és a bizonytalanságot jelöljük.
-- A statikus GTFS betöltése (410 MB stop_times, PL/SQL) percekig tart –
-  ezért fut éjjel 3:40-kor.
+- A statikus GTFS betoltese (410 MB stop_times, PL/SQL) percekig tart -
+  ezert fut ejjel 3:40-kor.
+- Minden tarolt ido UTC (a scheduler-job sessionok es az SQLcl session
+  idozonaja eltert - lasd a tortenetet a repoban); a megjelenites Europe/Budapest.

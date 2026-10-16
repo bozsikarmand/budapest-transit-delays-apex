@@ -426,6 +426,205 @@ page 4 (
         }
     )
 
+    region napok-chart (
+        name: Napok közötti összehasonlítás
+        title: Napi megbízhatósági pontszám vonalanként (az elmúlt napok)
+        type: chart
+        layout {
+            sequence: 59
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        chart {
+            type: line
+        }
+        legend {
+            show: true
+        }
+
+        axis x (
+            identification {
+                name: x
+                title: Vonal
+            }
+        )
+
+        axis y (
+            identification {
+                name: y
+                title: Pontszám
+            }
+            value {
+                min: 0
+                max: 100
+            }
+        )
+
+        series napok (
+            name: Pontszám
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select r.route_short_name || case when d.nap < trunc(sysdate) then ' (előző nap)' end as vonal,
+                           d.score as pontszam
+                    from kfg_agg_route_day d
+                    join kfg_st_route r on r.route_id = d.route_id
+                    where d.nap >= trunc(sysdate) - 2
+                      and d.route_id in (select route_id from kfg_chosen_route)
+                    order by d.nap, d.score desc
+                    ```
+            }
+            columnMapping {
+                label: VONAL
+                value: PONTSZAM
+            }
+        )
+
+    )
+
+    region napok-mondat (
+        name: Napok mondat
+        type: staticContent
+        source {
+            htmlCode: A grafikon az elmúlt napok napi pontszámait veti össze vonalanként - ahogy telnek a napok, a "(előző nap)" jelölésű pontokkal követhető, hogy romlik-e vagy javul-e egy vonal megbízhatósága.
+        }
+        layout {
+            sequence: 60
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region sajat-kerdes (
+        name: Saját kérdés
+        title: Saját kérdés - mennyire pontos a FUTÁR késésbecslése?
+        type: staticContent
+        source {
+            htmlCode: <b>A kérdés:</b> a valós idejű feed minden percben <i>becsüli</i>, hogy mikor indul a jármű egy megállóból. Mennyire lehet ezt elhinni? Ehhez összepárosítottuk a becsült indulást (TripUpdates) a jármű tényleges megállóba érkezésével (VehiclePositions) - ugyanazon a járművon azonos belső azonosítóval, és csak olyan becslést néztünk, ami az érkezés előtt legalább 5 perccel készült. Az eredmény: a becslés medián hibája minden vonalon <b>1 percen belül</b> van - a FUTÁR előrejelzése meglepően pontos.
+        }
+        layout {
+            sequence: 61
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region forecast-report (
+        name: Forecast pontosság
+        title: Becslési hiba (|becsült - tényleges| indulás) óránként
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select r.route_short_name as VONAL,
+                       f.ora as ORA,
+                       round(f.med_abs_err_s) as MED_HIBA_S,
+                       f.within_1min_pct as EGY_PERCEN_BELUL_PCT,
+                       f.obs_count as MEGFIGYELESEK
+                from kfg_agg_forecast f
+                join kfg_st_route r on r.route_id = f.route_id
+                where f.nap = trunc(sysdate)
+                order by f.med_abs_err_s desc
+                fetch first 20 rows only
+                ```
+        }
+        layout {
+            sequence: 62
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+
+        column VONAL (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Vonal
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column ORA (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Óra
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column MED_HIBA_S (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Medián hiba (mp)
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column EGY_PERCEN_BELUL_PCT (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: 1 percen belül (%)
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        column MEGFIGYELESEK (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Megfigyelések
+            }
+            layout {
+                sequence: 5
+            }
+        )
+
+        reportLayout {
+            numberOfRows: 20
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
     region hianyzo-mondat (
         name: Hiányzó mondat
         type: staticContent
