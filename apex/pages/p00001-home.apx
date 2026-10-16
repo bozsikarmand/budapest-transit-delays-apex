@@ -116,7 +116,7 @@ page 1 (
         name: AI asszisztens gomb
         type: staticContent
         source {
-            htmlCode: <button id="kfg-ai-fab" aria-label="AI asszisztens" title="AI asszisztens - kérdezz a késésekről!" style="position:fixed;right:24px;bottom:24px;z-index:1200;width:58px;height:58px;border-radius:50%;border:none;background:#0f766e;color:#ffffff;font-size:26px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);line-height:1">🤖</button><script>setInterval(function(){apex.jQuery(document).trigger("kfg-refresh");},60000);</script>
+            htmlCode: <button id="kfg-ai-fab" aria-label="AI asszisztens" title="AI asszisztens - kérdezz a késésekről!" class="kfg-ai-fab" style="position:fixed;right:24px;bottom:24px;z-index:1200;width:58px;height:58px;border-radius:50%;border:none;background:#0f766e;color:#ffffff;font-size:26px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);line-height:1">🤖</button><script>setInterval(function(){apex.jQuery(document).trigger("kfg-refresh");},60000);</script>
         }
         layout {
             sequence: 70
@@ -139,8 +139,8 @@ page 1 (
         }
         when {
             event: click
-            selectionType: domObject
-            domObject: kfg-ai-fab
+            selectionType: jQuerySelector
+            jquerySelector: .kfg-ai-fab
         }
         action ai-megnyit (
             action: showAiAssistant
