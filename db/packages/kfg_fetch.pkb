@@ -215,6 +215,7 @@ create or replace package body kfg_fetch as
   -- Scheduler entry: napi statikus GTFS
   -- --------------------------------------------------------------------------
   procedure run_static_fetch is
+    l_zip_id integer;
   begin
     if not kfg_conf.api_key_configured then
       return;
@@ -223,6 +224,14 @@ create or replace package body kfg_fetch as
       return;
     end if;
     fetch_static_gtfs;
+    -- a zip azonnali betoltese (a perces parse job a GTFS_ZIP-et nem erinti,
+    -- lasd kfg_parse.parse_pending)
+    select max(raw_id) into l_zip_id
+    from kfg_rt_raw
+    where feed_type = 'GTFS_ZIP' and parse_status = 'NEW';
+    if l_zip_id is not null then
+      kfg_parse.parse_one(l_zip_id);
+    end if;
   exception
     when others then null;
   end run_static_fetch;

@@ -292,9 +292,13 @@ create or replace package body kfg_parse as
   -- --------------------------------------------------------------------------
   procedure parse_pending(p_limit in integer default 100) is
   begin
+    -- A GTFS_ZIP kizarva: a ~10 perces statikus betoltes a perces parse jobban
+    -- tul sokaig tartana a zarolast (a napi KFG_FETCH_STATIC job tolti be,
+    -- lasd kfg_fetch.run_static_fetch).
     for r in (
       select raw_id from kfg_rt_raw
       where parse_status = 'NEW'
+        and feed_type <> 'GTFS_ZIP'
       order by raw_id
       fetch first p_limit rows only
     ) loop

@@ -243,6 +243,7 @@ create or replace package body kfg_gtfs_static as
   -- --------------------------------------------------------------------------
   procedure load_from_raw(p_raw_id in integer) is
     l_raw     kfg_rt_raw%rowtype;
+    l_dummy   varchar2(100);
     l_zip     blob;
     l_routes  blob; l_trips blob; l_stops blob; l_stimes blob;
     l_cal     blob; l_caldates blob; l_feedinfo blob;
@@ -251,6 +252,13 @@ create or replace package body kfg_gtfs_static as
     l_n_routes integer; l_n_trips integer; l_n_stops integer; l_n_stimes integer;
     l_errm    varchar2(4000);
   begin
+    -- Atfedes-vedelem: ha masik folyamat epp toltene (perces parse job vagy
+    -- masik manualis futtas), ezt a kiserletet atugorjuk - a raw NEW marad
+    -- es kesobb ujraprobalkozik.
+    select value into l_dummy
+    from kfg_config
+    where key = 'LOCK_PARSE'
+    for update skip locked;
     select * into l_raw from kfg_rt_raw where raw_id = p_raw_id for update;
     if l_raw.parse_status != 'NEW' then
       commit;
