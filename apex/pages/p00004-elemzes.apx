@@ -243,6 +243,205 @@ page 4 (
 
     )
 
+    region headway-chart (
+        name: 4-6 követési idő
+        title: 4-6 villamos - követési szabálytalanság (CV) és plusz várakozás
+        type: chart
+        layout {
+            sequence: 55
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        chart {
+            type: line
+        }
+        legend {
+            show: true
+        }
+
+        axis x (
+            identification {
+                name: x
+                title: Időablak (15 perc)
+            }
+        )
+
+        axis y (
+            identification {
+                name: y
+                title: CV (szórás/átlag)
+            }
+            value {
+                min: 0
+            }
+        )
+
+        series cv (
+            name: Követés szabálytalansága (CV)
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select to_char(from_tz(h.slot, 'UTC') at time zone 'Europe/Budapest', 'hh24:mi') as slot,
+                           avg(h.cv) as cv
+                    from kfg_agg_headway h
+                    join kfg_st_route r on r.route_id = h.route_id
+                    where r.route_short_name = '4-6'
+                      and h.nap = trunc(sysdate)
+                    group by h.slot
+                    order by h.slot
+                    ```
+            }
+            columnMapping {
+                label: SLOT
+                value: CV
+            }
+        )
+
+    )
+
+    region headway-mondat (
+        name: Headway mondat
+        type: staticContent
+        source {
+            htmlCode: Ez a görbe a 4-6 villamos követési szabálytalanságát mutatja - a CV (szórás/átlag) minél magasabb, annál jobban "összetorlódnak" a villamosok, és annál többet kell az utasnak várakoznia a következőre (a plusz várakozás kb. (H/2)·CV²).
+        }
+        layout {
+            sequence: 56
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region hianyzo-report (
+        name: Hiányzó járatok
+        title: Tervezett vs. megfigyelt járatok (ma, óránként)
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select r.route_short_name as VONAL,
+                       m.ora as ORA,
+                       m.scheduled_trips as TERVEZETT,
+                       m.observed_trips as MEGFIGYELT,
+                       m.missing_trips as HIANYZIK
+                from kfg_agg_missing m
+                join kfg_st_route r on r.route_id = m.route_id
+                where m.nap = trunc(sysdate)
+                  and m.route_id in (select route_id from kfg_chosen_route)
+                  and m.ora >= 16
+                order by r.route_short_name, m.ora
+                ```
+        }
+        layout {
+            sequence: 57
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+
+        column VONAL (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Vonal
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column ORA (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Óra
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column TERVEZETT (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Tervezett
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column MEGFIGYELT (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Megfigyelt
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        column HIANYZIK (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Hiányzik
+            }
+            layout {
+                sequence: 5
+            }
+        )
+
+        reportLayout {
+            numberOfRows: 50
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region hianyzo-mondat (
+        name: Hiányzó mondat
+        type: staticContent
+        source {
+            htmlCode: A táblázat azt mutatja, hogy óránként hány járatot ütemezett a menetrend, és hány jelent meg a valós idejű adatban. A különbség oka lehet kiesés, de az is, hogy a járat azonosítói a két rendszerben eltérnek - ezért vonal+óra szinten, darabszámokban mérünk.
+        }
+        layout {
+            sequence: 58
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
     region napi-mondat (
         name: Napi mondat
         type: staticContent
