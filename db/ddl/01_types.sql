@@ -32,7 +32,7 @@ create or replace type kfg_trip_descriptor as object (
 /
 
 create or replace type kfg_vehicle_descriptor as object (
-  vehicle_id    varchar2(64),
+  vehicle_id    varchar2(256),
   label         varchar2(128),
   license_plate varchar2(32)
 );
@@ -119,7 +119,7 @@ create or replace type kfg_alert as object (
 /
 
 create or replace type kfg_feed_entity as object (
-  entity_id     varchar2(64),
+  entity_id     varchar2(256),
   is_deleted    integer,
   trip_update   kfg_trip_update,
   vehicle       kfg_vehicle_position,

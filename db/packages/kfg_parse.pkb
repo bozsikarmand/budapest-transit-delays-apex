@@ -167,7 +167,7 @@ create or replace package body kfg_parse as
 
         if e.has_vehicle = 1 then
           declare
-            l_vid varchar2(64) := nvl(e.vehicle.vehicle.vehicle_id, e.vehicle.vehicle.label);
+            l_vid varchar2(400) := nvl(e.vehicle.vehicle.vehicle_id, e.vehicle.vehicle.label);
           begin
             if l_vid is null or l_seen.exists(l_vid) then
               l_skipped := l_skipped + 1;  -- feeden beluli duplikalt jarmu
