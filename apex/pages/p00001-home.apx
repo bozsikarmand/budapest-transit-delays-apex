@@ -139,8 +139,8 @@ page 1 (
         }
         when {
             event: click
-            selectionType: jQuerySelector
-            jquerySelector: '#kfg-ai-fab'
+            selectionType: domObject
+            domObject: kfg-ai-fab
         }
         action ai-megnyit (
             action: showAiAssistant
