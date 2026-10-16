@@ -121,21 +121,6 @@ page 2 (
 
     )
 
-    region ora-mondat (
-        name: Óra mondat
-        type: staticContent
-        source {
-            htmlCode: Ez a görbe mutatja, hogyan alakult a kiválasztott vonal indulási pontossága a nap óráiban - a csúcsoknál többet kellett várni a járatokra.
-        }
-        layout {
-            sequence: 30
-            slot: body
-        }
-        appearance {
-            template: @/standard
-            templateOptions: #DEFAULT#
-        }
-    )
 
     region megallo-report (
         name: Megállónkénti késés
@@ -228,27 +213,15 @@ page 2 (
         reportLayout {
             numberOfRows: 30
         }
+        headerAndFooter {
+            footerText: A lista azokat a megállókat sorolja, ahol a járatok átlagosan a legtöbbet késtek ma - a késés halmozódása jelzi, hol keletkezik a probléma a vonal mentén.
+        }
         componentAppearance {
             template: @/standard
             templateOptions: #DEFAULT#
         }
     )
 
-    region megallo-mondat (
-        name: Megálló mondat
-        type: staticContent
-        source {
-            htmlCode: A lista azokat a megállókat sorolja, ahol a járatok átlagosan a legtöbbet késtek ma - a késés halmozódása jelzi, hol keletkezik a probléma a vonal mentén.
-        }
-        layout {
-            sequence: 50
-            slot: body
-        }
-        appearance {
-            template: @/standard
-            templateOptions: #DEFAULT#
-        }
-    )
 
     dynamicAction vonal-valtas (
         name: Vonal váltás - frissítés

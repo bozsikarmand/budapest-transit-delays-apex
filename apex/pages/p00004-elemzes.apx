@@ -136,21 +136,6 @@ page 4 (
         }
     )
 
-    region rangsor-mondat (
-        name: Rangsor mondat
-        type: staticContent
-        source {
-            htmlCode: A táblázat tetején a 3 legmegbízhatóbb, az alján a 3 legkevésbé megbízható vonal áll - mindegyik mögött ott a megfigyelések száma, hogy lásd, mennyi adatból számolunk.
-        }
-        layout {
-            sequence: 30
-            slot: body
-        }
-        appearance {
-            template: @/standard
-            templateOptions: #DEFAULT#
-        }
-    )
 
     region napi-chart (
         name: Pontosság az óra folyamán
