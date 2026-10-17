@@ -42,6 +42,7 @@ prompt == 7/8 Csomagok ==
 prompt ========================================================
 -- Spec-ek (fugoségi sorrendben)
 @db/packages/kfg_conf.pks
+@db/packages/kfg_notify.pks
 @db/packages/kfg_gtfs_rt.pks
 @db/packages/kfg_zip.pks
 @db/packages/kfg_fetch.pks
@@ -55,6 +56,7 @@ prompt ========================================================
 @db/packages/kfg_gtfs_static.pkb
 @db/packages/kfg_parse.pkb
 @db/packages/kfg_fetch.pkb
+@db/packages/kfg_notify.pkb
 @db/packages/kfg_metrics.pkb
 
 prompt ========================================================

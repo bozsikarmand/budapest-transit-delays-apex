@@ -330,7 +330,18 @@ create or replace package body kfg_metrics as
   -- a vonal sajat napi atlagaval; ha orankent +20 ponttal rosszabb, riasztas.
   -- --------------------------------------------------------------------------
   procedure build_alerts(p_day in date default null) is
+    -- uj riasztasok kulonbseg-alapu azonositasa (push-hoz): a rebuild elotti
+    -- (route, ora) halmazt osszevetjuk az utanival
+    type t_alert_set is table of integer index by varchar2(200);
+    l_elott t_alert_set;
+    l_utan  t_alert_set;
+    l_kulcs varchar2(200);
   begin
+    for r in (select route_id || '-' || ora as k from kfg_alert_feed
+              where p_day is null or nap = p_day) loop
+      l_elott(r.k) := 1;
+    end loop;
+
     delete from kfg_alert_feed
     where p_day is null or nap = p_day;
 
@@ -347,6 +358,28 @@ create or replace package body kfg_metrics as
       and a.route_id in (select route_id from kfg_chosen_route)
     group by a.route_id, a.nap, a.ora, d.pct_gt5
     having avg(a.pct_dep_gt5) > d.pct_gt5 + 20;
+
+    -- push az ujonnan keletkezett riasztasokrol (hiba sosem allhatja le az epites)
+    for r in (
+      select sr.route_short_name, af.ora, af.hourly_pct_gt5, af.daily_pct_gt5
+      from kfg_alert_feed af
+      join kfg_st_route sr on sr.route_id = af.route_id
+      where p_day is null or af.nap = p_day
+    ) loop
+      l_kulcs := r.route_short_name || '-' || r.ora;
+      l_utan(l_kulcs) := 1;
+      if not l_elott.exists(l_kulcs) then
+        begin
+          kfg_notify.send(
+            p_title   => 'Késésfigyelő: riasztás',
+            p_message => 'Szokatlanul rossz teljesítmény: ' || r.route_short_name ||
+                         ' - ' || r.ora || '. órában >5 perc késés: ' || round(r.hourly_pct_gt5) ||
+                         '% (napi átlag: ' || round(r.daily_pct_gt5) || '%)');
+        exception when others then
+          null;  -- az ertesites nem kritikus
+        end;
+      end if;
+    end loop;
     commit;
   end build_alerts;
 

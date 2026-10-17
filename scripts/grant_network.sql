@@ -39,6 +39,11 @@ begin
     host       => 'api.groq.com',
     lower_port => 443,
     upper_port => 443);
+  dbms_network_acl_admin.assign_acl(
+    acl        => 'kfg_network_acl.xml',
+    host       => 'ntfy.sh',
+    lower_port => 443,
+    upper_port => 443);
 end;
 /
 commit;

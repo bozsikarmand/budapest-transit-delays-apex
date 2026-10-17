@@ -74,6 +74,13 @@ regisztráció után igényelhető; a rendszer a `?key=...` paramétert használ
 
 A sűrű (5 percnél gyakoribb) vonal: **4–6** (csúcsidőben 2–3 percenként).
 
+## Push-értesítés (ingyenes)
+
+A riasztásokhoz **ntfy.sh**-integráció tartozik (kulcs és regisztráció nélküli,
+nyílt push-szolgáltatás; saját gépren is hosztolható): feliratkozás az
+`ntfy.sh/kesesfigyelo` témára → új riasztáskor azonnali push. A téma és a
+szolgáltatás URL-e a `kfg_config`-ban állítható (`NTFY_TOPIC`, `NTFY_BASE_URL`).
+
 ## AI asszisztens (Select AI)
 
 Az app tartalmaz egy AI Agentet ("Késésfigyelő asszisztens", magyar
