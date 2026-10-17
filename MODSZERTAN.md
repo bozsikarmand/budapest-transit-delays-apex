@@ -138,6 +138,21 @@ pontosságot a többnapos adatból kalibráljuk.)
   Always Free Autonomous Database.
 - **Újrafuttathatóság**: nyers BLOB + `parse_status` állapotgép + unique
   kulcsok; a parse tetszőlegesen újraindítható.
+- **Retenció** (a tárhely-igény kordában tartásához): nyers payload 3 óra
+  (a parse percen belül lefut, hibakereséshez ennyi bőven elegendő),
+  `DUPLICATE` payload azonnal törlődik; STU 4 óra, TU/VP 48 óra, alertek
+  48 óra; az aggregátumok véglegesen megmaradnak. A nyers payload a
+  legnagyobb fogyasztó (~0,5 GB / 3 óra), így a teljes rendszer
+  állandó tárhely-igénye jóval 2 GB alatt marad – az OCI Always Free ADB
+  20 GB-os kerete tetszőlegesen soká elegendő.
+- **Folyamatossági bizonyíték**: a `kfg_vw_uptime` nézet a jelenlegi,
+  megszakítás nélküli rögzítés kezdetét és hosszát adja
+  ezredmásodperc-pontossággal. Megszakításnak a TRIP_UPDATES és
+  VEHICLE_POSITIONS feedek sikeres (HTTP 200) lekérdezései között 5
+  percnél hosszabb szünet minősül (a gyűjtő percenként fut). Az
+  Adatminőség oldalon és a kezdőlap KPI-k között is látható; a „Lyukak"
+  tábla ugyanezen feedek óránkénti sikeres-lekérdezésszámát veti össze
+  a várható ~60-cal.
 
 ## 5. Ismert korlátok
 
