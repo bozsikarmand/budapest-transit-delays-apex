@@ -30,6 +30,7 @@ prompt ========================================================
 prompt == 5/8 Aggregalt elemzesi tablak ==
 prompt ========================================================
 @db/ddl/07_tables_agg.sql
+@db/ddl/08_tables_headway.sql
 
 prompt ========================================================
 prompt == 6/8 Nezetek (adatminoseg, elemzes) ==

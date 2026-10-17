@@ -115,7 +115,7 @@ create table kfg_pred_next (
   pred_nap    date not null,
   pred_ora    integer not null,
   pred_score  number,
-  days_used   integer not null default 0,
+  days_used   integer default 0 not null,
   computed_at timestamp not null,
   constraint kfg_pred_next_pk primary key (route_id, pred_nap, pred_ora)
 );
