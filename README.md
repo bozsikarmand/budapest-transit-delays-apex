@@ -118,9 +118,9 @@ mindenkire kihatna), ezért a választás **kliensoldalon**, a böngésző
 ## Promóvideó
 
 A repó tartalmazza a promóvideó reprodukálható pipeline-ját is:
-- `scripts/build_promo_v3.py` – összeállítás: képernyőképek (Playwright,
-  lásd `/tmp`-beli shots-szkript mintája) + AI b-roll (Replicate `P-Video`)
-  + narráció, xfade-vágás, feliratok, libx264
+- `scripts/screenshots.py` – képernyőképek az appoldalakról (Playwright)
+- `scripts/build_promo_v3.py` – összeállítás: képernyőképek + AI b-roll
+  (Replicate `P-Video`) + narráció, xfade-vágás, feliratok, libx264
 - `scripts/narration.py` – narrációs szöveg (magyar, edge-tts Noemi-hang)
 - `scripts/build_promo.sh` – korai ffmpeg-only változat (történeti)
 - a generált médiafájlok (`media/`) gitignore-olva; a videó a Replicate-es
