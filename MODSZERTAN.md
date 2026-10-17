@@ -26,10 +26,12 @@ Három, az adatban rejtve lévő tulajdonság, amit a nyers feedből kellett és
    (`gtfs-realtime-realcity.proto`, mező 1006): `scheduled_arrival` /
    `scheduled_departure`. Így a késés közvetlenül a feedből számítható:
    `késés = becsült indulás − menetrendi indulás` (mindkettő epoch mp).
-3. **Az RT `trip_id` FUTÁR-belső azonosító**, nem a statikus GTFS trip_id-je –
-   a két adatkörből trip-szintű összekapcsolás azonosító alapján nem lehetséges
-   (a hiányzó-járat elemzést ezért vonal+óra szinten, darabszám-összevetéssel
-   végezzük).
+3. **Az RT `trip_id` FUTÁR-belső azonosító, de gyakran megegyezik a statikus
+   GTFS `trip_id`-vel** (~64% az élő adatban; a hosszú összetett id-k extra
+   járatok). Ezért a `kfg_trip_map` **közvetlen azonosító-egyezéssel** párosít,
+   és a statikus `stop_times`-ból pótolja a menetrendi indulást ott, ahol a
+   realcity-kiterjesztés nem küldi (pl. a 4-6 esetében egyáltalán nem).
+   A hiányzó-járat elemzés ettől függetlenül vonal+óra szinten marad.
 
 A `VehiclePositions` timestampje a **fedélzeti GPS-állapot** ideje: ez közelebb
 áll a tényleges eseményhez.

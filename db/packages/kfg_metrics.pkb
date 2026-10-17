@@ -326,6 +326,37 @@ create or replace package body kfg_metrics as
   end build_forecast;
 
   -- --------------------------------------------------------------------------
+  -- RT trip -> statikus GTFS trip: route + direction + elso indulas
+  -- (GTFS-bol masodpercben) = a feed trip_start_time-ja (+/- 90 mp).
+  -- --------------------------------------------------------------------------
+  procedure build_trip_map is
+  begin
+    -- 1) kozvetlen azonosito-egyezes: a FUTAR trip_id gyakran megegyezik a
+    --    statikus GTFS trip_id-vel (az elttero id-k extra/betet jaratok)
+    insert into kfg_trip_map (rt_trip_id, route_id, static_trip_id, mapped_at)
+    select x.trip_id, x.route_id, st.trip_id, systimestamp
+    from (
+      select distinct d.trip_id, d.route_id
+      from kfg_rt_trip_update d
+      where d.observed_at > cast(sys_extract_utc(systimestamp) as timestamp) - interval '48' hour
+    ) x
+    join kfg_st_trip st on st.trip_id = x.trip_id
+    where not exists (select 1 from kfg_trip_map m where m.rt_trip_id = x.trip_id);
+
+    -- 2) az ismert, de nem parosithato id-k megjelolese (null static_trip_id),
+    --    hogy ne probalgassuk ujra minden futaskor
+    insert into kfg_trip_map (rt_trip_id, route_id, static_trip_id, mapped_at)
+    select x.trip_id, x.route_id, null, systimestamp
+    from (
+      select distinct d.trip_id, d.route_id
+      from kfg_rt_trip_update d
+      where d.observed_at > cast(sys_extract_utc(systimestamp) as timestamp) - interval '48' hour
+    ) x
+    where not exists (select 1 from kfg_trip_map m where m.rt_trip_id = x.trip_id);
+    commit;
+  end build_trip_map;
+
+  -- --------------------------------------------------------------------------
   -- Riasztasok: orankent osszevetjuk az 5 percnel nagyobb kesesek aranyat
   -- a vonal sajat napi atlagaval; ha orankent +20 ponttal rosszabb, riasztas.
   -- --------------------------------------------------------------------------

@@ -36,5 +36,8 @@ create or replace package kfg_metrics as
   -- Riasztasok: szokatlanul rossz orak a napi atlaghoz kepest
   procedure build_alerts(p_day in date default null);
 
+  -- RT trip -> statikus GTFS trip parositas (route + irany + indulasi ido)
+  procedure build_trip_map;
+
 end kfg_metrics;
 /

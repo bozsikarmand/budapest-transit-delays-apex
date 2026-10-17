@@ -88,3 +88,14 @@ create table kfg_alert_feed (
   created_at timestamp not null,
   constraint kfg_alert_feed_uq unique (route_id, nap, ora)
 );
+
+-- RT trip -> statikus GTFS trip parositas: a FUTAR trip_id nem egyezik a
+-- statikus trip_id-vel, de route + direction + indulasi ido alapjan
+-- azonosithato (MODSZERTAN 1.1). Ahol a realcity ext nem ad menetrendi
+-- idot (pl. 4-6), innen szamoljuk a kest.
+create table kfg_trip_map (
+  rt_trip_id    varchar2(256) primary key,
+  route_id      varchar2(64) not null,
+  static_trip_id varchar2(256),
+  mapped_at     timestamp not null
+);

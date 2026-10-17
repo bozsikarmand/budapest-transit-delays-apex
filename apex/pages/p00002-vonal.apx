@@ -45,6 +45,9 @@ page 2 (
             template: @/optional-floating
             templateOptions: #DEFAULT#
         }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
         default {
             type: sqlQuerySingleValue
             sqlQuerySingleValue:
