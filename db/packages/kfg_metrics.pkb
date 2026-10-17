@@ -327,6 +327,31 @@ create or replace package body kfg_metrics as
   end build_forecast;
 
   -- --------------------------------------------------------------------------
+  -- Riasztasok: orankent osszevetjuk az 5 percnel nagyobb kesesek aranyat
+  -- a vonal sajat napi atlagaval; ha orankent +20 ponttal rosszabb, riasztas.
+  -- --------------------------------------------------------------------------
+  procedure build_alerts(p_day in date default null) is
+  begin
+    delete from kfg_alert_feed
+    where p_day is null or nap = p_day;
+
+    insert into kfg_alert_feed (
+      route_id, nap, ora, hourly_pct_gt5, daily_pct_gt5, created_at)
+    select a.route_id, a.nap, a.ora,
+           round(avg(a.pct_dep_gt5), 1),
+           d.pct_gt5,
+           cast(sys_extract_utc(systimestamp) as timestamp)
+    from kfg_agg_route_hour a
+    join kfg_agg_route_day d
+      on d.route_id = a.route_id and d.nap = a.nap
+    where (p_day is null or a.nap = p_day)
+      and a.route_id in (select route_id from kfg_chosen_route)
+    group by a.route_id, a.nap, a.ora, d.pct_gt5
+    having avg(a.pct_dep_gt5) > d.pct_gt5 + 20;
+    commit;
+  end build_alerts;
+
+  -- --------------------------------------------------------------------------
   -- Minden aggregacio ujraepitese (+ retencio)
   -- --------------------------------------------------------------------------
   procedure build_all is
@@ -337,6 +362,7 @@ create or replace package body kfg_metrics as
     build_stop_day;
     build_route_day;
     build_forecast;
+    build_alerts;
     purge_old_data;
   end build_all;
 

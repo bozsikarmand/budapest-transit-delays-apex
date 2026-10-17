@@ -112,6 +112,94 @@ page 1 (
     )
 
 
+    region riasztasok (
+        name: Riasztások
+        title: Szokatlanul rossz teljesítmény (utolsó órák)
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select r.route_short_name as VONAL,
+                       af.ora as ORA,
+                       round(af.hourly_pct_gt5) as ORAI_PCT,
+                       round(af.daily_pct_gt5) as NAPI_ATLAG_PCT
+                from kfg_alert_feed af
+                join kfg_st_route r on r.route_id = af.route_id
+                where af.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
+                order by af.ora desc, af.hourly_pct_gt5 desc
+                fetch first 10 rows only
+                ```
+        }
+        layout {
+            sequence: 17
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+
+        column VONAL (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Vonal
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column ORA (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Óra
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column ORAI_PCT (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Órai >5 perc (%)
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column NAPI_ATLAG_PCT (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Napi átlag (%)
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        reportLayout {
+            numberOfRows: 10
+        }
+        headerAndFooter {
+            footerText: A rendszer óránként összeveti minden vonal pontosságát a saját napi átlagával - ha egy órában szokatlanul sokat késnek a járatok (+20 pontnál nagyobb eltérés), itt jelenik meg a jelzés. Üres lista = minden vonal a megszokottan megy.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
     region ai-fab (
         name: AI asszisztens gomb
         type: staticContent
@@ -203,6 +291,18 @@ page 1 (
             }
             execution {
                 sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action rf-riasztas (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @riasztasok
+            }
+            execution {
+                sequence: 40
                 fireOnInit: false
             }
         )

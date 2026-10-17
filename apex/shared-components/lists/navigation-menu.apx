@@ -31,6 +31,21 @@ list navigation-menu (
         }
     )
 
+    entry terkep (
+        label: Térkép
+        icon {
+            imageIconCssClasses: fa-map
+        }
+        layout {
+            sequence: 25
+        }
+        link {
+            target: {
+                page: 5
+            }
+        }
+    )
+
     entry elemzes (
         label: Elemzés
         icon {

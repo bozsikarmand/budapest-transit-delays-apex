@@ -33,5 +33,8 @@ create or replace package kfg_metrics as
   -- SAJAT KERDES: a FUTAR kesesbecslesenek pontossaga (TU vs VP)
   procedure build_forecast(p_day in date default null);
 
+  -- Riasztasok: szokatlanul rossz orak a napi atlaghoz kepest
+  procedure build_alerts(p_day in date default null);
+
 end kfg_metrics;
 /

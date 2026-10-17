@@ -74,3 +74,17 @@ create table kfg_agg_forecast (
   obs_count      integer default 0 not null,
   constraint kfg_agg_forecast_pk primary key (route_id, nap, ora)
 );
+
+-- Riasztasok: vonal, amelyik egy oraban szokatlanul rosszul teljesitett
+-- a sajat napi atlagahoz kepest (>20 pontos %-elteres az 5 percnel nagyobb
+-- kesesek aranyaban)
+create table kfg_alert_feed (
+  alert_id   integer generated always as identity primary key,
+  route_id   varchar2(64) not null,
+  nap        date not null,
+  ora        integer not null,
+  hourly_pct_gt5 number,
+  daily_pct_gt5  number,
+  created_at timestamp not null,
+  constraint kfg_alert_feed_uq unique (route_id, nap, ora)
+);
