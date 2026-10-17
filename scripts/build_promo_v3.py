@@ -147,8 +147,8 @@ print("osszevagva:", VTOT)
 
 caps = []
 for i, fn in enumerate(subs):
-    s0 = round(starts[i] - LEAD - 0.15, 2)
-    s1_ = round(starts[i] + nd[i] + 0.35, 2)
+    s0 = round(starts[i] - LEAD + 0.15, 2)
+    s1_ = round(starts[i] + nd[i] + 0.05, 2)
     for k, _ln in enumerate(open(fn, encoding="utf-8").read().splitlines()):
         lfn = f"{TMP}/sub{i}_{k}.txt"
         open(lfn, "w", encoding="utf-8").write(_ln)
