@@ -195,7 +195,7 @@ page 1 (
             filename: kesesfigyelo_riasztasok
         }
         headerAndFooter {
-            footerText: A rendszer óránként összeveti minden vonal pontosságát a saját napi átlagával - ha egy órában szokatlanul sokat késnek a járatok (+20 pontnál nagyobb eltérés), itt jelenik meg a jelzés. Üres lista = minden vonal a megszokottan megy.<br><b>Push-értesítés:</b> <a href="https://ntfy.sh/kesesfigyelo" target="_blank" style="font-weight:600">kattints ide a feliratkozáshoz</a> - a megnyíló oldalon engedélyezd az értesítéseket, és új riasztáskor azonnal kapsz push-t (ingyenes, kulcs nélküli szolgáltatás; a böngésző biztonsági kérése egy kattintás, ez nem automatizálható).
+            footerText: A rendszer óránként összeveti minden vonal pontosságát a saját napi átlagával - ha egy órában szokatlanul sokat késnek a járatok (+20 pontnál nagyobb eltérés), itt jelenik meg a jelzés. Üres lista = minden vonal a megszokottan megy. Push-értesítés a fejléc harang ikonjával kapcsolható.
         }
         componentAppearance {
             template: @/standard

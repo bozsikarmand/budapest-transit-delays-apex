@@ -1,6 +1,22 @@
 list navigation-bar (
     name: Navigation Bar
 
+    entry push-ertesites (
+        label: Push-értesítés bekapcsolása
+        icon {
+            imageIconCssClasses: fa-bell
+        }
+        layout {
+            sequence: 5
+        }
+        link {
+            target: {
+                type: url
+                url: https://ntfy.sh/kesesfigyelo
+            }
+        }
+    )
+
     entry app-user (
         label: &APP_USER.
         icon {
