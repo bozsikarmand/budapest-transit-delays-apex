@@ -52,7 +52,7 @@ page 2 (
             type: sqlQuerySingleValue
             sqlQuerySingleValue:
                 ```sql
-                select route_id from kfg_chosen_route where route_short_name = '4'
+                select route_id from kfg_chosen_route where route_short_name = '4-6'
                 ```
         }
     )
@@ -111,7 +111,7 @@ page 2 (
                     select a.ora as ora,
                            round(a.median_dep_delay/60, 1) as keses_perc
                     from kfg_agg_route_hour a
-                    where a.route_id = coalesce(:P2_VONAL, (select route_id from kfg_chosen_route where route_short_name = '4'))
+                    where a.route_id = coalesce(:P2_VONAL, (select route_id from kfg_chosen_route where route_short_name = '4-6'))
                       and a.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
                     order by a.ora
                     ```
@@ -142,7 +142,7 @@ page 2 (
                        round(a.pct_gt5, 1) as PCT_GT5
                 from kfg_agg_stop_day a
                 join kfg_st_stop st on st.stop_id = a.stop_id
-                where a.route_id = coalesce(:P2_VONAL, (select route_id from kfg_chosen_route where route_short_name = '4'))
+                where a.route_id = coalesce(:P2_VONAL, (select route_id from kfg_chosen_route where route_short_name = '4-6'))
                   and a.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
                 order by 3 desc
                 fetch first 30 rows only
@@ -262,7 +262,7 @@ page 2 (
                        round(h.extra_wait_s) as PLUSZ_VARAKOZAS_S,
                        h.events_count as MEGFIGYELESEK
                 from kfg_agg_headway h
-                where h.route_id = coalesce(:P2_VONAL, (select route_id from kfg_chosen_route where route_short_name = '4'))
+                where h.route_id = coalesce(:P2_VONAL, (select route_id from kfg_chosen_route where route_short_name = '4-6'))
                   and h.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
                 order by h.slot desc
                 fetch first 12 rows only

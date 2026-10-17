@@ -68,3 +68,41 @@ select feed_type, max(fetched_at) as utolso_fetch,
        max(case when http_status = 200 then fetched_at end) as utolso_sikeres
 from kfg_rt_raw
 group by feed_type;
+
+-- Folyamatossagi bizonyitek: a jelenlegi, megszakitas nelkuli futasi szakasz
+-- kezdete es hossza ezredmasodperc-pontossaggal. A mertek a ket fo RT feed
+-- (TRIP_UPDATES + VEHICLE_POSITIONS): megszakitas = 5 percnél hosszabb szunet
+-- a sikeres (HTTP 200) lekerdezeseik soraban (a gyujto percenkent fut, igy
+-- 5 perc hiany mar tenyleges leallas, nem egy rovid halozati meglass).
+create or replace view kfg_vw_uptime as
+with s as (
+  select r.fetched_at,
+         r.fetched_at - lag(r.fetched_at) over (order by r.fetched_at) as res
+  from kfg_rt_raw r
+  where r.http_status = 200
+    and r.feed_type in ('TRIP_UPDATES','VEHICLE_POSITIONS')
+),
+run as (
+  select max(case when res > interval '5' minute then fetched_at end) as run_start,
+         min(fetched_at) as elso_egyaltalan
+  from s
+),
+e as (
+  select coalesce(run_start, elso_egyaltalan) as run_start,
+         cast(sys_extract_utc(systimestamp) as timestamp)
+           - coalesce(run_start, elso_egyaltalan) as eltelt
+  from run
+)
+select run_start,
+       eltelt,
+       extract(day    from eltelt) as nap,
+       extract(hour   from eltelt) as ora,
+       extract(minute from eltelt) as perc,
+       trunc(extract(second from eltelt)) as masodperc,
+       round((extract(second from eltelt) - trunc(extract(second from eltelt))) * 1000) as ezredmasodperc,
+       extract(day from eltelt) || ' nap ' ||
+       extract(hour from eltelt) || ' ora ' ||
+       extract(minute from eltelt) || ' perc ' ||
+       trunc(extract(second from eltelt)) || ' mp ' ||
+       round((extract(second from eltelt) - trunc(extract(second from eltelt))) * 1000) || ' ezredmp' as szoveg
+from e;

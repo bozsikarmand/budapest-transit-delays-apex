@@ -63,8 +63,10 @@ create or replace package body kfg_metrics as
   -- reszletes sorok csak korlatozott ideig.
   --   stu (megalloszintu kesesbecslesek): 3 ora (a vonal-oldal ez alapjan dolgozik)
   --   tu, vp (jarat-, jarmuszinu sorok):   48 ora
-  --   raw payload (blob):                   6 ora utan torlodik (a metadata megmarad)
+  --   raw payload (blob):                   3 ora utan torlodik (a metadata megmarad)
   --   raw sorok (DUPLICATE/ERROR):          7 nap
+  -- Megjegyzes: a payload a legnagyobb igenyu resz (~1 GB / 6 ora), a parse
+  -- percen belul megtortenik, igy 3 ora boven eleg hibakeresesre is.
   -- --------------------------------------------------------------------------
   procedure purge_old_data is
   begin
@@ -85,10 +87,16 @@ create or replace package body kfg_metrics as
     delete from kfg_rt_alert
     where observed_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '48' hour;
 
+    -- DUPLICATE payload-ja sosem kell (a parse atugorja) - azonnal toroljuk
     update kfg_rt_raw
     set payload = null
     where payload is not null
-      and fetched_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '6' hour;
+      and parse_status = 'DUPLICATE';
+
+    update kfg_rt_raw
+    set payload = null
+    where payload is not null
+      and fetched_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '3' hour;
 
     delete from kfg_rt_raw
     where fetched_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '7' day

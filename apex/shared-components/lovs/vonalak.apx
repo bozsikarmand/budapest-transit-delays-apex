@@ -4,8 +4,7 @@ lov vonalak (
         type: sqlQuery
         sqlQuery:
             ```sql
-            select r.route_short_name
-                   || ' - ' || r.route_long_name d,
+            select r.route_short_name d,
                    c.route_id r
             from kfg_chosen_route c
             join kfg_st_route r on r.route_id = c.route_id

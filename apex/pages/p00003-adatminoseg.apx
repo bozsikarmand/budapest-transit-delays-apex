@@ -15,7 +15,7 @@ page 3 (
         name: Minőség bevezető
         type: staticContent
         source {
-            htmlCode: Ez az oldal azt mutatja, hogy a gyűjtő <b>tényleg folyamatosan fut</b>: óránként hány lekérdezés sikerült, mennyi jármű és járat látszott az adatban, és hol vannak lyukak.
+            htmlCode: Ez az oldal azt mutatja, hogy a gyűjtő <b>tényleg folyamatosan fut</b>: a megszakítás nélküli rögzítés ideje ezredmásodperc-pontossággal, óránként hány lekérdezés sikerült, mennyi jármű és járat látszott az adatban, és hol vannak lyukak.
         }
         layout {
             sequence: 10
@@ -24,6 +24,78 @@ page 3 (
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
+        }
+    )
+
+    region folyamatossag (
+        name: Folyamatossági bizonyíték
+        title: Megszakítás nélküli adatrögzítés
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select nap || ' nap ' || ora || ' óra ' || perc || ' perc ' ||
+                       masodperc || ' mp ' || ezredmasodperc || ' ezredmásodperc' as ELTELT_MEGSZAKITAS_NELKUL,
+                       to_char(from_tz(run_start, 'UTC') at time zone 'Europe/Budapest',
+                               'yyyy-mm-dd hh24:mi:ss') as KEZDETE_BUDAPESTI_IDO,
+                       masodperc || ' mp ' || ezredmasodperc || ' ezredmásodperc' as RESZLETEZVE
+                from kfg_vw_uptime
+                ```
+        }
+        layout {
+            sequence: 15
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        column ELTELT_MEGSZAKITAS_NELKUL (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
+            heading {
+                heading: Eltélt idő megszakítás nélkül
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column KEZDETE_BUDAPESTI_IDO (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: A szakasz kezdete (budapesti idő)
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column RESZLETEZVE (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Másodperc + ezredmásodperc
+            }
+            layout {
+                sequence: 3
+            }
+        )
+        reportLayout {
+            numberOfRows: 5
+        }
+        headerAndFooter {
+            footerText: A mérő a TRIP_UPDATES és VEHICLE_POSITIONS feedek sikeres lekérdezései alapján számol - megszakításnak az minősül, ha 5 percnél hosszabb szünet áll be a percenkénti gyűjtésben; az eltelt idő ezredmásodperc-pontosan minden másodpercben frissül.
         }
     )
 
