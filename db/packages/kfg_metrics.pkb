@@ -403,9 +403,8 @@ create or replace package body kfg_metrics as
         begin
           kfg_notify.send(
             p_title   => 'Késésfigyelő: riasztás',
-            p_message => 'Szokatlanul rossz teljesítmény: ' || r.route_short_name ||
-                         ' - ' || r.ora || '. órában >5 perc késés: ' || round(r.hourly_pct_gt5) ||
-                         '% (napi átlag: ' || round(r.daily_pct_gt5) || '%)');
+            p_message => r.route_short_name || ' vonal, ' || r.ora || '. óra: >5 perc késés ' ||
+                         round(r.hourly_pct_gt5) || '% (átlag ' || round(r.daily_pct_gt5) || '%)');
         exception when others then
           null;  -- az ertesites nem kritikus
         end;
