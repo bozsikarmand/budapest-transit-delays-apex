@@ -58,26 +58,28 @@ page 1 (
                 )
                 select 1 as sorszam, 'Átlagos medián késés ma' as cim,
                        med_perc || ' perc' as ertek,
-                       obs || ' megfigyelés alapján' as reszlet
+                       'Átlagos medián késés ma · ' || obs || ' megfigyelés' as felirat
                 from ossz
                 union all
                 select 2, 'Legrosszabb vonal ma',
                        vonal || ' · ' || med_perc || ' perc',
-                       pct5 || '% járat >5 perc késés'
+                       'Legrosszabb vonal ma · ' || pct5 || '% járat >5 perc késés'
                 from (select * from rang order by med_perc desc fetch first 1 rows only)
                 union all
                 select 3, 'Legjobb vonal ma',
                        vonal || ' · ' || med_perc || ' perc',
-                       pct5 || '% járat >5 perc késés'
+                       'Legjobb vonal ma · ' || pct5 || '% járat >5 perc késés'
                 from (select * from rang order by med_perc asc fetch first 1 rows only)
                 union all
                 select 4, 'Adatgyűjtés állapota',
-                       sum(percek_lefedve) || ' perc', 'sikeres lekérdezés az elmúlt órában'
+                       sum(percek_lefedve) || ' perc',
+                       'Adatgyűjtés állapota · sikeres lekérdezés az elmúlt órában'
                 from kfg_vw_quality_hourly
                 where ora > cast(sys_extract_utc(systimestamp) as timestamp) - interval '1' hour
                 union all
                 select 5, 'Aktív járművek',
-                       count(distinct vehicle_id) || ' jármű', 'a választott vonalakon, elmúlt 5 perc'
+                       count(distinct vehicle_id) || ' jármű',
+                       'Aktív járművek · a választott vonalakon, elmúlt 5 perc'
                 from kfg_rt_vehicle_position
                 where observed_at > cast(sys_extract_utc(systimestamp) as timestamp) - interval '5' minute
                 order by 1
@@ -104,10 +106,7 @@ page 1 (
             column: ERTEK
         }
         subtitle {
-            column: CIM
-        }
-        body {
-            column: RESZLET
+            column: FELIRAT
         }
     )
 
