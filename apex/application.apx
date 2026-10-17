@@ -48,4 +48,12 @@ app KESFIG (
         allowFeedback: false
         compatibilityMode: 26.1
     }
+    progressiveWebApp {
+        enable: true
+        appShortName: Késésfigyelő
+        installable: true
+        display: standalone
+        themeColor: #0f766e
+        manifestIconUrl: #APP_FILES#icons/app-icon-192.png
+    }
 )

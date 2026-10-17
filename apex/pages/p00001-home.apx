@@ -310,6 +310,116 @@ page 1 (
 
 
 
+    region halozat-gauge (
+        name: Hálózati pontszám
+        title: Mai hálózati pontszám (átlag a választott vonalakon)
+        type: chart
+        layout {
+            sequence: 25
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        chart {
+            type: statusMeterGauge
+        }
+        series halozat (
+            name: Hálózati pontszám
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select 'Hálózat' as vonal,
+                           round(avg(d.score), 1) as pontszam
+                    from kfg_agg_route_day d
+                    where d.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
+                      and d.route_id in (select route_id from kfg_chosen_route)
+                    ```
+            }
+            columnMapping {
+                label: VONAL
+                value: PONTSZAM
+                maxValue: 100
+            }
+        )
+    )
+
+    region trend-chart (
+        name: Napi trend
+        title: Hálózati pontszám alakulása (naponként)
+        type: chart
+        layout {
+            sequence: 26
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        chart {
+            type: line
+        }
+        legend {
+            show: false
+        }
+        axis x (
+            identification {
+                name: x
+                title: Nap
+            }
+        )
+        axis y (
+            identification {
+                name: y
+                title: Pontszám
+            }
+            value {
+                min: 0
+                max: 100
+            }
+        )
+        series trend (
+            name: Hálózati pontszám
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select to_char(d.nap, 'yyyy-mm-dd') as nap,
+                           round(avg(d.score), 1) as pontszam
+                    from kfg_agg_route_day d
+                    where d.route_id in (select route_id from kfg_chosen_route)
+                    group by d.nap
+                    order by d.nap
+                    ```
+            }
+            columnMapping {
+                label: NAP
+                value: PONTSZAM
+            }
+        )
+    )
+
     region pontszam-chart (
         name: Vonali pontosság ma
         title: Megbízhatósági pontszám vonalanként (ma)

@@ -223,6 +223,107 @@ page 2 (
     )
 
 
+    region headway-report (
+        name: Követési idő
+        title: Járműkövetés szabályossága (15 perces ablakok)
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select to_char(from_tz(cast(h.slot as timestamp), 'UTC') at time zone 'Europe/Budapest', 'hh24:mi') as ABLAK,
+                       round(h.headway_avg_s / 60, 1) as ATLAG_KOVETES_PERC,
+                       round(h.cv, 2) as CV,
+                       round(h.extra_wait_s) as PLUSZ_VARAKOZAS_S,
+                       h.events_count as MEGFIGYELESEK
+                from kfg_agg_headway h
+                where h.route_id = :P2_VONAL
+                  and h.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
+                order by h.slot desc
+                fetch first 12 rows only
+                ```
+        }
+        layout {
+            sequence: 45
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+
+        column ABLAK (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Időablak
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column ATLAG_KOVETES_PERC (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Átlagos követés (perc)
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column CV (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: CV (szabálytalanság)
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column PLUSZ_VARAKOZAS_S (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Plusz várakozás (mp)
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        column MEGFIGYELESEK (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Megfigyelések
+            }
+            layout {
+                sequence: 5
+            }
+        )
+
+        reportLayout {
+            numberOfRows: 12
+        }
+        headerAndFooter {
+            footerText: A táblázat a kiválasztott vonalon mért járműkövetést mutatja - a CV minél magasabb, annál jobban összetorlódnak a járművek, és a „plusz várakozás" az utast ezen felül érő többlet másodperc (sűrű vonalakon ez a fontosabb szám, mint a menetrendi késés).
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+
     dynamicAction vonal-valtas (
         name: Vonal váltás - frissítés
         execution {
@@ -254,6 +355,18 @@ page 2 (
             }
             execution {
                 sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action frissit-headway (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @headway-report
+            }
+            execution {
+                sequence: 30
                 fireOnInit: false
             }
         )
