@@ -84,8 +84,10 @@ page 1 (
                 where observed_at > cast(sys_extract_utc(systimestamp) as timestamp) - interval '5' minute
                 union all
                 select 6, 'Folyamatos rögzítés',
-                       nap || ' nap ' || ora || ' óra ' || perc || ' perc',
-                       'Megszakítás nélkül · ' || masodperc || ' mp ' || ezredmasodperc || ' ezredmásodperc'
+                       case when nap > 0 then nap || ' nap ' end ||
+                       ora || ' óra ' || perc || ' perc ' ||
+                       masodperc || ' mp ' || ezredmasodperc || ' ezredmp',
+                       'Megszakítás nélküli adatrögzítés · ezredmásodperc-pontos'
                 from kfg_vw_uptime
                 order by 1
                 ```
