@@ -72,6 +72,9 @@ page 4 (
         column VONAL (
             reportColumnQueryId: 1
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Vonal
             }
@@ -83,6 +86,9 @@ page 4 (
         column PONTSZAM (
             reportColumnQueryId: 2
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Pontszám
             }
@@ -94,6 +100,9 @@ page 4 (
         column MEGFIGYELESEK (
             reportColumnQueryId: 3
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Megfigyelések (db)
             }
@@ -105,6 +114,9 @@ page 4 (
         column MEDIAN_PERC (
             reportColumnQueryId: 4
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Medián késés (perc)
             }
@@ -116,6 +128,9 @@ page 4 (
         column PCT_GT5 (
             reportColumnQueryId: 5
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: >5 perc (%)
             }
@@ -337,6 +352,9 @@ page 4 (
         column VONAL (
             reportColumnQueryId: 1
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Vonal
             }
@@ -348,6 +366,9 @@ page 4 (
         column VART_PONTSZAM (
             reportColumnQueryId: 2
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Várt pontszám
             }
@@ -359,6 +380,9 @@ page 4 (
         column ELOZETT_NAPOK (
             reportColumnQueryId: 3
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Előzmény (nap)
             }
@@ -421,6 +445,9 @@ page 4 (
         column CSAPADEK (
             reportColumnQueryId: 1
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Csapadék
             }
@@ -432,6 +459,9 @@ page 4 (
         column ATLAG_GT5_PCT (
             reportColumnQueryId: 2
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Átlagos >5 perc (%)
             }
@@ -443,6 +473,9 @@ page 4 (
         column ORA_MEGFIGYELESEK (
             reportColumnQueryId: 3
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Óra-megfigyelések
             }
@@ -508,6 +541,9 @@ page 4 (
         column ALLAPOT (
             reportColumnQueryId: 1
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Óra típusa
             }
@@ -519,6 +555,9 @@ page 4 (
         column ATLAG_GT5_PCT (
             reportColumnQueryId: 2
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Átlagos >5 perc (%)
             }
@@ -530,6 +569,9 @@ page 4 (
         column ORA_MEGFIGYELESEK (
             reportColumnQueryId: 3
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Óra-megfigyelések
             }
@@ -591,6 +633,9 @@ page 4 (
         column VONAL (
             reportColumnQueryId: 1
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Vonal
             }
@@ -602,6 +647,9 @@ page 4 (
         column ORA (
             reportColumnQueryId: 2
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Óra
             }
@@ -613,6 +661,9 @@ page 4 (
         column TERVEZETT (
             reportColumnQueryId: 3
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Tervezett
             }
@@ -624,6 +675,9 @@ page 4 (
         column MEGFIGYELT (
             reportColumnQueryId: 4
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Megfigyelt
             }
@@ -635,6 +689,9 @@ page 4 (
         column HIANYZIK (
             reportColumnQueryId: 5
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Hiányzik
             }
@@ -767,6 +824,9 @@ page 4 (
         column VONAL (
             reportColumnQueryId: 1
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Vonal
             }
@@ -778,6 +838,9 @@ page 4 (
         column ORA (
             reportColumnQueryId: 2
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Óra
             }
@@ -789,6 +852,9 @@ page 4 (
         column MED_HIBA_S (
             reportColumnQueryId: 3
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Medián hiba (mp)
             }
@@ -800,6 +866,9 @@ page 4 (
         column EGY_PERCEN_BELUL_PCT (
             reportColumnQueryId: 4
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: 1 percen belül (%)
             }
@@ -811,6 +880,9 @@ page 4 (
         column MEGFIGYELESEK (
             reportColumnQueryId: 5
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Megfigyelések
             }

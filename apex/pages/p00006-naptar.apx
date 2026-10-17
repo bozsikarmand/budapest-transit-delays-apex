@@ -21,9 +21,9 @@ page 6 (
             sqlQuery:
                 ```sql
                 select d.route_id || '-' || to_char(d.nap, 'yyyy-mm-dd') as id,
-                       d.nap as start_date,
-                       d.nap + 1 as end_date,
-                       r.route_short_name || ': ' || d.score || ' pont' as title,
+                       d.nap as START_DATE,
+                       d.nap + 1 as END_DATE,
+                       r.route_short_name || ': ' || d.score || ' pont' as TITLE,
                        case when d.score >= 90 then 'kfg-jol'
                             when d.score >= 70 then 'kfg-kozepes'
                             else 'kfg-rossz' end as css_class

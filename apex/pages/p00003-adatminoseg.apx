@@ -62,6 +62,9 @@ page 3 (
         column ORA (
             reportColumnQueryId: 1
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Óra
             }
@@ -73,6 +76,9 @@ page 3 (
         column FEED (
             reportColumnQueryId: 2
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Feed
             }
@@ -84,6 +90,9 @@ page 3 (
         column LEKERDEZESEK (
             reportColumnQueryId: 3
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Lekérdezések
             }
@@ -95,6 +104,9 @@ page 3 (
         column SIKERES (
             reportColumnQueryId: 4
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Sikeres
             }
@@ -106,6 +118,9 @@ page 3 (
         column HIBAS (
             reportColumnQueryId: 5
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Hibás
             }
@@ -117,6 +132,9 @@ page 3 (
         column PERC_LEFEDVE (
             reportColumnQueryId: 6
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Perc lefedve
             }
@@ -128,6 +146,9 @@ page 3 (
         column ATLAG_MERET (
             reportColumnQueryId: 7
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Átlag méret (B)
             }
@@ -181,6 +202,9 @@ page 3 (
         column ORA (
             reportColumnQueryId: 1
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Óra
             }
@@ -192,6 +216,9 @@ page 3 (
         column TIPUS (
             reportColumnQueryId: 2
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Típus
             }
@@ -203,6 +230,9 @@ page 3 (
         column DARAB (
             reportColumnQueryId: 3
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Darab
             }
@@ -257,6 +287,9 @@ page 3 (
         column ORA (
             reportColumnQueryId: 1
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Óra
             }
@@ -268,6 +301,9 @@ page 3 (
         column FEED (
             reportColumnQueryId: 2
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Feed
             }
@@ -279,6 +315,9 @@ page 3 (
         column SIKERES (
             reportColumnQueryId: 3
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Sikeres
             }
@@ -290,6 +329,9 @@ page 3 (
         column PERC_LEFEDVE (
             reportColumnQueryId: 4
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Perc lefedve
             }

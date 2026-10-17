@@ -146,6 +146,9 @@ page 1 (
         column VONAL (
             reportColumnQueryId: 1
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Vonal
             }
@@ -157,6 +160,9 @@ page 1 (
         column ORA (
             reportColumnQueryId: 2
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Óra
             }
@@ -168,6 +174,9 @@ page 1 (
         column ORAI_PCT (
             reportColumnQueryId: 3
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Órai >5 perc (%)
             }
@@ -179,6 +188,9 @@ page 1 (
         column NAPI_ATLAG_PCT (
             reportColumnQueryId: 4
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Napi átlag (%)
             }
@@ -538,6 +550,9 @@ page 1 (
         column VONAL (
             reportColumnQueryId: 1
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Vonal
             }
@@ -549,6 +564,9 @@ page 1 (
         column MEGFIGYELESEK (
             reportColumnQueryId: 2
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Megfigyelések (db)
             }
@@ -560,6 +578,9 @@ page 1 (
         column JARAT_MEGFIGYELESEK (
             reportColumnQueryId: 3
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Járat-megfigyelések
             }
@@ -571,6 +592,9 @@ page 1 (
         column ATLAG_MEDIAN_PERC (
             reportColumnQueryId: 4
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Átlagos medián késés (perc)
             }
@@ -582,6 +606,9 @@ page 1 (
         column ATLAG_P90_PERC (
             reportColumnQueryId: 5
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Átlagos P90 késés (perc)
             }
@@ -593,6 +620,9 @@ page 1 (
         column PCT_GT5 (
             reportColumnQueryId: 6
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: >5 perc késés (%)
             }

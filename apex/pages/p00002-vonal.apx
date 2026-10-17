@@ -162,6 +162,9 @@ page 2 (
         column MEGALLO (
             reportColumnQueryId: 1
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Megálló
             }
@@ -173,6 +176,9 @@ page 2 (
         column MEGFIGYELESEK (
             reportColumnQueryId: 2
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Megfigyelések
             }
@@ -184,6 +190,9 @@ page 2 (
         column ATLAG_KES_PERC (
             reportColumnQueryId: 3
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Átlagos késés (perc)
             }
@@ -195,6 +204,9 @@ page 2 (
         column MEDIAN_KES_PERC (
             reportColumnQueryId: 4
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Medián késés (perc)
             }
@@ -206,6 +218,9 @@ page 2 (
         column PCT_GT5 (
             reportColumnQueryId: 5
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: >5 perc (%)
             }
@@ -268,6 +283,9 @@ page 2 (
         column ABLAK (
             reportColumnQueryId: 1
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Időablak
             }
@@ -279,6 +297,9 @@ page 2 (
         column ATLAG_KOVETES_PERC (
             reportColumnQueryId: 2
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Átlagos követés (perc)
             }
@@ -290,6 +311,9 @@ page 2 (
         column CV (
             reportColumnQueryId: 3
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: CV (szabálytalanság)
             }
@@ -301,6 +325,9 @@ page 2 (
         column PLUSZ_VARAKOZAS_S (
             reportColumnQueryId: 4
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Plusz várakozás (mp)
             }
@@ -312,6 +339,9 @@ page 2 (
         column MEGFIGYELESEK (
             reportColumnQueryId: 5
             derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
             heading {
                 heading: Megfigyelések
             }
