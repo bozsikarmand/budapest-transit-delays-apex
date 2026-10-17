@@ -111,7 +111,7 @@ page 2 (
                     select a.ora as ora,
                            round(a.median_dep_delay/60, 1) as keses_perc
                     from kfg_agg_route_hour a
-                    where a.route_id = :P2_VONAL
+                    where a.route_id = coalesce(:P2_VONAL, (select route_id from kfg_chosen_route where route_short_name = '4'))
                       and a.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
                     order by a.ora
                     ```
