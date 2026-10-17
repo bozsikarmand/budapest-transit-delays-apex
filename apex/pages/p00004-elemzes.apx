@@ -127,6 +127,10 @@ page 4 (
         reportLayout {
             numberOfRows: 20
         }
+        download {
+            csvExportEnabled: true
+            filename: kesesfigyelo_export
+        }
         headerAndFooter {
             headerText: <b>Saját kérdés - mennyire pontos a FUTÁR késésbecslése?</b> A feed minden percben <i>becsüli</i>, mikor indul a jármű. Összepárosítottuk a becsült indulást a tényleges megálló-érkezéssel (ugyanazon a járművon, csak az érkezés előtt legalább 5 perccel készült becsléssel). Eredmény: a becslés medián hibája vonalanként <b>1 percen belül</b> van.
         }
@@ -393,6 +397,10 @@ page 4 (
         reportLayout {
             numberOfRows: 50
         }
+        download {
+            csvExportEnabled: true
+            filename: kesesfigyelo_export
+        }
         componentAppearance {
             template: @/standard
             templateOptions: #DEFAULT#
@@ -564,6 +572,10 @@ page 4 (
 
         reportLayout {
             numberOfRows: 20
+        }
+        download {
+            csvExportEnabled: true
+            filename: kesesfigyelo_export
         }
         headerAndFooter {
             headerText: <b>Saját kérdés - mennyire pontos a FUTÁR késésbecslése?</b> A feed minden percben <i>becsüli</i>, mikor indul a jármű. Összepárosítottuk a becsült indulást a tényleges megálló-érkezéssel (ugyanazon a járművon, csak az érkezés előtt legalább 5 perccel készült becsléssel). Eredmény: a becslés medián hibája vonalanként <b>1 percen belül</b> van.

@@ -191,6 +191,10 @@ page 1 (
         reportLayout {
             numberOfRows: 10
         }
+        download {
+            csvExportEnabled: true
+            filename: kesesfigyelo_riasztasok
+        }
         headerAndFooter {
             footerText: A rendszer óránként összeveti minden vonal pontosságát a saját napi átlagával - ha egy órában szokatlanul sokat késnek a járatok (+20 pontnál nagyobb eltérés), itt jelenik meg a jelzés. Üres lista = minden vonal a megszokottan megy.
         }
@@ -593,6 +597,10 @@ page 1 (
 
         reportLayout {
             numberOfRows: 50
+        }
+        download {
+            csvExportEnabled: true
+            filename: kesesfigyelo_export
         }
         headerAndFooter {
             footerText: A táblázat ugyanazokat a vonalakat sorolja ki számszerűen - minden szám mögött ennyi megfigyelés áll, így látható, mennyire megbízható az adat.

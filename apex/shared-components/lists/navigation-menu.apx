@@ -46,6 +46,21 @@ list navigation-menu (
         }
     )
 
+    entry naptar (
+        label: Naptár
+        icon {
+            imageIconCssClasses: fa-calendar
+        }
+        layout {
+            sequence: 27
+        }
+        link {
+            target: {
+                page: 6
+            }
+        }
+    )
+
     entry elemzes (
         label: Elemzés
         icon {
