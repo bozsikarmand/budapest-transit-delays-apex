@@ -20,11 +20,14 @@ whenever sqlerror exit sql.sqlcode
 @tests/test_fetch_parse.pkb
 @tests/test_metrics.pks
 @tests/test_metrics.pkb
+@tests/test_anal.pks
+@tests/test_anal.pkb
 
 -- Futtatas
 exec kfg_test_gtfs_rt.run;
 exec kfg_test_fetch_parse.run;
 exec kfg_test_metrics.run;
+exec kfg_test_anal.run;
 exec kfg_test.summary;
 
 prompt MINDEN TESZT LEFUTOTT
