@@ -98,6 +98,11 @@ kell kapcsolni (Page Designer: gomb → Create Dynamic Action → Action:
 **Show AI Assistant** → AI Agent: Késésfigyelő asszisztens). Az APEXlang
 jelenlegi változata ezt az akciókapcsolást még nem exportálja.
 
+## További fejlesztési irányok
+
+Lásd [docs/FEJLESZTESI-IRANYOK.md](docs/FEJLESZTESI-IRANYOK.md) – rögzített
+TODO-k (OCI e-mail-értesítés, headway-előrejelzés, Alerts-összevetés, stb.).
+
 ## Repó-szerkezet
 
 ```
