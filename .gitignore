@@ -25,3 +25,4 @@ apex/install*.sql
 # --- OS ---
 .DS_Store
 Thumbs.db
+media/
