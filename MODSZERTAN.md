@@ -61,7 +61,7 @@ Minden mutató mögött ott a **megfigyelésszám** (`obs_count`).
 
 ### 2.1 Vonali pontosság, óránként (`kfg_agg_route_hour`)
 
-- `median_dep_delay`: az órában mért indulási késések **mediánja** (mp) –
+- `medián_dep_delay`: az órában mért indulási késések **mediánja** (mp) –
   a medián ellenáll a kiugró értékeknek (elakadt járművek, végállomási
   várakozások).
 - `p90_dep_delay`: 90. percentilis – a „rossz nap" mutatója.

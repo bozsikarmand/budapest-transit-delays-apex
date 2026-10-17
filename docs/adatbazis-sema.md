@@ -51,4 +51,4 @@ ellenőrzés). A `kfg_vw_config_safe` nézetben a titkok maszkoltan látszanak.
 |---|---|
 | `kfg_agg_route_hour` | Vonali pontosság óránként: medián/P90/átlag késés, >5 perc %, megfigyelésszám |
 
-(a headway- és hianyzo-jarat-aggregációk a következő iterációban kerülnek ide)
+(a headway- és hianyzo-járat-aggregációk a következő iterációban kerülnek ide)

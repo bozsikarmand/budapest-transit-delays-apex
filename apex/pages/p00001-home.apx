@@ -358,6 +358,9 @@ page 1 (
                 maxValue: MAXPONT
             }
         )
+        headerAndFooter {
+            footerText: Ez a mérő a mai nap átlagos megbízhatósági pontszáma a 12 választott vonalon - 100 = minden járat pontosan ment, minél lejjebb áll a mutató, annál többet kellett az utasoknak várakozniuk.
+        }
     )
 
     region trend-chart (
@@ -422,6 +425,9 @@ page 1 (
                 value: PONTSZAM
             }
         )
+        headerAndFooter {
+            footerText: Ez a görbe a hálózat átlagos napi pontszámát mutatja napok szerint - így látható, hogy a közlekedés általános pontossága javul-e vagy romlik az idő előrehaladtával.
+        }
     )
 
     region pontszam-chart (
