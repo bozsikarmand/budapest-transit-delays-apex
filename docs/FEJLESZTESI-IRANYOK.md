@@ -3,6 +3,10 @@
 Rögzített, de még meg nem valósított ötletek – a továbbfejlesztéshez.
 
 ## Rövid táv
+- [ ] **Teljes in-app Web Push** (VAPID): a feliratkozás az appból egy gombbal,
+  saját service worker + kulcsgenerálás + aláírt küldés az ADB-ből. A böngésző
+  engedély-promptja így is kell, de nem kell másik oldalra menni. ~fél nap+;
+  addig az ntfy-s megoldás + egykattintásos link a főoldalon.
 - [ ] **OCI e-mail/push-értesítés** az OCI Notifications topicra (`kesesfigyelo-alerts`):
   Always Free keret: 1M HTTPS-kézbesítés + 1000 e-mail/hó. A publish-hoz OCI-aláírt
   REST-hívás kell az ADB-ből (API-kulcs a kfg_config-ban, request-signing PL/SQL-ben).
