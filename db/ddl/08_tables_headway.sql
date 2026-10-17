@@ -99,3 +99,23 @@ create table kfg_trip_map (
   static_trip_id varchar2(256),
   mapped_at     timestamp not null
 );
+
+-- Idojaras (open-meteo, kulcs nelkul) - orankent Budapest
+create table kfg_weather_hour (
+  nap        date not null,
+  ora        integer not null,
+  precip_mm  number,
+  temp_c     number,
+  constraint kfg_weather_hour_pk primary key (nap, ora)
+);
+
+-- Elorejelzes: a kovetkezo orara vart pontszam (a kesobbi visszamereshez)
+create table kfg_pred_next (
+  route_id    varchar2(64) not null,
+  pred_nap    date not null,
+  pred_ora    integer not null,
+  pred_score  number,
+  days_used   integer not null default 0,
+  computed_at timestamp not null,
+  constraint kfg_pred_next_pk primary key (route_id, pred_nap, pred_ora)
+);

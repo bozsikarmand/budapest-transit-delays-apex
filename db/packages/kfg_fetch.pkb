@@ -1,3 +1,4 @@
+set define off
 create or replace package body kfg_fetch as
 
   -- --------------------------------------------------------------------------
@@ -235,6 +236,80 @@ create or replace package body kfg_fetch as
   exception
     when others then null;
   end run_static_fetch;
+
+  -- --------------------------------------------------------------------------
+  -- Idojaras (open-meteo, kulcs nelkul) - JSON, json_table-dal dolgozzuk fel
+  -- --------------------------------------------------------------------------
+  procedure fetch_weather(p_days in integer default 3) is
+    l_url    varchar2(1000);
+    l_req    utl_http.req;
+    l_resp   utl_http.resp;
+    l_raw    raw(32767);
+    l_buf    clob;
+    l_status integer;
+    l_errm   varchar2(4000);
+  begin
+    l_url := 'https://api.open-meteo.com/v1/forecast?latitude=47.4979' || chr(38) || 'longitude=19.0402'
+          || chr(38) || 'hourly=precipitation,temperature_2m'
+          || chr(38) || 'timezone=Europe%2FBudapest'
+          || chr(38) || 'past_days=' || least(p_days, 90);
+    begin
+      dbms_lob.createtemporary(l_buf, true);
+      l_req := utl_http.begin_request(l_url, 'GET', 'HTTP/1.1');
+      utl_http.set_header(l_req, 'Accept', 'application/json');
+      utl_http.set_transfer_timeout(l_req, 30);
+      l_resp := utl_http.get_response(l_req);
+      l_status := l_resp.status_code;
+      if l_status = 200 then
+        begin
+          loop
+            utl_http.read_raw(l_resp, l_raw, 32767);
+            exit when utl_raw.length(l_raw) = 0;
+            dbms_lob.writeappend(l_buf, utl_raw.length(l_raw),
+                                 utl_raw.cast_to_varchar2(l_raw));
+          end loop;
+        exception when utl_http.end_of_body then null;
+        end;
+      end if;
+      utl_http.end_response(l_resp);
+
+      if l_status = 200 then
+        merge into kfg_weather_hour w
+        using (
+          select to_date(substr(jt.ido, 1, 10), 'yyyy-mm-dd') as nap,
+                 to_number(substr(jt.ido, 12, 2)) as ora,
+                 jp.precip as precip_mm,
+                 jt2.temp as temp_c
+          from json_table(l_buf, '$.hourly.time[*]'
+                 columns (ido varchar2(20) path '$', ord for ordinality)) jt
+          join json_table(l_buf, '$.hourly.precipitation[*]'
+                 columns (precip number path '$', ord for ordinality)) jp
+            on jp.ord = jt.ord
+          join json_table(l_buf, '$.hourly.temperature_2m[*]'
+                 columns (temp number path '$', ord for ordinality)) jt2
+            on jt2.ord = jt.ord
+        ) u
+        on (w.nap = u.nap and w.ora = u.ora)
+        when matched then update set w.precip_mm = u.precip_mm, w.temp_c = u.temp_c
+        when not matched then insert (nap, ora, precip_mm, temp_c)
+             values (u.nap, u.ora, u.precip_mm, u.temp_c);
+      else
+        l_errm := 'HTTP ' || l_status;
+      end if;
+    exception
+      when others then
+        l_errm := substr('Idojaras-hiba: ' || sqlerrm, 1, 4000);
+    end;
+
+    insert into kfg_rt_raw (feed_type, fetched_at, http_status, payload_bytes, error_msg, parse_status)
+    values ('WEATHER', cast(sys_extract_utc(systimestamp) as timestamp), l_status,
+            case when l_status = 200 then dbms_lob.getlength(l_buf) end,
+            l_errm, case when l_errm is null then 'OK' else 'ERROR' end);
+    commit;
+    if dbms_lob.istemporary(l_buf) = 1 then
+      dbms_lob.freetemporary(l_buf);
+    end if;
+  end fetch_weather;
 
   -- --------------------------------------------------------------------------
   -- Scheduler entry: parse inditas

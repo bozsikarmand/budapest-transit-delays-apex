@@ -99,3 +99,20 @@ exception when others then
 end;
 /
 commit;
+
+-- Idojaras frissites (6 orankent, visszamenőleg 3 nap)
+begin
+  dbms_scheduler.create_job(
+    job_name        => 'KFG_FETCH_WEATHER',
+    job_type        => 'PLSQL_BLOCK',
+    job_action      => 'begin kfg_fetch.fetch_weather(3); end;',
+    start_date      => systimestamp,
+    repeat_interval => 'freq=hourly; interval=6',
+    enabled         => false,
+    auto_drop       => false,
+    comments        => 'Kesesfigyelo: idojaras frissites (open-meteo)');
+exception when others then
+  if sqlcode != -27477 then raise; end if;
+end;
+/
+commit;

@@ -305,6 +305,254 @@ page 4 (
     )
 
 
+    region elorejelzes-report (
+        name: Előrejelzés
+        title: Előrejelzés a következő órára (várható pontszám)
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select r.route_short_name as VONAL,
+                       p.pred_score as VART_PONTSZAM,
+                       p.days_used as ELOZETT_NAPOK
+                from kfg_pred_next p
+                join kfg_st_route r on r.route_id = p.route_id
+                order by p.pred_score desc
+                ```
+        }
+        layout {
+            sequence: 52
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+
+        column VONAL (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Vonal
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column VART_PONTSZAM (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Várt pontszám
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column ELOZETT_NAPOK (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Előzmény (nap)
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        reportLayout {
+            numberOfRows: 20
+        }
+        download {
+            csvExportEnabled: true
+            filename: kesesfigyelo_elorejelzes
+        }
+        headerAndFooter {
+            footerText: A táblázat a következő órára várható megbízhatósági pontszámot mutatja vonalanként - az előrejelzés az adott óra korábbi napokbeli átlagán alapul (az előzmény-napok száma mindig látható). Ahogy gyűlik a többnapos adat, az előrejelzés egyre pontosabb lesz, és a rendszer a későbbiekben a visszamérést is tárolja.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region idojaras-report (
+        name: Eső vs késés
+        title: Csapadék hatása a pontosságra (órai összevetés)
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select case when w.precip_mm = 0 then 'nem esett'
+                            when w.precip_mm < 1 then 'gyenge (0-1 mm)'
+                            else 'csapadékos (1 mm felett)' end as CSAPADEK,
+                       round(avg(a.pct_dep_gt5), 1) as ATLAG_GT5_PCT,
+                       count(*) as ORA_MEGFIGYELESEK
+                from kfg_agg_route_hour a
+                join kfg_weather_hour w on w.nap = a.nap and w.ora = a.ora
+                where a.route_id in (select route_id from kfg_chosen_route)
+                group by case when w.precip_mm = 0 then 'nem esett'
+                              when w.precip_mm < 1 then 'gyenge (0-1 mm)'
+                              else 'csapadékos (1 mm felett)' end
+                order by 1
+                ```
+        }
+        layout {
+            sequence: 53
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+
+        column CSAPADEK (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Csapadék
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column ATLAG_GT5_PCT (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Átlagos >5 perc (%)
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column ORA_MEGFIGYELESEK (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Óra-megfigyelések
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        reportLayout {
+            numberOfRows: 10
+        }
+        download {
+            csvExportEnabled: true
+            filename: kesesfigyelo_idojaras
+        }
+        headerAndFooter {
+            footerText: A táblázat azt vizsgálja, hogy a csapadékos órákban átlagosan többet késnek-e a járatok - az open-meteo ingyenes időjárás-adatával párosítva. Figyelem: az eredmény korreláció, nem ok-okozat, és a minta mérete (az óra-megfigyelések száma) minden sorban látszik.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region alert-corr-report (
+        name: Zavarok vs késés
+        title: BKK zavarok és a késés kapcsolata (órai összevetés)
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                with zavar_orak as (
+                  select distinct trunc(cast(from_tz(ae.observed_at, 'UTC') at time zone 'Europe/Budapest' as date)) as nap,
+                         to_number(to_char(from_tz(ae.observed_at, 'UTC') at time zone 'Europe/Budapest', 'hh24')) as ora
+                  from kfg_rt_alert_entity ae
+                  where ae.affects_chosen = 1
+                )
+                select case when z.nap is null then 'zavar nélküli óra' else 'zavaros óra' end as ALLAPOT,
+                       round(avg(a.pct_dep_gt5), 1) as ATLAG_GT5_PCT,
+                       count(*) as ORA_MEGFIGYELESEK
+                from kfg_agg_route_hour a
+                left join zavar_orak z on z.nap = a.nap and z.ora = a.ora
+                where a.route_id in (select route_id from kfg_chosen_route)
+                group by case when z.nap is null then 'zavar nélküli óra' else 'zavaros óra' end
+                order by 1
+                ```
+        }
+        layout {
+            sequence: 54
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+
+        column ALLAPOT (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Óra típusa
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column ATLAG_GT5_PCT (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Átlagos >5 perc (%)
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column ORA_MEGFIGYELESEK (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Óra-megfigyelések
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        reportLayout {
+            numberOfRows: 10
+        }
+        download {
+            csvExportEnabled: true
+            filename: kesesfigyelo_zavarok
+        }
+        headerAndFooter {
+            footerText: A BKK zavar-feedjei alapján azon órákat, amikor a kiválasztott vonalainkat érintő forgalmi zavart jelzett a rendszer, összevetettük a zavar nélküli órákkal - hogy látszik, mennyit ront a pontosságon egy bejelentett zavar.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
     region hianyzo-report (
         name: Hiányzó járatok
         title: Tervezett vs. megfigyelt járatok (ma, óránként)

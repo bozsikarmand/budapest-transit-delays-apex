@@ -414,6 +414,43 @@ create or replace package body kfg_metrics as
   end build_alerts;
 
   -- --------------------------------------------------------------------------
+  -- Elorejelzes a kovetkezo orara (v1 baseline): a vonal adott orajanak
+  -- pontszama az elozo napok azonos orai alapjan; ha nincs elozmeny, a mai
+  -- eddigi atlag. Az eredmeny a kesobbi visszamereshez marad.
+  -- --------------------------------------------------------------------------
+  procedure build_prediction is
+    l_ma date := trunc(cast(systimestamp at time zone 'Europe/Budapest' as date));
+    l_kov_ora integer;
+  begin
+    l_kov_ora := to_number(to_char(systimestamp at time zone 'Europe/Budapest', 'hh24')) + 1;
+
+    delete from kfg_pred_next where pred_nap = l_ma and pred_ora = l_kov_ora;
+
+    insert into kfg_pred_next (
+      route_id, pred_nap, pred_ora, pred_score, days_used, computed_at)
+    select r.route_id, l_ma, l_kov_ora,
+           round(least(greatest(coalesce(
+             (select avg(kfg_metrics.reliability_score(a.route_id, a.nap))
+                from kfg_agg_route_hour a
+               where a.route_id = r.route_id
+                 and a.nap < l_ma
+                 and a.ora = l_kov_ora),
+             (select avg(kfg_metrics.reliability_score(a.route_id, a.nap))
+                from kfg_agg_route_hour a
+               where a.route_id = r.route_id
+                 and a.nap = l_ma)), 0), 100), 1),
+           coalesce((select count(distinct a.nap)
+                from kfg_agg_route_hour a
+               where a.route_id = r.route_id
+                 and a.nap < l_ma
+                 and a.ora = l_kov_ora), 0),
+           cast(sys_extract_utc(systimestamp) as timestamp)
+    from kfg_chosen_route r
+    where r.route_id is not null;
+    commit;
+  end build_prediction;
+
+  -- --------------------------------------------------------------------------
   -- Minden aggregacio ujraepitese (+ retencio)
   -- --------------------------------------------------------------------------
   procedure build_all is

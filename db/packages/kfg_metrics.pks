@@ -39,5 +39,9 @@ create or replace package kfg_metrics as
   -- RT trip -> statikus GTFS trip parositas (route + irany + indulasi ido)
   procedure build_trip_map;
 
+  -- Elorejelzes a kovetkezo orara: ugyanazon ora elozo napi atlagai +
+  -- a mai eddigi trend; a days_used mindig lathato
+  procedure build_prediction;
+
 end kfg_metrics;
 /

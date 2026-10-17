@@ -32,5 +32,8 @@ create or replace package kfg_fetch as
   -- Feldolgozas inditasa (atadja a kfg_parse-nek)
   procedure run_parse;
 
+  -- Idojaras letoltese az open-meteo-rol (kulcs nelkul)
+  procedure fetch_weather(p_days in integer default 3);
+
 end kfg_fetch;
 /
