@@ -33,6 +33,9 @@ app KESFIG (
         globalPage: 0
         addBuiltWithApexToFooter: false
     }
+    javaScript {
+        fileUrls: #APP_FILES#js/kfg-theme.js?v=#APP_VERSION#
+    }
     appFormatMasks {
         date: DS
         timestamp: DS

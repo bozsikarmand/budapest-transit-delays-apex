@@ -17,6 +17,22 @@ list navigation-bar (
         }
     )
 
+    entry tema-valaszto (
+        label: Sötét téma
+        icon {
+            imageIconCssClasses: fa-adjust
+        }
+        layout {
+            sequence: 7
+        }
+        link {
+            target: {
+                type: url
+                url: #
+            }
+        }
+    )
+
     entry app-user (
         label: &APP_USER.
         icon {

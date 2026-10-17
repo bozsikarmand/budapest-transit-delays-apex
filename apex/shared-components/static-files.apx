@@ -23,3 +23,7 @@ file "icons/app-icon-512.png" (
     charSet: utf-8
 )
 
+file "js/kfg-theme.js" (
+    mimeType: application/javascript
+    charSet: utf-8
+)
