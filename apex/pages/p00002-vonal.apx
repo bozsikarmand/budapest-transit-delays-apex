@@ -217,6 +217,10 @@ page 2 (
         reportLayout {
             numberOfRows: 30
         }
+        download {
+            csvExportEnabled: true
+            filename: kesesfigyelo_export
+        }
         headerAndFooter {
             footerText: A lista azokat a megállókat sorolja, ahol a járatok átlagosan a legtöbbet késtek ma - a késés halmozódása jelzi, hol keletkezik a probléma a vonal mentén.
         }
@@ -318,6 +322,10 @@ page 2 (
 
         reportLayout {
             numberOfRows: 12
+        }
+        download {
+            csvExportEnabled: true
+            filename: kesesfigyelo_export
         }
         headerAndFooter {
             footerText: A táblázat a kiválasztott vonalon mért járműkövetést mutatja - a CV minél magasabb, annál jobban összetorlódnak a járművek, és a „plusz várakozás" az utast ezen felül érő többlet másodperc (sűrű vonalakon ez a fontosabb szám, mint a menetrendi késés).

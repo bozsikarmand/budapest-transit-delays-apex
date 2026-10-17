@@ -139,6 +139,10 @@ page 3 (
         reportLayout {
             numberOfRows: 100
         }
+        download {
+            csvExportEnabled: true
+            filename: kesesfigyelo_export
+        }
         componentAppearance {
             template: @/standard
             templateOptions: #DEFAULT#
@@ -209,6 +213,10 @@ page 3 (
 
         reportLayout {
             numberOfRows: 100
+        }
+        download {
+            csvExportEnabled: true
+            filename: kesesfigyelo_export
         }
         componentAppearance {
             template: @/standard
@@ -292,6 +300,10 @@ page 3 (
 
         reportLayout {
             numberOfRows: 50
+        }
+        download {
+            csvExportEnabled: true
+            filename: kesesfigyelo_export
         }
         headerAndFooter {
             footerText: Ez a lista csak a gyanús órákat gyűjti össze - üres, ha a gyűjtő hibátlanul ment végig.
