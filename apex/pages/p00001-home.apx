@@ -346,7 +346,8 @@ page 1 (
                 sqlQuery:
                     ```sql
                     select 'Hálózat' as vonal,
-                           round(avg(d.score), 1) as pontszam
+                           round(avg(d.score), 1) as pontszam,
+                           100 as maxpont
                     from kfg_agg_route_day d
                     where d.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
                       and d.route_id in (select route_id from kfg_chosen_route)
@@ -355,7 +356,7 @@ page 1 (
             columnMapping {
                 label: VONAL
                 value: PONTSZAM
-                maxValue: 100
+                maxValue: MAXPONT
             }
         )
     )
