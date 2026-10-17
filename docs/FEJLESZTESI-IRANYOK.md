@@ -20,6 +20,15 @@ Rögzített, de még meg nem valósított ötletek – a továbbfejlesztéshez.
 - [ ] **Vonal-összehasonlító oldal**: két tetszőleges vonal időbeli pontosságának
   közvetlen összevetése (irányonként, napszak szerint).
 
+## Megfontolt, de elutasított ötletek
+- [ ] **Email-2FA** (a Sample Email Authentication mintájára): NEM valósítjuk meg -
+  egy nyilvános, csak olvasó demóban nincs mit védeni vele, SMTP-infrastruktúrát
+  igényelne, és a demóban lockout-kockázat. A biztonsági tudatosságot a
+  titok-kezelési gyakorlat (maszkolt credential-ek, kulcsrotáció, ACL-ek) képviseli.
+- [ ] **Push Notifications natív Web Push-szal (VAPID)**: ntfy-s integráció
+  egyszerűbb és kulcsmentes; a natív VAPID-hoz kulcsgenerálás + küldő-végpont
+  kellene, az ntfy ugyanazt tudja konfiguráció nélkül.
+
 ## Infrastruktúra
 - [ ] **OCI Always Free ADB-re telepítés + 3 napos felügyelet nélküli futás**
   (az 1.0-s kiadás része), utána: naponta rotáló export a nyers adatból (DataPump)
