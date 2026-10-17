@@ -20,6 +20,14 @@ Rögzített, de még meg nem valósított ötletek – a továbbfejlesztéshez.
 - [ ] **Vonal-összehasonlító oldal**: két tetszőleges vonal időbeli pontosságának
   közvetlen összevetése (irányonként, napszak szerint).
 
+## Megfontolt döntések
+- **A hitelesítés ELTÁVOLÍTVA** (No Authentication): az adatok nyilvánosak
+  (BKK OpenData, CC BY 4.0), az app csak olvas, így a bejelentkezés csak
+  súrlódás lett volna - a demózáskor is egyszerűbb. (Az email-2FA
+  ötlet innen válik értelmessé: nincs mit kétfaktorozni.)
+- Az AI-asszisztens nyilvános használata a Groq ingyenes keretébe és a
+  szolgáltatás token-korlátjába védett.
+
 ## Megfontolt, de elutasított ötletek
 - [ ] **Email-2FA** (a Sample Email Authentication mintájára): NEM valósítjuk meg -
   egy nyilvános, csak olvasó demóban nincs mit védeni vele, SMTP-infrastruktúrát

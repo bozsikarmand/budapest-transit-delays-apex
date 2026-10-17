@@ -39,7 +39,7 @@ app KESFIG (
         timestampTimeZone: DS
     }
     authentication {
-        scheme: @oracle-apex-accounts
+        scheme: @kfg-nyilvanos
     }
     sessionStateProtection {
         checksumSalt: 7A1C04E2B8F34D659C0E1F2A3B4C5D6E7F8091A2B3C4D5E6F708192A3B4C5D6E

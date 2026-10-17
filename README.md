@@ -32,6 +32,12 @@ alkalmazásszerver, amely kieshet.
 - **Hibatűrés**: egy kiesett lekérdezés / hibás válasz sosem állítja le a
   gyűjtőt – minden kísérlet naplózva, az adatminőség-nézet mutatja a lyukakat.
 
+## Hozzáférés
+
+Az app **nyilvános, bejelentkezés nélkül** használható - a megjelenített adatok
+mind nyilvánosak (BKK OpenData, CC BY 4.0), és az app írni semmit sem enged.
+(Döntés + indok: docs/FEJLESZTESI-IRANYOK.md.)
+
 ## Gyors kezdés (fejlesztői környezet)
 
 1. Oracle 26ai + APEX (pl. [UC Local APEX Dev](https://github.com/United-Codes/uc-local-apex-dev))

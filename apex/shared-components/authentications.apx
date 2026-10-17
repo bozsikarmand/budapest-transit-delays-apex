@@ -1,5 +1,5 @@
-authentication oracle-apex-accounts (
-    name: Oracle APEX Accounts
-    type: oracleApexAccounts
+authentication kfg-nyilvanos (
+    name: KFG Nylvános (No Auth)
+    type: noAuth
 )
 
