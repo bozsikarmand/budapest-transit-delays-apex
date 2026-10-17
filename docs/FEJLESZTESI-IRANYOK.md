@@ -3,6 +3,10 @@
 Rögzített, de még meg nem valósított ötletek – a továbbfejlesztéshez.
 
 ## Rövid táv
+- [ ] **Diagram-paletta sötét módhoz**: a váltó (`kfg-theme.js`) már lecseréli a
+  téma-stílus CSS-t, de a Chart.js/grafikonok rögzített színei világosak maradnak.
+  A diagram-konfigurációk olvashatják az `apex.theme.mq('(prefers-color-scheme)')`/
+  localStorage állapotot és választhatnak sötét palettát.
 - [ ] **Teljes in-app Web Push** (VAPID): a feliratkozás az appból egy gombbal,
   saját service worker + kulcsgenerálás + aláírt küldés az ADB-ből. A böngésző
   engedély-promptja így is kell, de nem kell másik oldalra menni. ~fél nap+;
@@ -42,6 +46,13 @@ Rögzített, de még meg nem valósított ötletek – a továbbfejlesztéshez.
   kellene, az ntfy ugyanazt tudja konfiguráció nélkül.
 
 ## Infrastruktúra
+- [x] **TBS_KFG datafile autoextend plafon** 32 GB-ra (helyi konténer; ORA-01654-gyel
+  ütköztünk a 2 GB-os gyári plafonnál) – README gyors kezdésben rögzítve.
+- [x] **Theme refresh 26.2** az app-forrásban (`baseTheme: ut-26.2`): a felhasználói
+  Theme Refresh eddig minden importnál visszaállt 26.1-re; round-trip importtal
+  ellenőrizve, hogy mostantól megmarad.
+- [x] **Promóvideó-pipeline** (`scripts/build_promo_v3.py` + `narration.py`):
+  Playwright-képernyőképek + Replicate P-Video b-roll + edge-tts narráció.
 - [ ] **OCI Always Free ADB-re telepítés + 3 napos felügyelet nélküli futás**
   (az 1.0-s kiadás része), utána: naponta rotáló export a nyers adatból (DataPump)
   archiválásnak.

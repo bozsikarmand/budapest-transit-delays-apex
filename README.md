@@ -19,8 +19,8 @@ alkalmazásszerver, amely kieshet.
  (TripUpdates,   |  KFG_FETCH_STATIC (nap)-> kfg_st_* (statikus GTFS)     |
   VehiclePos,    |  KFG_BUILD_METRICS (óra)-> kfg_agg_* (mutatók)          |
   Alerts)        |                                                        |
-                |  APEX webalkalmazás (áttekintő / vonal / adatminőség / |
- BKK GTFS zip ->|  elemzés oldalak)                                       |
+                |  APEX webalkalmazás (áttekintő / vonal / térkép / elemzés /  |
+ BKK GTFS zip ->|  naptár / adatminőség oldalak + AI-asszisztens)           |
                 +--------------------------------------------------------+
 ```
 
@@ -65,6 +65,11 @@ mind nyilvánosak (BKK OpenData, CC BY 4.0), és az app írni semmit sem enged.
    ./scripts/run_tests.sh
    ```
 
+> **Tárhely**: a `TBS_KFG` tablespace datafile-jának autoextend plafonja legyen
+> nagyobb a nyers adatnál (helyi konténerben 32 GB-ra állítva) – a payload-retenció
+> (3 óra) mellett a rendszer állandó igénye jóval 2 GB alatt marad, de a churn
+> ideiglenesen kitöltheti a korlátozott fájlt (ORA-01654 esetén lásd MODSZERTAN.md 4.).
+
 ## Környezeti változók
 
 Lásd [.env.example](.env.example). A BKK kulcs az `opendata.bkk.hu`-n
@@ -86,6 +91,40 @@ A riasztásokhoz **ntfy.sh**-integráció tartozik (kulcs és regisztráció né
 nyílt push-szolgáltatás; saját gépren is hosztolható): feliratkozás az
 `ntfy.sh/kesesfigyelo` témára → új riasztáskor azonnali push. A téma és a
 szolgáltatás URL-e a `kfg_config`-ban állítható (`NTFY_TOPIC`, `NTFY_BASE_URL`).
+
+## Folyamatossági bizonyíték
+
+A rendszer azt is **bizonyítja**, hogy a rögzítés megszakítás nélkül fut: a
+`kfg_vw_uptime` nézet a jelenlegi futási szakasz kezdetét és hosszát adja
+**ezredmásodperc-pontosan** (nap/óra/perc/mp/ms). Megszakításnak a
+TRIP_UPDATES és VEHICLE_POSITIONS feedek sikeres lekérdezései közt 5 percnél
+hosszabb szünet minősül. Látható:
+- a kezdőlapon a KPI-k között („Folyamatos rögzítés” kártya),
+- az Adatminőség oldalon részletes táblázattal és magyarázattal,
+- a „Lyukak” tábla pedig az óránkénti sikeres-lekérdezésszámot veti össze a
+  várható ~60-cal (üres = hibátlan működés). Definíció: MODSZERTAN.md, 4. szakasz.
+
+## Világos / sötét téma
+
+A fejléc jobb szélén kapcsoló vált a **Vita - Dark** beépített sötét stílus és
+az alapértelmezett világos **Iris** között. Nyilvános appban a szerveroldali
+stíluspreferencia a közös `apex_public_user`-hez kötődne (egy látogató váltása
+mindenkire kihatna), ezért a választás **kliensoldalon**, a böngésző
+`localStorage`-ában él (látogatónként, újratöltés után is megmarad): a
+`kfg-theme.js` statikus fájl cseréli le a téma-stílus CSS-t
+(`Iris.min.css` ↔ `Vita-Dark.min.css`). Ismert korlát: a diagramok rögzített
+(világos) palettája sötét módban egyelőre nem vált.
+
+## Promóvideó
+
+A repó tartalmazza a promóvideó reprodukálható pipeline-ját is:
+- `scripts/build_promo_v3.py` – összeállítás: képernyőképek (Playwright,
+  lásd `/tmp`-beli shots-szkript mintája) + AI b-roll (Replicate `P-Video`)
+  + narráció, xfade-vágás, feliratok, libx264
+- `scripts/narration.py` – narrációs szöveg (magyar, edge-tts Noemi-hang)
+- `scripts/build_promo.sh` – korai ffmpeg-only változat (történeti)
+- a generált médiafájlok (`media/`) gitignore-olva; a videó a Replicate-es
+  verzióval ~60 mp, 1080p, kb. 1 USD AI-költség mellett készült
 
 ## AI asszisztens (Select AI)
 

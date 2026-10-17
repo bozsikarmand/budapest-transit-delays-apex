@@ -42,6 +42,7 @@ ellenőrzés). A `kfg_vw_config_safe` nézetben a titkok maszkoltan látszanak.
 | `kfg_vw_quality_obs_hourly` | Óránként látott járművek/járatok száma |
 | `kfg_vw_quality_gaps` | Lyukak (kevés sikeres fetch órája) |
 | `kfg_vw_quality_gaps` / `kfg_vw_parse_backlog` / `kfg_vw_last_fetch` | Adatminőség-oldal alapjai |
+| `kfg_vw_uptime` | Folyamatossági bizonyíték: a megszakítás nélküli rögzítés kezdete és hossza ezredmásodperc-pontosan (a megszakítás = 5 percnél hosszabb szünet a TU+VP feedek sikeres lekérdezései közt) |
 | `kfg_vw_dep_delay_obs` | Indulási késés-megfigyelések (TU alapján) |
 | `kfg_vw_scheduled_trips` | Választott vonalak tervezett járműforgalma |
 
