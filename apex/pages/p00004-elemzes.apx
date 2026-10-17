@@ -477,9 +477,10 @@ page 4 (
             sqlQuery:
                 ```sql
                 with zavar_orak as (
-                  select distinct trunc(cast(from_tz(ae.observed_at, 'UTC') at time zone 'Europe/Budapest' as date)) as nap,
-                         to_number(to_char(from_tz(ae.observed_at, 'UTC') at time zone 'Europe/Budapest', 'hh24')) as ora
+                  select distinct trunc(cast(from_tz(al.observed_at, 'UTC') at time zone 'Europe/Budapest' as date)) as nap,
+                         to_number(to_char(from_tz(al.observed_at, 'UTC') at time zone 'Europe/Budapest', 'hh24')) as ora
                   from kfg_rt_alert_entity ae
+                  join kfg_rt_alert al on al.alert_row_id = ae.alert_row_id
                   where ae.affects_chosen = 1
                 )
                 select case when z.nap is null then 'zavar nélküli óra' else 'zavaros óra' end as ALLAPOT,
