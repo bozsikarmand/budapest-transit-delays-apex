@@ -14,7 +14,8 @@ begin
   merge into kfg_config c
   using (select 'LOCK_FETCH_RT' as key, 'lock' as value from dual union all
          select 'LOCK_FETCH_STATIC', 'lock' from dual union all
-         select 'LOCK_PARSE', 'lock' from dual) s
+         select 'LOCK_PARSE', 'lock' from dual union all
+         select 'LOCK_BUILD', 'lock' from dual) s
   on (c.key = s.key)
   when not matched then insert (key, value) values (s.key, s.value);
   commit;

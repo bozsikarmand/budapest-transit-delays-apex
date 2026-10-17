@@ -71,3 +71,31 @@ end;
 /
 
 commit;
+
+-- Oraado: 3 percenkent ellenorzi, hogy erkezett-e sikeres fetch az utolso
+-- 3 percben; ha nem, ujrainditja a gyujtot (on-gyogyito vedelem a scheduler
+-- es az egyeb kiesesek ellen)
+begin
+  dbms_scheduler.create_job(
+    job_name        => 'KFG_WATCHDOG',
+    job_type        => 'PLSQL_BLOCK',
+    job_action      => q'[declare
+  l_utolso timestamp;
+begin
+  select max(fetched_at) into l_utolso
+  from kfg_rt_raw
+  where feed_type in ('TRIP_UPDATES','VEHICLE_POSITIONS') and http_status = 200;
+  if l_utolso is null or l_utolso < cast(sys_extract_utc(systimestamp) as timestamp) - interval '3' minute then
+    kfg_fetch.run_rt_fetch;
+  end if;
+end;]',
+    start_date      => systimestamp,
+    repeat_interval => 'freq=minutely; interval=3',
+    enabled         => false,
+    auto_drop       => false,
+    comments        => 'Kesesfigyelo: oraado - fetch-mentes idoszak eseten ujrainditas');
+exception when others then
+  if sqlcode != -27477 then raise; end if;
+end;
+/
+commit;

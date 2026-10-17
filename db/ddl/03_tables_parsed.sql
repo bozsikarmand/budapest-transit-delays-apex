@@ -110,3 +110,6 @@ create index kfg_rt_ae_ix2 on kfg_rt_alert_entity (alert_row_id);
 create index kfg_rt_tu_ix3 on kfg_rt_trip_update (observed_at);
 create index kfg_rt_vp_ix4 on kfg_rt_vehicle_position (observed_at);
 create index kfg_rt_stu_ix3 on kfg_rt_stop_time_update (observed_at);
+
+-- Forecast-eszkoz gyorsitasa (TU-VP parositas trip+stop alapjan)
+create index kfg_rt_stu_ix4 on kfg_rt_stop_time_update (trip_id, stop_id, observed_at);

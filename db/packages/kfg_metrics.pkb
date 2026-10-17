@@ -69,7 +69,7 @@ create or replace package body kfg_metrics as
   procedure purge_old_data is
   begin
     delete from kfg_rt_stop_time_update
-    where observed_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '3' hour;
+    where observed_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '4' hour;
 
     delete from kfg_rt_trip_update
     where observed_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '48' hour;
@@ -355,7 +355,10 @@ create or replace package body kfg_metrics as
   -- Minden aggregacio ujraepitese (+ retencio)
   -- --------------------------------------------------------------------------
   procedure build_all is
+    l_dummy varchar2(100);
   begin
+    -- atfedes-vedelem: ha az elozo orai futas meg tart, kihagyjuk
+    select value into l_dummy from kfg_config where key = 'LOCK_BUILD' for update skip locked;
     build_route_hourly;
     build_headway;
     build_missing_trips;
