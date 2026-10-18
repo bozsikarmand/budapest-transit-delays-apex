@@ -305,7 +305,7 @@ page 3 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Átlag méret (B)
+                heading: Átlagos méret (B)
             }
             layout {
                 sequence: 7

@@ -15,7 +15,7 @@ page 7 (
         name: Funkciók bevezető
         type: staticContent
         source {
-            htmlCode: Ez az oldal összegzi, <b>mit tud a rendszer</b>: az alapfunkciókat és az extrákat a készültségi fokukkal. A lista a repó README-jével és a FEJLESZTÉSI-IRÁNYOK.md-dal együtt értendő - ami „tervben" áll, ott az ntfy-s vagy más megoldás már most is működik.
+            htmlCode: Ez az oldal összegzi, <b>mit tud a rendszer</b>: az alapfunkciókat és az extrákat a készültségi fokukkal. A lista a repó README-jével és a FEJLESZTÉSI-IRÁNYOK.md fájllal együtt értendő - ami „tervben" áll, ott az ntfy-s vagy más megoldás már most is működik.
         }
         layout {
             sequence: 10
@@ -48,7 +48,7 @@ page 7 (
                          'óránkénti sikeres lekérdezések, látott járművek/járatok, lyukak (ürün = hibátlan futás)' from dual
                   union all
                   select 'Megbízhatósági mutatók módszertani indoklással', '✓ kész',
-                         'medián + P90 + >5 perc arány; a „hány perc késés"-nél több - lásd MODSZERTAN.md' from dual
+                         'medián + P90 + >5 perc arány; a „hány perc késés"-nél több – lásd MODSZERTAN.md' from dual
                   union all
                   select 'Elemzések adatokkal', '✓ kész',
                          'rangsor, napszaki alakulás, késéshalmozódás, követési szabálytalanság, hiányzó járatok' from dual
@@ -160,7 +160,7 @@ page 7 (
                          'Groq / ntfy / open-meteo 15 percenkénti próbákkal, késleltetés-méréssel' from dual
                   union all
                   select 'Időjárás- és zavar-korreláció', '✓ kész (100%)',
-                         'csapadék vs. késés, BKK Alerts vs. késés - az Elemzés oldalon' from dual
+                         'csapadék vs. késés, BKK Alerts vs. késés – az Elemzés oldalon' from dual
                   union all
                   select 'Következő óra pontszám-előrejelzése', '✓ kész (100%)',
                          'súlyozott napi átlag-modell (kfg_pred_next)' from dual
@@ -178,10 +178,10 @@ page 7 (
                          'reprodukálható pipeline a repóban (Replicate + edge-tts + ffmpeg)' from dual
                   union all
                   select 'Natív Web Push (VAPID)', '○ tervben (0%)',
-                         'az ntfy-s kulcsnélküli push eddig is működik - lásd FEJLESZTÉSI-IRÁNYOK.md' from dual
+                         'az ntfy-s kulcsnélküli push eddig is működik – lásd FEJLESZTÉSI-IRÁNYOK.md' from dual
                   union all
                   select 'OCI e-mail-értesítés', '○ tervben (0%)',
-                         'Always Free keretben tervezett bővítés - az ntfy addig is azonnali' from dual
+                         'Always Free keretben tervezett bővítés – az ntfy addig is azonnali' from dual
                 ) x
                 order by 1
                 ```

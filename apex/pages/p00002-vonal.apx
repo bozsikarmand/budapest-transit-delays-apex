@@ -358,7 +358,7 @@ page 2 (
             filename: kesesfigyelo_export
         }
         headerAndFooter {
-            footerText: A táblázat a kiválasztott vonalon mért járműkövetést mutatja - a CV minél magasabb, annál jobban összetorlódnak a járművek, és a „plusz várakozás" az utast ezen felül érő többlet másodperc (sűrű vonalakon ez a fontosabb szám, mint a menetrendi késés).
+            footerText: A táblázat a kiválasztott vonalon mért járműkövetést mutatja - a CV minél magasabb, annál jobban összetorlódnak a járművek, és a „plusz várakozás" az utast ezen felül érő többletmásodperc (sűrű vonalakon ez a fontosabb szám, mint a menetrendi késés).
         }
         componentAppearance {
             template: @/standard

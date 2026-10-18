@@ -17,6 +17,22 @@ list navigation-bar (
         }
     )
 
+    entry nyelv-valtas (
+        label: EN
+        icon {
+            imageIconCssClasses: fa-language
+        }
+        layout {
+            sequence: 6
+        }
+        link {
+            target: {
+                type: url
+                url: #
+            }
+        }
+    )
+
     entry tema-valaszto (
         label: Sötét téma
         icon {
