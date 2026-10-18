@@ -176,12 +176,18 @@ create or replace package body kfg_gtfs_static as
     l_clob   clob;
     l_len    integer;
     l_pos    integer := 1;
-    l_eol    integer;
     l_line   varchar2(32767);
     l_tid    varchar2(64);
     l_f      kfg_varchar_list;
     l_line_no integer := 0;
     l_bad    integer := 0;
+    -- darabos beolvasas: 30k-s chunkok, a sorokat egy puffertartalekbol
+    -- folytatjuk (a dbms_lob.instr-os sor-per-sor ciklus a kis CPU-ju
+    -- ADB free peldanykon CPU-idokorlatot üthet)
+    c_chunk  constant integer := 30000;
+    l_buf    varchar2(32767);
+    l_rest   varchar2(32767);
+    l_nl     integer;
   begin
     for r in (
       select t.trip_id
@@ -195,42 +201,49 @@ create or replace package body kfg_gtfs_static as
     l_len  := dbms_lob.getlength(l_clob);
 
     while l_pos <= l_len loop
-      l_eol := dbms_lob.instr(l_clob, chr(10), l_pos);
-      if l_eol = 0 then
-        l_eol := l_len + 1;
-      end if;
-      l_line := dbms_lob.substr(l_clob, least(l_eol - l_pos, 32767), l_pos);
-      l_pos  := l_eol + 1;
-      l_line_no := l_line_no + 1;
-      if l_line_no = 1 then
-        continue;  -- fejlec
-      end if;
-      if l_line is null then
-        continue;
-      end if;
-      l_line := rtrim(l_line, chr(13));
+      l_buf  := dbms_lob.substr(l_clob, least(c_chunk, l_len - l_pos + 1), l_pos);
+      l_pos  := l_pos + length(l_buf);
+      l_buf  := l_rest || l_buf;
+      l_rest := null;
+      loop
+        l_nl := instr(l_buf, chr(10));
+        if l_nl = 0 then
+          l_rest := l_buf;
+          exit;
+        end if;
+        l_line := substr(l_buf, 1, l_nl - 1);
+        l_buf  := substr(l_buf, l_nl + 1);
+        l_line_no := l_line_no + 1;
+        if l_line_no = 1 then
+          continue;  -- fejlec
+        end if;
+        l_line := rtrim(l_line, chr(13));
+        if l_line is null then
+          continue;
+        end if;
 
-      -- elotag-ellenorzes parse nelkul
-      l_tid := substr(l_line, 1, instr(l_line, ',') - 1);
-      if not l_trips.exists(l_tid) then
-        continue;
-      end if;
+        -- elotag-ellenorzes parse nelkul
+        l_tid := substr(l_line, 1, instr(l_line, ',') - 1);
+        if not l_trips.exists(l_tid) then
+          continue;
+        end if;
 
-      begin
-        l_f := parse_csv_line(l_line);
-        -- BKK: trip_id, stop_id, arrival_time, departure_time, stop_sequence, ...
-        insert into kfg_st_stop_time (
-          trip_id, stop_sequence, stop_id,
-          arrival_time, departure_time, arrival_secs, departure_secs)
-        values (
-          l_f(1),
-          to_number(l_f(5) default null on conversion error),
-          l_f(2), l_f(3), l_f(4),
-          gtfs_time_to_secs(l_f(3)), gtfs_time_to_secs(l_f(4)));
-      exception
-        when others then
-          l_bad := l_bad + 1;
-      end;
+        begin
+          l_f := parse_csv_line(l_line);
+          -- BKK: trip_id, stop_id, arrival_time, departure_time, stop_sequence, ...
+          insert into kfg_st_stop_time (
+            trip_id, stop_sequence, stop_id,
+            arrival_time, departure_time, arrival_secs, departure_secs)
+          values (
+            l_f(1),
+            to_number(l_f(5) default null on conversion error),
+            l_f(2), l_f(3), l_f(4),
+            gtfs_time_to_secs(l_f(3)), gtfs_time_to_secs(l_f(4)));
+        exception
+          when others then
+            l_bad := l_bad + 1;
+        end;
+      end loop;
     end loop;
     dbms_lob.freetemporary(l_clob);
     if l_bad > 0 then
@@ -252,12 +265,13 @@ create or replace package body kfg_gtfs_static as
     l_n_routes integer; l_n_trips integer; l_n_stops integer; l_n_stimes integer;
     l_errm    varchar2(4000);
   begin
-    -- Atfedes-vedelem: ha masik folyamat epp toltene (perces parse job vagy
-    -- masik manualis futtas), ezt a kiserletet atugorjuk - a raw NEW marad
-    -- es kesobb ujraprobalkozik.
+    -- Atfedes-vedelem: a statikus toltot csak a fetch_static job hivja (a
+    -- perces parse job nem erinti a GTFS_ZIP-et), ezert a sajat zarunkat
+    -- hasznaljuk - a LOCK_PARSE-t a perces parse job tartja sokat, amitol
+    -- kis CPU-n (pl. ADB free) a betoltes szinte mindig elvesztene a versenyt
     select value into l_dummy
     from kfg_config
-    where key = 'LOCK_PARSE'
+    where key = 'LOCK_FETCH_STATIC'
     for update skip locked;
     select * into l_raw from kfg_rt_raw where raw_id = p_raw_id for update;
     if l_raw.parse_status != 'NEW' then
@@ -305,7 +319,12 @@ create or replace package body kfg_gtfs_static as
     load_file(l_stops,    'STOPS');
     load_file(l_cal,      'CALENDAR');
     load_file(l_caldates, 'CAL_DATES');
+    -- koztes commit: igy a perces parse job (amely a kfg_st_trip-et olvassa
+    -- a trip-feloldashoz) nem var sokaig a zarokra, es a deadlock-ablak
+    -- (ORa-12860 a kis CPU-ju ADB free peldanyokon) jelentosen csokken
+    commit;
     load_stop_times_filtered(l_stimes);
+    commit;
 
     select count(*) into l_n_routes from kfg_st_route;
     select count(*) into l_n_trips  from kfg_st_trip;
@@ -342,14 +361,26 @@ create or replace package body kfg_gtfs_static as
     when others then
       rollback;
       l_errm := sqlerrm;
-      begin
-        update kfg_rt_raw
-        set parse_status = 'ERROR', parsed_at = systimestamp,
-            error_msg = substr('GTFS betoltesi hiba: ' || l_errm, 1, 4000)
-        where raw_id = p_raw_id and parse_status = 'NEW';
-        commit;
-      exception when others then rollback;
-      end;
+      if sqlcode in (-60, -12860) then
+        -- deadlock: a raw NEW marad, a kovetkezo (napi) futas ujraprobalkozik;
+        -- az ERROR vegleges allapot lenne, a retry viszont gyogyithato
+        begin
+          update kfg_rt_raw
+          set error_msg = substr('GTFS betoltesi halasztva (deadlock, ujraprobalva lesz): ' || l_errm, 1, 4000)
+          where raw_id = p_raw_id and parse_status = 'NEW';
+          commit;
+        exception when others then rollback;
+        end;
+      else
+        begin
+          update kfg_rt_raw
+          set parse_status = 'ERROR', parsed_at = systimestamp,
+              error_msg = substr('GTFS betoltesi hiba: ' || l_errm, 1, 4000)
+          where raw_id = p_raw_id and parse_status = 'NEW';
+          commit;
+        exception when others then rollback;
+        end;
+      end if;
   end load_from_raw;
 
 end kfg_gtfs_static;
