@@ -29,7 +29,7 @@ cd "${BUILD_DIR}/shared-components"
 cat lists/navigation-bar.apx lists/navigation-menu.apx > lists.apx
 cat lovs/*.apx > lovs.apx
 mv breadcrumbs/breadcrumbs.apx . 2>/dev/null || true
-rmdir breadcrumbs lists lovs 2>/dev/null || true
+rm -rf breadcrumbs lists lovs
 cd - > /dev/null
 
 # 3) tema 26.1-re
