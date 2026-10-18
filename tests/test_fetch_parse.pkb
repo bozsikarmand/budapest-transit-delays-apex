@@ -104,14 +104,14 @@ create or replace package body kfg_test_fetch_parse as
     delete from kfg_rt_trip_update where raw_id = l_raw_id;
     -- ADB 23.26.x engine-hiba: a payload-os sor delete-je ORA-12860-at dob
     -- (sibling row lock) - a teszt-schema szemete nem erdekes, jeloljuk be.
-    update kfg_rt_raw set parse_status = 'DONE_TST' where raw_id = l_raw_id;
+    update kfg_rt_raw set parse_status = 'ERROR' where raw_id = l_raw_id;
     unseed_static;
     commit;
   exception
     when others then
       rollback;
       begin
-        update kfg_rt_raw set parse_status = 'DONE_TST' where feed_type = 'TRIP_UPDATES' and feed_timestamp = 1729000008;
+        update kfg_rt_raw set parse_status = 'ERROR' where feed_type = 'TRIP_UPDATES' and feed_timestamp = 1729000008;
         unseed_static;
         commit;
       exception when others then null;

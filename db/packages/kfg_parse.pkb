@@ -258,6 +258,13 @@ create or replace package body kfg_parse as
         end if;
       exception
         when others then
+          -- tarhely-megelesi hiba nem entitas-hiba: a tejes batch ertelmetlen
+          -- igy tovabb dolgozni (minden beszuras elbukik), a raw ERROR-ra
+          -- kerul es ujraprobalhato - a "serult entitas" jelzes pedig
+          -- tartosan elvesztene az egesz perc jarmuadatait
+          if sqlcode in (-1652, -1653, -1654, -1655, -1691) then
+            raise;
+          end if;
           l_errors := l_errors + 1;  -- entitas szintu vedelem
           if l_note is null then
             l_note := 'elso serult entitas: ' || e.entity_id || ' - ' || sqlerrm;
