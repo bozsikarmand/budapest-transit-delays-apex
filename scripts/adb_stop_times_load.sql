@@ -1,12 +1,57 @@
 -- Egyoldalas, zaras-mentes stop_times feltolto (OCI ADB free tier-hez)
--- Miert letezik: a csomagos kfg_gtfs_static.load_from_raw ORA-12860 dead-
--- lockot kap a perces jobokkal versenyzesben a 0,2 ECPU-os free instance-on.
--- Ez a script FOR UPDATE nelkul, FORALL batch-ekkel tolt (sokszor gyorsabb
--- a soronkenti insertnel), es a zipet frissen tolti le (a tarolt payload
--- 3 ora utan a retencio miatt torlodik).
+-- Ket fazis, kulon blokkban (a dbms_output igy fazisonkent kinyomodik):
+--   1) zip letoltese es tarolasa egy staging-sorban (transfer-timeouttal)
+--   2) kicsomagolas + konvertalas + FORALL batch-ek (20k)
 -- Futtatas:  sql -name <adb-kapcsolat> @scripts/adb_stop_times_load.sql
 set serveroutput on size unlimited
 set define off
+
+-- staging tabla (a statikus SQL mar forditasidoben latja)
+begin execute immediate 'drop table kfg_stage_lob'; exception when others then null; end;
+/
+create table kfg_stage_lob (id integer primary key, payload blob);
+
+-- ---------------------------------------------------------------------------
+-- 1. fazis: letoltes + staging
+-- ---------------------------------------------------------------------------
+declare
+  l_url   varchar2(500);
+  l_key   varchar2(200);
+  l_http  utl_http.req;
+  l_resp  utl_http.resp;
+  l_raw   raw(32767);
+  l_b     blob;
+begin
+  l_url := kfg_conf.get_value('URL_GTFS_ZIP');
+  l_key := kfg_conf.get_api_key;
+  l_url := l_url || case when instr(l_url,'?') > 0 then '&' else '?' end || 'key=' || l_key;
+  dbms_output.put_line('FAZIS1: letoltes indul (kulcs maszkolva, '||length(l_url)||' karakteres URL)');
+  dbms_lob.createtemporary(l_b, true);
+  l_http := utl_http.begin_request(l_url, 'GET');
+  utl_http.set_transfer_timeout(l_http, 180);
+  l_resp := utl_http.get_response(l_http);
+  if l_resp.status_code != 200 then
+    raise_application_error(-20901, 'GTFS letoltesi hiba: HTTP '||l_resp.status_code);
+  end if;
+  begin
+    loop
+      utl_http.read_raw(l_resp, l_raw, 32767);
+      dbms_lob.append(l_b, to_blob(l_raw));
+    end loop;
+  exception when utl_http.end_of_body then null;
+  end;
+  utl_http.end_response(l_resp);
+  dbms_output.put_line('FAZIS1: letoltve '||dbms_lob.getlength(l_b)||' bajt, tarolas...');
+  delete from kfg_stage_lob where id = 1;
+  insert into kfg_stage_lob values (1, l_b);
+  commit;
+  dbms_output.put_line('FAZIS1 KESZ');
+end;
+/
+
+-- ---------------------------------------------------------------------------
+-- 2. fazis: kicsomagolas + darabolt scan + FORALL batch insert
+-- ---------------------------------------------------------------------------
 declare
   type t_trip_set is table of integer index by varchar2(64);
   l_trips t_trip_set;
@@ -16,7 +61,6 @@ declare
   l_buf varchar2(32767); l_rest varchar2(32767); l_nl integer;
   l_line varchar2(32767); l_line_no integer := 0;
   l_tid varchar2(64); l_bad integer := 0; l_ins integer := 0;
-  -- FORALL batch tarolok
   type t_vc is table of varchar2(64) index by pls_integer;
   type t_num is table of number index by pls_integer;
   b_trip t_vc; b_seq t_num; b_stop t_vc; b_arr t_vc; b_dep t_vc;
@@ -39,41 +83,16 @@ begin
   for r in (select t.trip_id from kfg_st_trip t join kfg_chosen_route c on c.route_id = t.route_id) loop
     l_trips(r.trip_id) := 1;
   end loop;
-  dbms_output.put_line('hash: '||l_trips.count);
+  dbms_output.put_line('FAZIS2: hash '||l_trips.count);
 
-  -- friss letoltes (a tarolt payload 3 ora utan torlodik a retencio miatt)
-  declare
-    l_url   varchar2(500);
-    l_key   varchar2(200);
-    l_http  utl_http.req;
-    l_resp  utl_http.resp;
-    l_raw   raw(32767);
-  begin
-    l_url := kfg_conf.get_value('URL_GTFS_ZIP');
-    l_key := kfg_conf.get_api_key;
-    l_url := l_url || case when instr(l_url,'?') > 0 then '&' else '?' end || 'key=' || l_key;
-    l_http := utl_http.begin_request(l_url, 'GET');
-    l_resp := utl_http.get_response(l_http);
-    if l_resp.status_code != 200 then
-      raise_application_error(-20901, 'GTFS letoltesi hiba: HTTP '||l_resp.status_code);
-    end if;
-    dbms_lob.createtemporary(l_b, true);
-    begin
-      loop
-        utl_http.read_raw(l_resp, l_raw, 32767);
-        dbms_lob.append(l_b, to_blob(l_raw));
-      end loop;
-    exception when utl_http.end_of_body then null;
-    end;
-    utl_http.end_response(l_resp);
-  end;
-  dbms_output.put_line('zip letoltve: '||dbms_lob.getlength(l_b)||' bajt');
+  select payload into l_b from kfg_stage_lob where id = 1;
   l_b := kfg_zip.extract_file(l_b, 'stop_times.txt');
+  dbms_output.put_line('FAZIS2: stop_times kicsomagolva: '||dbms_lob.getlength(l_b)||' bajt');
   dbms_lob.createtemporary(l_c, true);
   declare l_w integer; l_d integer := 1; l_s integer := 1; l_ctx integer := 0;
   begin dbms_lob.converttoclob(l_c, l_b, dbms_lob.lobmaxsize, l_d, l_s, nls_charset_id('AL32UTF8'), l_ctx, l_w); end;
   l_len := dbms_lob.getlength(l_c);
-  dbms_output.put_line('clob: '||l_len);
+  dbms_output.put_line('FAZIS2: clob '||l_len||' karakter, scan indul');
 
   while l_pos <= l_len loop
     l_buf := dbms_lob.substr(l_c, least(c_chunk, l_len - l_pos + 1), l_pos);
@@ -92,17 +111,16 @@ begin
       l_tid := substr(l_line, 1, instr(l_line, ',') - 1);
       if not l_trips.exists(l_tid) then continue; end if;
       declare
-        l_p integer; l_cp integer;
+        l_cp integer; l_c1 integer;
         l_f5 varchar2(20); l_f2 varchar2(64); l_f3 varchar2(20); l_f4 varchar2(20);
-        l_c1 integer; l_c2 integer; l_c3 integer;
       begin
         l_c1 := instr(l_line, ',', 1);
-        l_c2 := instr(l_line, ',', l_c1 + 1);
-        l_c3 := instr(l_line, ',', l_c2 + 1);
-        l_f2 := substr(l_line, l_c1 + 1, l_c2 - l_c1 - 1);
-        l_f3 := substr(l_line, l_c2 + 1, l_c3 - l_c2 - 1);
-        l_cp := instr(l_line, ',', l_c3 + 1);
-        l_f4 := substr(l_line, l_c3 + 1, l_cp - l_c3 - 1);
+        l_cp := instr(l_line, ',', l_c1 + 1);
+        l_f2 := substr(l_line, l_c1 + 1, l_cp - l_c1 - 1);
+        l_c1 := instr(l_line, ',', l_cp + 1);
+        l_f3 := substr(l_line, l_cp + 1, l_c1 - l_cp - 1);
+        l_cp := instr(l_line, ',', l_c1 + 1);
+        l_f4 := substr(l_line, l_c1 + 1, l_cp - l_c1 - 1);
         l_c1 := instr(l_line, ',', l_cp + 1);
         l_f5 := case when l_c1 > 0 then substr(l_line, l_cp + 1, l_c1 - l_cp - 1) else substr(l_line, l_cp + 1) end;
         b_n := b_n + 1;
@@ -118,7 +136,7 @@ begin
     end loop;
   end loop;
   flush_batch;
-  dbms_output.put_line('KESZ: beszurva '||l_ins||' | serult '||l_bad||' | sorok '||l_line_no);
+  dbms_output.put_line('FAZIS2 KESZ: beszurva '||l_ins||' | serult '||l_bad||' | sorok '||l_line_no);
 end;
 /
 select count(*) as stop_time_sorok from kfg_st_stop_time;
