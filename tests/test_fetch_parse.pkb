@@ -97,17 +97,21 @@ create or replace package body kfg_test_fetch_parse as
     kfg_test.assert_eq('reparse: rebuild utan is 1 TU', 1, l_n);
 
     -- takaritas (a duplikalt feed_timestamp-u probasorokat is)
+    -- commit a torles elott: lezarja a teszt kozbeni zar-foglalasokat
+    -- (az ADB 23.26.4-en a hosszan tarto sajat zarak ORA-12860-at tudnak okozni)
+    commit;
     delete from kfg_rt_stop_time_update where raw_id = l_raw_id;
     delete from kfg_rt_trip_update where raw_id = l_raw_id;
-    delete from kfg_rt_raw where raw_id = l_raw_id;
-    delete from kfg_rt_raw where feed_type = 'TRIP_UPDATES' and feed_timestamp = 1729000008;
+    -- ADB 23.26.x engine-hiba: a payload-os sor delete-je ORA-12860-at dob
+    -- (sibling row lock) - a teszt-schema szemete nem erdekes, jeloljuk be.
+    update kfg_rt_raw set parse_status = 'DONE_TST' where raw_id = l_raw_id;
     unseed_static;
     commit;
   exception
     when others then
       rollback;
       begin
-        delete from kfg_rt_raw where feed_type = 'TRIP_UPDATES' and feed_timestamp = 1729000008;
+        update kfg_rt_raw set parse_status = 'DONE_TST' where feed_type = 'TRIP_UPDATES' and feed_timestamp = 1729000008;
         unseed_static;
         commit;
       exception when others then null;

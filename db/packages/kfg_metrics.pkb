@@ -468,6 +468,7 @@ create or replace package body kfg_metrics as
     select value into l_dummy from kfg_config where key = 'LOCK_BUILD' for update skip locked;
     build_route_hourly;
     build_headway;
+    build_trip_map;
     build_missing_trips;
     build_stop_day;
     build_route_day;
