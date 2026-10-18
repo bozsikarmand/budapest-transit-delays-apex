@@ -22,7 +22,34 @@ begin
   end loop;
   dbms_output.put_line('hash: '||l_trips.count);
 
-  select payload into l_b from kfg_rt_raw where feed_type='GTFS_ZIP' order by raw_id desc fetch first 1 rows only;
+  -- friss letoltes (a tarolt payload 3 ora utan torlodik a retencio miatt)
+  declare
+    l_url   varchar2(500);
+    l_key   varchar2(200);
+    l_http  utl_http.req;
+    l_resp  utl_http.resp;
+    l_raw   raw(32767);
+    l_pos   integer := 1;
+  begin
+    l_url := kfg_conf.get_value('URL_GTFS_ZIP');
+    l_key := kfg_conf.get_api_key;
+    l_url := l_url || case when instr(l_url,'?') > 0 then '&' else '?' end || 'key=' || l_key;
+    l_http := utl_http.begin_request(l_url, 'GET');
+    l_resp := utl_http.get_response(l_http);
+    if l_resp.status_code != 200 then
+      raise_application_error(-20901, 'GTFS letoltesi hiba: HTTP '||l_resp.status_code);
+    end if;
+    dbms_lob.createtemporary(l_b, true);
+    begin
+      loop
+        utl_http.read_raw(l_resp, l_raw, 32767);
+        dbms_lob.append(l_b, to_blob(l_raw));
+      end loop;
+    exception when utl_http.end_of_body then null;
+    end;
+    utl_http.end_response(l_resp);
+  end;
+  dbms_output.put_line('zip letoltve: '||dbms_lob.getlength(l_b)||' bajt');
   l_b := kfg_zip.extract_file(l_b, 'stop_times.txt');
   dbms_lob.createtemporary(l_c, true);
   declare l_w integer; l_d integer := 1; l_s integer := 1; l_ctx integer := 0;
