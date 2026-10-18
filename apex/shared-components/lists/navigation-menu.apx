@@ -121,4 +121,19 @@ list navigation-menu (
         }
     )
 
+    entry haromnap (
+        label: 3 nap egyben
+        icon {
+            imageIconCssClasses: fa-calendar-check
+        }
+        layout {
+            sequence: 45
+        }
+        link {
+            target: {
+                page: 9
+            }
+        }
+    )
+
 )
