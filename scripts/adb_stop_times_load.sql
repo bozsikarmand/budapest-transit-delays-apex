@@ -61,6 +61,7 @@ begin
         values (l_f(1), to_number(l_f(5) default null on conversion error), l_f(2), l_f(3), l_f(4),
                 kfg_gtfs_static.gtfs_time_to_secs(l_f(3)), kfg_gtfs_static.gtfs_time_to_secs(l_f(4)));
         l_ins := l_ins + 1;
+        if mod(l_ins, 50000) = 0 then commit; end if;
       exception when others then l_bad := l_bad + 1; end;
     end loop;
   end loop;
