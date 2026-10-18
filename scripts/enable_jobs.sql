@@ -4,6 +4,7 @@ begin
   dbms_scheduler.enable('KFG_PARSE_RT');
   dbms_scheduler.enable('KFG_FETCH_STATIC');
   dbms_scheduler.enable('KFG_BUILD_METRICS');
+  dbms_scheduler.enable('KFG_PROBE_APIS');
 end;
 /
 select job_name, enabled, repeat_interval

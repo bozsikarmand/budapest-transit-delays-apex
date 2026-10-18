@@ -116,3 +116,19 @@ exception when others then
 end;
 /
 commit;
+
+-- API egeszsegugyi probek: Groq, ntfy, open-meteo (15 percenkent)
+begin
+  dbms_scheduler.create_job(
+    job_name        => 'KFG_PROBE_APIS',
+    job_type        => 'PLSQL_BLOCK',
+    job_action      => 'begin kfg_fetch.probe_apis; end;',
+    start_date      => systimestamp,
+    repeat_interval => 'freq=minutely; interval=15',
+    enabled         => false,
+    auto_drop       => false,
+    comments        => 'Kesesfigyelo: kulso API-k egeszsegugyi probenak');
+exception when others then
+  if sqlcode != -27477 then raise; end if;
+end;
+/

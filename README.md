@@ -34,6 +34,10 @@ alkalmazásszerver, amely kieshet.
 
 ## Hozzáférés
 
+**Éles (OCI Always Free ADB, eu-frankfurt-1):** https://g2a70dee9aecf2c-kesfigyel.adb.eu-frankfurt-1.oraclecloudapps.com/ords/r/kfg/kesfig/
+(Cloudflare-aldomain a kesesfigyelo.armands.devhez később köthető.)
+
+
 Az app **nyilvános, bejelentkezés nélkül** használható - a megjelenített adatok
 mind nyilvánosak (BKK OpenData, CC BY 4.0), és az app írni semmit sem enged.
 (Döntés + indok: docs/FEJLESZTESI-IRANYOK.md.)
@@ -91,6 +95,17 @@ A riasztásokhoz **ntfy.sh**-integráció tartozik (kulcs és regisztráció né
 nyílt push-szolgáltatás; saját gépren is hosztolható): feliratkozás az
 `ntfy.sh/kesesfigyelo` témára → új riasztáskor azonnali push. A téma és a
 szolgáltatás URL-e a `kfg_config`-ban állítható (`NTFY_TOPIC`, `NTFY_BASE_URL`).
+
+## Külső API-k állapota (egészségügyi kijelző)
+
+Az Adatminőség oldalon kártyák mutatják az összes használt külső szolgáltatás
+működőképességét: **BKK GTFS-RT gyűjtő** és **statikus GTFS** (az élő
+gyűjtő naplójából), valamint **Groq** (AI-asszisztens), **ntfy.sh** (push) és
+**open-meteo** (időjárás) – utóbbiakat a 15 percenként futó `KFG_PROBE_APIS`
+scheduler job méri (`kfg_fetch.probe_apis`, eredmény: `kfg_api_status`).
+A kártyákon: státusz (✓/⚠/✗), az elmúlt 24 óra sikeres/sikertelen aránya,
+az utolsó sikeres próba ideje és a késleltetés ms-ban. (A Groq kulcsa az APEX
+credentialben él, ezért a probe a 401-es választ is „elérhető"-nek veszi.)
 
 ## Folyamatossági bizonyíték
 

@@ -312,6 +312,65 @@ create or replace package body kfg_fetch as
   end fetch_weather;
 
   -- --------------------------------------------------------------------------
+  -- Egeszsegugyi probek: Groq, ntfy, open-meteo.
+  -- A BKK feedek allapota a kfg_rt_raw-bol levezetheto, azokat nem probaljuk.
+  -- --------------------------------------------------------------------------
+  procedure probe_apis is
+
+    procedure probe_one(p_service in varchar2, p_url in varchar2,
+                        p_accept_401 in boolean default false) is
+      l_http  utl_http.req;
+      l_resp  utl_http.resp;
+      l_t0    integer;
+      l_buf   varchar2(1000);
+      l_code  integer;
+      l_ms    integer;
+      l_ok    integer;
+      l_note  varchar2(400);
+    begin
+      l_t0 := dbms_utility.get_time;
+      begin
+        l_http := utl_http.begin_request(p_url, 'GET');
+        l_resp := utl_http.get_response(l_http);
+        l_code := l_resp.status_code;
+        begin
+          utl_http.read_text(l_resp, l_buf, 200);
+        exception when others then null;
+        end;
+        utl_http.end_response(l_resp);
+        if l_code between 200 and 299 then
+          l_ok := 1;
+        elsif l_code = 401 and p_accept_401 then
+          -- elerheto a szolgaltatas; az auth kulcsa az APEX credentialben el
+          l_ok   := 1;
+          l_note := 'elerheto (401: auth az APEX credentialben ellenorizett)';
+        else
+          l_ok := 0;
+        end if;
+      exception
+        when others then
+          l_code := null;
+          l_ok   := 0;
+          l_note := substr(sqlerrm, 1, 380);
+          begin utl_http.end_response(l_resp); exception when others then null; end;
+      end;
+      l_ms := (dbms_utility.get_time - l_t0) * 10;
+      insert into kfg_api_status (service, checked_at, http_status, latency_ms, ok_flag, note)
+      values (p_service, cast(sys_extract_utc(systimestamp) as timestamp), l_code, l_ms, l_ok, l_note);
+      commit;
+    end probe_one;
+
+  begin
+    probe_one('GROQ',      'https://api.groq.com/openai/v1/models', true);
+    probe_one('NTFY',      'https://ntfy.sh/' || kfg_conf.get_value('NTFY_TOPIC') || '/json?poll=1');
+    probe_one('OPENMETEO', 'https://api.open-meteo.com/v1/forecast?latitude=47.4979&longitude=19.0402&current=temperature_2m');
+  exception
+    when others then
+      -- a probe sosem dobhatja el a jobot
+      null;
+  end probe_apis;
+
+  -- --------------------------------------------------------------------------
   -- Scheduler entry: parse inditas
   -- --------------------------------------------------------------------------
   procedure run_parse is

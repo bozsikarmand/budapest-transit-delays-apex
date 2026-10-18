@@ -156,6 +156,23 @@ pontosságot a többnapos adatból kalibráljuk.)
 
 ## 5. Ismert korlátok
 
+- **Menetrendi horgony két forrásból**: a késést a feed `StopTimeUpdate`-jainak
+  `schedule_relationship`-adata (realcity-kiterjesztés) adja; ha hiányzik, a
+  statikus GTFS `stop_times`-ából számoljuk (`kfg_trip_map`-on át). Amíg a
+  statikus betöltés folyamatban van / új instance-nél, egyes vonalaknál (pl. a
+  4-6-nál, amelynek STU-i gyakran horgony nélkül jönnek) a medián késés
+  átmenetileg NULL lehet megfigyelésszám mellett is - ez indulási állapot,
+  nem hiba; az óránkénti build a következő körben kitölti.
+- **Az „8E 0 perc" jelenség**: a FUTÁR a hétvégén is küldhet **D-betűs
+  (dinamikusan hozzáadott) járatokat** olyan route_id-kra, amelyek menetrend
+  szerint nem közlekednek - ezekhez nincs menetrendi horgony, így a késésük
+  0/NULL, az obs-számuk viszont magas. A jelenség a BKK feed sajátossága,
+  a rendszer hűen rögzíti.
+- **OCI Always Free ADB (0,2 ECPU) sajátosságok**: a perces parse job hosszan
+  tartja a `LOCK_PARSE`-t - a statikus betöltő ezért saját zárat
+  (`LOCK_FETCH_STATIC`) kapott; a nagy betöltés a perces jobokkal deadlockot
+  (ORA-12860) válthat ki - retry-val kezeljük; az 5,3M soros stop_times
+  feltöltéséhez FORALL batch-ek kellenek (soronkénti insert órákig tartana).
 - A `TripUpdates.delay` **becslés**: a vonal elején (nagy `uncertainty`)
   kevésbé megbízható; ezért medián + P90, nem max.
 - 60 mp-es mintavételezés: az esemény-időpontok ±1 perc; a headway-CV ennek

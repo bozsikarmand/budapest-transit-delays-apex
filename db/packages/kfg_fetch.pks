@@ -35,5 +35,9 @@ create or replace package kfg_fetch as
   -- Idojaras letoltese az open-meteo-rol (kulcs nelkul)
   procedure fetch_weather(p_days in integer default 3);
 
+  -- Kulso API-k egeszsegugyi probenak (KFG_PROBE_APIS job hivja):
+  -- Groq, ntfy, open-meteo. Egy szolgaltatas hibaja nem viszi el a tobbit.
+  procedure probe_apis;
+
 end kfg_fetch;
 /
