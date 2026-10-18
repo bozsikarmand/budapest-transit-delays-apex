@@ -118,6 +118,55 @@ page 1 (
     )
 
 
+    region napi-digest (
+        name: Reggeli összefoglaló
+        title: Reggeli összefoglaló
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select szoveg as OSSZEFOGLALO
+                from kfg_daily_digest
+                order by digest_id desc
+                fetch first 1 rows only
+                ```
+        }
+        layout {
+            sequence: 18
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        column OSSZEFOGLALO (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
+            heading {
+                heading: Tegnap összefoglalva
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        reportLayout {
+            numberOfRows: 1
+        }
+        headerAndFooter {
+            footerText: A rendszer minden reggel automatikusan elkészíti és kiküldi (push-ban is) az előző nap elemzését - a tegnapi napon kívül nincs még történet, ahogy gyűlik az adat, a napi sorok visszakereshetők lesznek.
+        }
+    )
+
     region riasztasok (
         name: Riasztások
         title: Szokatlanul rossz teljesítmény (utolsó órák)

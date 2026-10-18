@@ -7,7 +7,7 @@ create or replace package body kfg_metrics as
   procedure build_route_hourly(p_day in date default null) is
   begin
     delete from kfg_agg_route_hour
-    where p_day is null or nap = p_day;
+    where nap = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)));
 
     insert into kfg_agg_route_hour (
       route_id, nap, ora, obs_count, tu_count,
@@ -27,7 +27,7 @@ create or replace package body kfg_metrics as
       avg(d.keses_mp),
       avg(case when d.keses_mp > 300 then 100 else 0 end)
     from kfg_vw_dep_delay_obs d
-    where (p_day is null or d.nap = p_day)
+    where d.nap = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)))
       and d.route_id in (select route_id from kfg_chosen_route)
     group by d.route_id, d.nap, d.ora;
     commit;
@@ -112,7 +112,7 @@ create or replace package body kfg_metrics as
   procedure build_headway(p_day in date default null) is
   begin
     delete from kfg_agg_headway
-    where p_day is null or nap = p_day;
+    where nap = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)));
 
     insert into kfg_agg_headway (
       route_id, nap, slot, direction_id,
@@ -123,7 +123,7 @@ create or replace package body kfg_metrics as
       where route_id in (select route_id from kfg_chosen_route)
         and current_status = 1
         and stop_id is not null
-        and (p_day is null or trunc(cast(from_tz(observed_at, 'UTC') at time zone 'Europe/Budapest' as date)) = p_day)
+        and trunc(cast(from_tz(observed_at, 'UTC') at time zone 'Europe/Budapest' as date)) = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)))
     ),
     elsofuttatas as (
       -- csak az elso STOPPED_AT perc egy (jarmu, megallo) parhoz
@@ -181,14 +181,14 @@ create or replace package body kfg_metrics as
   procedure build_missing_trips(p_day in date default null) is
   begin
     delete from kfg_agg_missing
-    where p_day is null or nap = p_day;
+    where nap = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)));
 
     insert into kfg_agg_missing (
       route_id, nap, ora, scheduled_trips, observed_trips, missing_trips, obs_count)
     with napok as (
       select distinct trunc(cast(from_tz(d.observed_at, 'UTC') at time zone 'Europe/Budapest' as date)) as nap
       from kfg_rt_trip_update d
-      where p_day is null or trunc(cast(from_tz(d.observed_at, 'UTC') at time zone 'Europe/Budapest' as date)) = p_day
+      where trunc(cast(from_tz(d.observed_at, 'UTC') at time zone 'Europe/Budapest' as date)) = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)))
     ),
     tervezett as (
       select route_id, nap, ora, count(*) as tervezett_db
@@ -215,7 +215,7 @@ create or replace package body kfg_metrics as
              count(*) as sor_db
       from kfg_rt_trip_update d
       where d.route_id in (select route_id from kfg_chosen_route)
-        and (p_day is null or trunc(cast(from_tz(d.observed_at, 'UTC') at time zone 'Europe/Budapest' as date)) = p_day)
+        and trunc(cast(from_tz(d.observed_at, 'UTC') at time zone 'Europe/Budapest' as date)) = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)))
       group by d.route_id, trunc(cast(from_tz(d.observed_at, 'UTC') at time zone 'Europe/Budapest' as date)),
                to_number(to_char(from_tz(d.observed_at, 'UTC') at time zone 'Europe/Budapest', 'hh24'))
     )
@@ -240,7 +240,7 @@ create or replace package body kfg_metrics as
   procedure build_stop_day(p_day in date default null) is
   begin
     delete from kfg_agg_stop_day
-    where p_day is null or nap = p_day;
+    where nap = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)));
 
     insert into kfg_agg_stop_day (
       route_id, nap, stop_id, obs_count,
@@ -254,7 +254,7 @@ create or replace package body kfg_metrics as
            percentile_cont(0.9) within group (order by d.keses_mp),
            round(avg(case when d.keses_mp > 300 then 100 else 0 end), 1)
     from kfg_vw_dep_delay_obs d
-    where (p_day is null or d.nap = p_day)
+    where d.nap = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)))
       and d.route_id in (select route_id from kfg_chosen_route)
     group by d.route_id, d.nap, d.stop_id;
     commit;
@@ -266,7 +266,7 @@ create or replace package body kfg_metrics as
   procedure build_route_day(p_day in date default null) is
   begin
     delete from kfg_agg_route_day
-    where p_day is null or nap = p_day;
+    where nap = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)));
 
     insert into kfg_agg_route_day (
       route_id, nap, obs_count, median_delay_s, p90_delay_s, pct_gt5, score)
@@ -278,7 +278,7 @@ create or replace package body kfg_metrics as
            round(avg(a.pct_dep_gt5), 1),
            kfg_metrics.reliability_score(a.route_id, a.nap)
     from kfg_agg_route_hour a
-    where (p_day is null or a.nap = p_day)
+    where a.nap = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)))
       and a.route_id in (select route_id from kfg_chosen_route)
     group by a.route_id, a.nap;
     commit;
@@ -293,7 +293,7 @@ create or replace package body kfg_metrics as
   procedure build_forecast(p_day in date default null) is
   begin
     delete from kfg_agg_forecast
-    where p_day is null or nap = p_day;
+    where nap = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)));
 
     insert into kfg_agg_forecast (
       route_id, nap, ora, med_abs_err_s, avg_abs_err_s, within_1min_pct, obs_count)
@@ -304,7 +304,7 @@ create or replace package body kfg_metrics as
         and stop_id is not null
         and trip_id is not null
         and route_id in (select route_id from kfg_chosen_route)
-        and (p_day is null or trunc(cast(from_tz(observed_at, 'UTC') at time zone 'Europe/Budapest' as date)) = p_day)
+        and trunc(cast(from_tz(observed_at, 'UTC') at time zone 'Europe/Budapest' as date)) = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)))
       group by trip_id, stop_id, route_id
     ),
     parok as (
@@ -377,12 +377,12 @@ create or replace package body kfg_metrics as
     l_kulcs varchar2(200);
   begin
     for r in (select route_id || '-' || ora as k from kfg_alert_feed
-              where p_day is null or nap = p_day) loop
+              where nap = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)))) loop
       l_elott(r.k) := 1;
     end loop;
 
     delete from kfg_alert_feed
-    where p_day is null or nap = p_day;
+    where nap = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)));
 
     insert into kfg_alert_feed (
       route_id, nap, ora, hourly_pct_gt5, daily_pct_gt5, created_at)
@@ -393,7 +393,7 @@ create or replace package body kfg_metrics as
     from kfg_agg_route_hour a
     join kfg_agg_route_day d
       on d.route_id = a.route_id and d.nap = a.nap
-    where (p_day is null or a.nap = p_day)
+    where a.nap = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)))
       and a.route_id in (select route_id from kfg_chosen_route)
     group by a.route_id, a.nap, a.ora, d.pct_gt5
     having avg(a.pct_dep_gt5) > d.pct_gt5 + 20;
@@ -403,7 +403,7 @@ create or replace package body kfg_metrics as
       select sr.route_short_name, af.ora, af.hourly_pct_gt5, af.daily_pct_gt5
       from kfg_alert_feed af
       join kfg_st_route sr on sr.route_id = af.route_id
-      where p_day is null or af.nap = p_day
+      where af.nap = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)))
     ) loop
       l_kulcs := r.route_short_name || '-' || r.ora;
       l_utan(l_kulcs) := 1;
@@ -461,6 +461,68 @@ create or replace package body kfg_metrics as
   -- --------------------------------------------------------------------------
   -- Minden aggregacio ujraepitese (+ retencio)
   -- --------------------------------------------------------------------------
+  -- --------------------------------------------------------------------------
+  -- Napi osszefoglalo: tegnap (vagy p_day) elemzese + ntfy push.
+  -- --------------------------------------------------------------------------
+  procedure build_digest(p_day in date default null) is
+    l_day date := coalesce(p_day,
+      trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)) - 1);
+    l_atlag number;
+    l_legjobb_v varchar2(64); l_legjobb_p number;
+    l_legrossz_v varchar2(64); l_legrossz_p number;
+    l_hianyzo integer;
+    l_riasztas integer;
+    l_szoveg varchar2(4000);
+  begin
+    select round(avg(median_delay_s)/60, 1)
+      into l_atlag
+      from kfg_agg_route_day
+     where trunc(nap) = l_day
+       and route_id in (select route_id from kfg_chosen_route);
+
+    select r.route_short_name, round(d.median_delay_s/60, 1)
+      into l_legjobb_v, l_legjobb_p
+      from kfg_agg_route_day d join kfg_st_route r on r.route_id = d.route_id
+     where trunc(d.nap) = l_day and d.route_id in (select route_id from kfg_chosen_route)
+     order by d.score desc fetch first 1 rows only;
+
+    select r.route_short_name, round(d.median_delay_s/60, 1)
+      into l_legrossz_v, l_legrossz_p
+      from kfg_agg_route_day d join kfg_st_route r on r.route_id = d.route_id
+     where trunc(d.nap) = l_day and d.route_id in (select route_id from kfg_chosen_route)
+     order by d.score asc fetch first 1 rows only;
+
+    select coalesce(sum(missing_trips), 0) into l_hianyzo
+      from kfg_agg_missing where trunc(nap) = l_day;
+
+    select count(distinct alert_id) into l_riasztas
+      from kfg_rt_alert
+     where trunc(cast(from_tz(cast(observed_at as timestamp), 'UTC') at time zone 'Europe/Budapest' as date)) = l_day;
+
+    l_szoveg := 'Tegnap (' || to_char(l_day, 'yyyy-mm-dd') || '): atlagos median keses '
+             || l_atlag || ' perc. Legpontosabb: ' || l_legjobb_v || ' (' || l_legjobb_p
+             || ' perc), legrosszabb: ' || l_legrossz_v || ' (' || l_legrossz_p
+             || ' perc). Hianyzo jaratok: ' || l_hianyzo || ', riasztasok: ' || l_riasztas || '.';
+
+    insert into kfg_daily_digest (nap, created_at, atlag_median_perc,
+      legjobb_vonal, legjobb_perc, legrosszabb_vonal, legrosszabb_perc,
+      hianyzo_jaratok, riasztasok, szoveg)
+    values (l_day, cast(sys_extract_utc(systimestamp) as timestamp), l_atlag,
+      l_legjobb_v, l_legjobb_p, l_legrossz_v, l_legrossz_p,
+      l_hianyzo, l_riasztas, l_szoveg);
+    commit;
+
+    begin
+      kfg_notify.send('Kesesfigyelo napi osszefoglalo', l_szoveg);
+    exception when others then
+      null; -- a push hiba nem viheti el a digestet
+    end;
+  exception
+    when no_data_found then
+      -- meg nincs meg a teljes nap (pl. a futas a nap kozben tortenik)
+      null;
+  end build_digest;
+
   procedure build_all is
     l_dummy varchar2(100);
   begin

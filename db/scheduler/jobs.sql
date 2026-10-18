@@ -132,3 +132,20 @@ exception when others then
   if sqlcode != -27477 then raise; end if;
 end;
 /
+
+-- Napi osszefoglalo: reggelente (06:45 CEST = 04:45 UTC) a tegnapi nap
+-- elemzese a kezdolapra + ntfy push
+begin
+  dbms_scheduler.create_job(
+    job_name        => 'KFG_DIGEST',
+    job_type        => 'PLSQL_BLOCK',
+    job_action      => 'begin kfg_metrics.build_digest; end;',
+    start_date      => systimestamp,
+    repeat_interval => 'freq=daily; byhour=4; byminute=45',
+    enabled         => false,
+    auto_drop       => false,
+    comments        => 'Kesesfigyelo: napi osszefoglalo + push');
+exception when others then
+  if sqlcode != -27477 then raise; end if;
+end;
+/

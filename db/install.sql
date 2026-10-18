@@ -32,6 +32,7 @@ prompt ========================================================
 @db/ddl/07_tables_agg.sql
 @db/ddl/08_tables_headway.sql
 @db/ddl/09_tables_api_status.sql
+@db/ddl/10_tables_digest.sql
 
 prompt ========================================================
 prompt == 6/8 Nezetek (adatminoseg, elemzes) ==

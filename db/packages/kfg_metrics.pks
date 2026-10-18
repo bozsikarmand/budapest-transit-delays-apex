@@ -39,6 +39,10 @@ create or replace package kfg_metrics as
   -- RT trip -> statikus GTFS trip parositas (route + irany + indulasi ido)
   procedure build_trip_map;
 
+  -- Napi osszefoglalo: a tegnapi (vagy p_day) nap elemzese a kfg_daily_digest
+  -- tablaba + ntfy push. A KFG_DIGEST job hivja reggelente.
+  procedure build_digest(p_day in date default null);
+
   -- Elorejelzes a kovetkezo orara: ugyanazon ora elozo napi atlagai +
   -- a mai eddigi trend; a days_used mindig lathato
   procedure build_prediction;
