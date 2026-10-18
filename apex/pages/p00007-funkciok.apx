@@ -139,10 +139,16 @@ page 7 (
                          '✓ kész (100%)' as keszultseg, 'MapLibre alapú, rétegekkel kapcsolható' as megjegyzes from dual
                   union all
                   select 'AI-asszisztens magyarul (Select AI)', '✓ kész (100%)',
-                         'Groq LLM, saját adateszközzel; az utolsó 3 nap összegzéséből válaszol' from dual
+                         'Groq LLM, 4 saját adateszközzel: napi késés, követési szabálytalanság, hiányzó járatok, időjárás-hatás' from dual
                   union all
-                  select 'Világos / sötét téma', '◐ folyamatban (~80%)',
-                         'a váltó kész és látogatónként működik; a diagramok palettája sötétben még világos' from dual
+                  select 'Vonal-összehasonlító oldal', '✓ kész (100%)',
+                         'két tetszőleges vonal: óránkénti késés-grafikon, napi mutatók és headway egymás mellett' from dual
+                  union all
+                  select 'Napi automatikus összefoglaló', '✓ kész (100%)',
+                         'reggelente készül: a tegnapi nap elemzése kezdőlap-kártyán + ntfy push-értesítésben' from dual
+                  union all
+                  select 'Világos / sötét téma', '✓ kész (100%)',
+                         'a váltó látogatónként működik és megmarad; a diagramok a téma CSS-változóit veszik át, a térkép sötétben halványul' from dual
                   union all
                   select 'Riasztások push-értesítéssel', '✓ kész (100%)',
                          'szokatlanul rossz teljesítmény észlelése + azonnali push az ntfy.sh-n keresztül' from dual
