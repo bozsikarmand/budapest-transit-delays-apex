@@ -106,4 +106,19 @@ list navigation-menu (
         }
     )
 
+    entry osszehasonlitas (
+        label: Összehasonlítás
+        icon {
+            imageIconCssClasses: fa-balance-scale
+        }
+        layout {
+            sequence: 25
+        }
+        link {
+            target: {
+                page: 8
+            }
+        }
+    )
+
 )
