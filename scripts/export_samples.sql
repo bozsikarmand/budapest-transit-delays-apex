@@ -55,6 +55,16 @@ select route_id, nap, ora,
 from kfg_agg_forecast order by nap, route_id, ora;
 spool off
 
+spool samples/kfg_vw_uptime.csv
+select szoveg as folyamatossag, run_start as futas_kezdete_utc from kfg_vw_uptime;
+spool off
+
+spool samples/kfg_daily_digest.csv
+select nap, atlag_median_perc, legjobb_vonal, legjobb_perc,
+       legrosszabb_vonal, legrosszabb_perc, hianyzo_jaratok, riasztasok, szoveg
+from kfg_daily_digest order by nap;
+spool off
+
 spool samples/kfg_vw_quality_hourly.csv
 select ora_budapest, feed_type, lekerdezesek, sikeresek, hibasak,
        percek_lefedve, atlag_meret_b
