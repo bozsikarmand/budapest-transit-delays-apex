@@ -6,11 +6,10 @@ Rögzített, de még meg nem valósított ötletek – a továbbfejlesztéshez.
 - [x] **Diagram-paletta sötét módhoz**: kész - a Chart.js a téma CSS-változóit
   veszi át automatikusan, a térkép sötétben halványul (CSS-szűrő), a téma
   betöltéskor azonnal áll (nincs világos felvillanás).
-- [x] **Angol nyelv + váltó**: a kfg-theme.js szótáras HU<->EN fordítót tartalmaz
-  (menü, régiócímek, KPI-feliratok, lábjegyzetek), a navbar „EN" gombjával,
-  localStorage-perzisztenciával. (Az APEX natív text-message/translation
-  rendszere a repó import-workflow-val nem kompatibilis: az importok
-  törölnék a fordításokat - ezért a JS-megoldás.)
+- [ ] **Angol nyelv**: elvetve (a felhasználói döntés alapján) - mind a JS-szótáras,
+  mind a natív text-message kísérlet visszavonva. Ha később kellene: az APEX 26.1+
+  Text Message-Based translation + apexlang messages.apx a helyes út
+  (lásd: blog.cloudnueva.com translating-an-apex-26-1-app-with-an-ai-coding-agent).
 - [ ] **Teljes in-app Web Push** (VAPID): a feliratkozás az appból egy gombbal,
   saját service worker + kulcsgenerálás + aláírt küldés az ADB-ből. A böngésző
   engedély-promptja így is kell, de nem kell másik oldalra menni. ~fél nap+;

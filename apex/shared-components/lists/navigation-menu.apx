@@ -2,7 +2,7 @@ list navigation-menu (
     name: Navigation Menu
 
     entry attekinto (
-        label: &{KFG_OVERVIEW_2}.
+        label: Áttekintő
         icon {
             imageIconCssClasses: fa-dashboard
         }
@@ -17,7 +17,7 @@ list navigation-menu (
     )
 
     entry vonal (
-        label: &{KFG_ROUTE_DETAILS_2}.
+        label: Vonal részletesen
         icon {
             imageIconCssClasses: fa-bus
         }
@@ -32,7 +32,7 @@ list navigation-menu (
     )
 
     entry terkep (
-        label: &{KFG_LIVE_MAP}.
+        label: Térkép
         icon {
             imageIconCssClasses: fa-map
         }
@@ -47,7 +47,7 @@ list navigation-menu (
     )
 
     entry naptar (
-        label: &{KFG_CALENDAR}.
+        label: Naptár
         icon {
             imageIconCssClasses: fa-calendar
         }
@@ -62,7 +62,7 @@ list navigation-menu (
     )
 
     entry elemzes (
-        label: &{KFG_ANALYSIS_2}.
+        label: Elemzés
         icon {
             imageIconCssClasses: fa-chart-line
         }
@@ -77,7 +77,7 @@ list navigation-menu (
     )
 
     entry minoseg (
-        label: &{KFG_DATA_QUALITY_2}.
+        label: Adatminőség
         icon {
             imageIconCssClasses: fa-heartbeat
         }
@@ -92,7 +92,7 @@ list navigation-menu (
     )
 
     entry funkciok (
-        label: &{KFG_FEATURES}.
+        label: Funkciók
         icon {
             imageIconCssClasses: fa-list-ul
         }
@@ -107,7 +107,7 @@ list navigation-menu (
     )
 
     entry osszehasonlitas (
-        label: &{KFG_COMPARE_ROUTES_2}.
+        label: Összehasonlítás
         icon {
             imageIconCssClasses: fa-balance-scale
         }

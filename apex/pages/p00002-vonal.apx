@@ -1,7 +1,7 @@
 page 2 (
     name: Vonal részletesen
     alias: VONAL
-    title: &{KFG_ROUTE_DETAILS}.
+    title: Vonal részletesen
     appearance {
         pageTemplate: @/standard
         templateOptions: #DEFAULT#
@@ -13,7 +13,7 @@ page 2 (
 
     region szuro (
         name: Szűrő
-        title: &{KFG_CHOOSE_A_ROUTE}.
+        title: Válassz vonalat
         type: staticContent
         layout {
             sequence: 10
@@ -28,7 +28,7 @@ page 2 (
     pageItem P2_VONAL (
         type: selectList
         label {
-            label: &{KFG_ROUTE_4}.
+            label: Vonal
             alignment: right
         }
         lov {
@@ -59,7 +59,7 @@ page 2 (
 
     region ora-chart (
         name: Óránkénti késés
-        title: &{KFG_DEPARTURE_DELAY_BY_HOUR_MIN_MEDIAN_T}.
+        title: Indulási késés az óra folyamán (perc, medián - ma)
         type: chart
         layout {
             sequence: 20
@@ -85,14 +85,14 @@ page 2 (
         axis x (
             identification {
                 name: x
-                title: &{KFG_HOUR_2}.
+                title: Óra
             }
         )
 
         axis y (
             identification {
                 name: y
-                title: &{KFG_MEDIAN_DELAY_MIN}.
+                title: Medián késés (perc)
             }
             value {
                 min: 0
@@ -127,7 +127,7 @@ page 2 (
 
     region megallo-report (
         name: Megállónkénti késés
-        title: &{KFG_WHERE_DO_TRIPS_DELAY_TODAY_BY_STOP}.
+        title: Hol késnek a járatok? (ma, megállónként)
         type: classicReport
         source {
             location: localDatabase
@@ -166,7 +166,7 @@ page 2 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: &{KFG_STOP}.
+                heading: Megálló
             }
             layout {
                 sequence: 1
@@ -180,7 +180,7 @@ page 2 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: &{KFG_OBSERVATIONS_2}.
+                heading: Megfigyelések
             }
             layout {
                 sequence: 2
@@ -194,7 +194,7 @@ page 2 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: &{KFG_AVERAGE_DELAY_MIN}.
+                heading: Átlagos késés (perc)
             }
             layout {
                 sequence: 3
@@ -208,7 +208,7 @@ page 2 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: &{KFG_MEDIAN_DELAY_MIN_2}.
+                heading: Medián késés (perc)
             }
             layout {
                 sequence: 4
@@ -222,7 +222,7 @@ page 2 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: &{KFG_5_MIN}.
+                heading: >5 perc (%)
             }
             layout {
                 sequence: 4
@@ -237,7 +237,7 @@ page 2 (
             filename: kesesfigyelo_export
         }
         headerAndFooter {
-            footerText: &{KFG_A_LISTA_AZOKAT_A_MEG_LL_KAT_SOROLJA_}.
+            footerText: A lista azokat a megállókat sorolja, ahol a járatok átlagosan a legtöbbet késtek ma - a késés halmozódása jelzi, hol keletkezik a probléma a vonal mentén.
         }
         componentAppearance {
             template: @/standard
@@ -248,7 +248,7 @@ page 2 (
 
     region headway-report (
         name: Követési idő
-        title: &{KFG_HEADWAY_REGULARITY_15_MIN_WINDOWS}.
+        title: Járműkövetés szabályossága (15 perces ablakok)
         type: classicReport
         source {
             location: localDatabase
@@ -287,7 +287,7 @@ page 2 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: &{KFG_TIME_WINDOW}.
+                heading: Időablak
             }
             layout {
                 sequence: 1
@@ -301,7 +301,7 @@ page 2 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: &{KFG_AVERAGE_HEADWAY_MIN}.
+                heading: Átlagos követés (perc)
             }
             layout {
                 sequence: 2
@@ -315,7 +315,7 @@ page 2 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: &{KFG_CV_IRREGULARITY}.
+                heading: CV (szabálytalanság)
             }
             layout {
                 sequence: 3
@@ -329,7 +329,7 @@ page 2 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: &{KFG_EXTRA_WAIT_SEC}.
+                heading: Plusz várakozás (mp)
             }
             layout {
                 sequence: 4
@@ -343,7 +343,7 @@ page 2 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: &{KFG_OBSERVATIONS_3}.
+                heading: Megfigyelések
             }
             layout {
                 sequence: 5
@@ -358,7 +358,7 @@ page 2 (
             filename: kesesfigyelo_export
         }
         headerAndFooter {
-            footerText: &{KFG_A_T_BL_ZAT_A_KIV_LASZTOTT_VONALON_M_}.
+            footerText: A táblázat a kiválasztott vonalon mért járműkövetést mutatja - a CV minél magasabb, annál jobban összetorlódnak a járművek, és a „plusz várakozás" az utast ezen felül érő többletmásodperc (sűrű vonalakon ez a fontosabb szám, mint a menetrendi késés).
         }
         componentAppearance {
             template: @/standard

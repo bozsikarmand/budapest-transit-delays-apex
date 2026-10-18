@@ -1,7 +1,7 @@
 page 3 (
     name: Adatminőség
     alias: MINOSEG
-    title: &{KFG_DATA_QUALITY}.
+    title: Adatminőség
     appearance {
         pageTemplate: @/standard
         templateOptions: #DEFAULT#
@@ -29,7 +29,7 @@ page 3 (
 
     region folyamatossag (
         name: Folyamatossági bizonyíték
-        title: &{KFG_UNINTERRUPTED_RECORDING}.
+        title: Megszakítás nélküli adatrögzítés
         type: classicReport
         source {
             location: localDatabase
@@ -63,7 +63,7 @@ page 3 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: &{KFG_ELAPSED_TIME_WITHOUT_INTERRUPTION}.
+                heading: Eltélt idő megszakítás nélkül
             }
             layout {
                 sequence: 1
@@ -74,7 +74,7 @@ page 3 (
             reportColumnQueryId: 2
             derivedColumn: N
             heading {
-                heading: &{KFG_RUN_STARTED_AT_BUDAPEST_TIME}.
+                heading: A szakasz kezdete (budapesti idő)
             }
             layout {
                 sequence: 2
@@ -85,7 +85,7 @@ page 3 (
             reportColumnQueryId: 3
             derivedColumn: N
             heading {
-                heading: &{KFG_SECONDS_MILLISECONDS}.
+                heading: Másodperc + ezredmásodperc
             }
             layout {
                 sequence: 3
@@ -95,13 +95,13 @@ page 3 (
             numberOfRows: 5
         }
         headerAndFooter {
-            footerText: &{KFG_A_M_R_A_TRIP_UPDATES_S_VEHICLE_POSIT}.
+            footerText: A mérő a TRIP_UPDATES és VEHICLE_POSITIONS feedek sikeres lekérdezései alapján számol - megszakításnak az minősül, ha 5 percnél hosszabb szünet áll be a percenkénti gyűjtésben; az eltelt idő ezredmásodperc-pontosan minden másodpercben frissül.
         }
     )
 
     region api-status (
         name: Külső API-k állapota
-        title: &{KFG_HEALTH_OF_THE_EXTERNAL_SERVICES_WE_U}.
+        title: Használt külső szolgáltatások működőképessége
         type: cards
         source {
             location: localDatabase
@@ -184,7 +184,7 @@ page 3 (
 
     region fetch-ora (
         name: Lekérdezések óránként
-        title: &{KFG_REQUESTS_AND_SUCCESS_BY_HOUR}.
+        title: Lekérdezések és sikeresség óránként
         type: classicReport
         source {
             location: localDatabase
@@ -221,7 +221,7 @@ page 3 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: &{KFG_HOUR_3}.
+                heading: Óra
             }
             layout {
                 sequence: 1
@@ -235,7 +235,7 @@ page 3 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: &{KFG_FEED}.
+                heading: Feed
             }
             layout {
                 sequence: 2
@@ -249,7 +249,7 @@ page 3 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: &{KFG_REQUESTS}.
+                heading: Lekérdezések
             }
             layout {
                 sequence: 3
@@ -263,7 +263,7 @@ page 3 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: &{KFG_SUCCESSFUL}.
+                heading: Sikeres
             }
             layout {
                 sequence: 4
@@ -277,7 +277,7 @@ page 3 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: &{KFG_FAILED}.
+                heading: Hibás
             }
             layout {
                 sequence: 5
@@ -291,7 +291,7 @@ page 3 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: &{KFG_MINUTES_COVERED}.
+                heading: Perc lefedve
             }
             layout {
                 sequence: 6
@@ -305,7 +305,7 @@ page 3 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: &{KFG_AVG_SIZE_B}.
+                heading: Átlagos méret (B)
             }
             layout {
                 sequence: 7
@@ -328,7 +328,7 @@ page 3 (
 
     region megfigyeles-ora (
         name: Megfigyelések óránként
-        title: &{KFG_SEEN_VEHICLES_AND_TRIPS_BY_HOUR}.
+        title: Látott járművek és járatok óránként
         type: classicReport
         source {
             location: localDatabase
@@ -361,7 +361,7 @@ page 3 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: &{KFG_HOUR_4}.
+                heading: Óra
             }
             layout {
                 sequence: 1
@@ -375,7 +375,7 @@ page 3 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: &{KFG_TYPE}.
+                heading: Típus
             }
             layout {
                 sequence: 2
@@ -389,7 +389,7 @@ page 3 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: &{KFG_COUNT}.
+                heading: Darab
             }
             layout {
                 sequence: 3
@@ -412,7 +412,7 @@ page 3 (
 
     region lyukak (
         name: Lyukak
-        title: &{KFG_SUSPICIOUS_HOURS_FEW_SUCCESSFUL_REQU}.
+        title: Gyanús órák (kevés sikeres lekérdezés)
         type: classicReport
         source {
             location: localDatabase
@@ -446,7 +446,7 @@ page 3 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: &{KFG_HOUR_5}.
+                heading: Óra
             }
             layout {
                 sequence: 1
@@ -460,7 +460,7 @@ page 3 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: &{KFG_FEED_2}.
+                heading: Feed
             }
             layout {
                 sequence: 2
@@ -474,7 +474,7 @@ page 3 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: &{KFG_SUCCESSFUL_2}.
+                heading: Sikeres
             }
             layout {
                 sequence: 3
@@ -488,7 +488,7 @@ page 3 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: &{KFG_MINUTES_COVERED_2}.
+                heading: Perc lefedve
             }
             layout {
                 sequence: 4
@@ -503,7 +503,7 @@ page 3 (
             filename: kesesfigyelo_export
         }
         headerAndFooter {
-            footerText: &{KFG_THIS_LIST_ONLY_COLLECTS_THE_SUSPICIO}.
+            footerText: Ez a lista csak a gyanús órákat gyűjti össze - üres, ha a gyűjtő hibátlanul ment végig.
         }
         componentAppearance {
             template: @/standard
