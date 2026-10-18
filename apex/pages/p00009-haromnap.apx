@@ -423,7 +423,7 @@ page 9 (
                 select r.route_short_name as VONAL,
                        count(distinct trunc(f.nap)) as NAPOK,
                        round(avg(f.med_abs_err_s), 1) as MEDIAN_HIBA_MP,
-                       round(avg(f.within_1min_pct), 1) as _1_PERCEN_BELUL,
+                       round(avg(f.within_1min_pct), 1) as PERCEN_BELUL_PCT,
                        sum(f.obs_count) as MEGFIGYELES
                 from kfg_agg_forecast f
                 join kfg_st_route r on r.route_id = f.route_id
@@ -482,7 +482,7 @@ page 9 (
             }
         )
 
-        column _1_PERCEN_BELUL (
+        column PERCEN_BELUL_PCT (
             reportColumnQueryId: 4
             derivedColumn: N
             heading {
@@ -508,7 +508,7 @@ page 9 (
             numberOfRows: 15
         }
         headerAndFooter {
-            footerText: A saját kérdésünk, a teljes időszakra: mennyire pontos a FUTÁR becslése a tényleges induláshoz képest. A medián hiba másodpercben, és hogy a becslések hány százaléka volt 1 percen belül - a mérések számával együtt.
+            footerText: A saját kérdésem, a teljes időszakra: mennyire pontos a FUTÁR becslése a tényleges induláshoz képest. A medián hiba másodpercben, és hogy a becslések hány százaléka volt 1 percen belül - a mérések számával együtt.
         }
     )
 )
