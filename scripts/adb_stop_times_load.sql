@@ -1,7 +1,9 @@
 -- Egyoldalas, zaras-mentes stop_times feltolto (OCI ADB free tier-hez)
 -- Miert letezik: a csomagos kfg_gtfs_static.load_from_raw ORA-12860 dead-
 -- lockot kap a perces jobokkal versenyzesben a 0,2 ECPU-os free instance-on.
--- Ez a script FOR UPDATE nelkul, czupan INSERT-et csinal, igy nem utkozik.
+-- Ez a script FOR UPDATE nelkul, FORALL batch-ekkel tolt (sokszor gyorsabb
+-- a soronkenti insertnel), es a zipet frissen tolti le (a tarolt payload
+-- 3 ora utan a retencio miatt torlodik).
 -- Futtatas:  sql -name <adb-kapcsolat> @scripts/adb_stop_times_load.sql
 set serveroutput on size unlimited
 set define off
@@ -14,8 +16,25 @@ declare
   l_buf varchar2(32767); l_rest varchar2(32767); l_nl integer;
   l_line varchar2(32767); l_line_no integer := 0;
   l_tid varchar2(64); l_bad integer := 0; l_ins integer := 0;
-  type t_f is table of varchar2(4000) index by pls_integer;
-  l_f t_f; l_p integer; l_cpos integer;
+  -- FORALL batch tarolok
+  type t_vc is table of varchar2(64) index by pls_integer;
+  type t_num is table of number index by pls_integer;
+  b_trip t_vc; b_seq t_num; b_stop t_vc; b_arr t_vc; b_dep t_vc;
+  b_arrs t_num; b_deps t_num; b_n integer := 0;
+  c_batch constant integer := 20000;
+
+  procedure flush_batch is
+  begin
+    if b_n = 0 then return; end if;
+    forall i in 1 .. b_n
+      insert into kfg_st_stop_time (trip_id, stop_sequence, stop_id, arrival_time, departure_time, arrival_secs, departure_secs)
+      values (b_trip(i), b_seq(i), b_stop(i), b_arr(i), b_dep(i), b_arrs(i), b_deps(i));
+    l_ins := l_ins + b_n;
+    b_n := 0;
+    b_trip.delete; b_seq.delete; b_stop.delete; b_arr.delete; b_dep.delete; b_arrs.delete; b_deps.delete;
+    commit;
+    dbms_output.put_line('beszurva eddig: '||l_ins);
+  end;
 begin
   for r in (select t.trip_id from kfg_st_trip t join kfg_chosen_route c on c.route_id = t.route_id) loop
     l_trips(r.trip_id) := 1;
@@ -29,7 +48,6 @@ begin
     l_http  utl_http.req;
     l_resp  utl_http.resp;
     l_raw   raw(32767);
-    l_pos   integer := 1;
   begin
     l_url := kfg_conf.get_value('URL_GTFS_ZIP');
     l_key := kfg_conf.get_api_key;
@@ -73,27 +91,34 @@ begin
       if l_line is null then continue; end if;
       l_tid := substr(l_line, 1, instr(l_line, ',') - 1);
       if not l_trips.exists(l_tid) then continue; end if;
+      declare
+        l_p integer; l_cp integer;
+        l_f5 varchar2(20); l_f2 varchar2(64); l_f3 varchar2(20); l_f4 varchar2(20);
+        l_c1 integer; l_c2 integer; l_c3 integer;
       begin
-        l_f.delete; l_p := 1; l_cpos := 0;
-        loop
-          l_cpos := instr(l_line, ',', l_p);
-          if l_cpos = 0 then
-            l_f(l_f.count + 1) := substr(l_line, l_p);
-            exit;
-          end if;
-          l_f(l_f.count + 1) := substr(l_line, l_p, l_cpos - l_p);
-          l_p := l_cpos + 1;
-        end loop;
-        insert into kfg_st_stop_time (trip_id, stop_sequence, stop_id, arrival_time, departure_time, arrival_secs, departure_secs)
-        values (l_f(1), to_number(l_f(5) default null on conversion error), l_f(2), l_f(3), l_f(4),
-                kfg_gtfs_static.gtfs_time_to_secs(l_f(3)), kfg_gtfs_static.gtfs_time_to_secs(l_f(4)));
-        l_ins := l_ins + 1;
-        if mod(l_ins, 50000) = 0 then commit; end if;
+        l_c1 := instr(l_line, ',', 1);
+        l_c2 := instr(l_line, ',', l_c1 + 1);
+        l_c3 := instr(l_line, ',', l_c2 + 1);
+        l_f2 := substr(l_line, l_c1 + 1, l_c2 - l_c1 - 1);
+        l_f3 := substr(l_line, l_c2 + 1, l_c3 - l_c2 - 1);
+        l_cp := instr(l_line, ',', l_c3 + 1);
+        l_f4 := substr(l_line, l_c3 + 1, l_cp - l_c3 - 1);
+        l_c1 := instr(l_line, ',', l_cp + 1);
+        l_f5 := case when l_c1 > 0 then substr(l_line, l_cp + 1, l_c1 - l_cp - 1) else substr(l_line, l_cp + 1) end;
+        b_n := b_n + 1;
+        b_trip(b_n) := l_tid;
+        b_stop(b_n) := l_f2;
+        b_arr(b_n)  := l_f3;
+        b_dep(b_n)  := l_f4;
+        b_arrs(b_n) := kfg_gtfs_static.gtfs_time_to_secs(l_f3);
+        b_deps(b_n) := kfg_gtfs_static.gtfs_time_to_secs(l_f4);
+        b_seq(b_n)  := to_number(l_f5 default null on conversion error);
+        if b_n >= c_batch then flush_batch; end if;
       exception when others then l_bad := l_bad + 1; end;
     end loop;
   end loop;
-  commit;
-  dbms_output.put_line('beszurva: '||l_ins||' | serult: '||l_bad);
+  flush_batch;
+  dbms_output.put_line('KESZ: beszurva '||l_ins||' | serult '||l_bad||' | sorok '||l_line_no);
 end;
 /
 select count(*) as stop_time_sorok from kfg_st_stop_time;
