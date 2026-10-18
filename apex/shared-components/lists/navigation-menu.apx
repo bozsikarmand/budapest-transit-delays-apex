@@ -91,4 +91,19 @@ list navigation-menu (
         }
     )
 
+    entry funkciok (
+        label: Funkciók
+        icon {
+            imageIconCssClasses: fa-list-ul
+        }
+        layout {
+            sequence: 50
+        }
+        link {
+            target: {
+                page: 7
+            }
+        }
+    )
+
 )

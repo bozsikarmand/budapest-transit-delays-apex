@@ -20,7 +20,7 @@ alkalmazásszerver, amely kieshet.
   VehiclePos,    |  KFG_BUILD_METRICS (óra)-> kfg_agg_* (mutatók)          |
   Alerts)        |                                                        |
                 |  APEX webalkalmazás (áttekintő / vonal / térkép / elemzés /  |
- BKK GTFS zip ->|  naptár / adatminőség oldalak + AI-asszisztens)           |
+ BKK GTFS zip ->|  naptár / adatminőség / funkciók oldalak + AI-asszisztens) |
                 +--------------------------------------------------------+
 ```
 

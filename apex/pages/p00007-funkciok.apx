@@ -1,0 +1,238 @@
+page 7 (
+    name: Funkciók
+    alias: FUNKCIOK
+    title: Funkciók és készültség
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region bevezeto (
+        name: Funkciók bevezető
+        type: staticContent
+        source {
+            htmlCode: Ez az oldal összegzi, <b>mit tud a rendszer</b>: az alapfunkciókat és az extrákat a készültségi fokukkal. A lista a repó README-jével és a FEJLESZTÉSI-IRÁNYOK.md-dal együtt értendő - ami „tervben" áll, ott az ntfy-s vagy más megoldás már most is működik.
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region alapok (
+        name: Alapvető funkciók
+        title: Alapfunkciók
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select rownum as sorszam, x.funkcio, x.statusz, x.megjegyzes
+                from (
+                  select 'Percenkénti GTFS-RT gyűjtő (TripUpdates, VehiclePositions, Alerts)' as funkcio,
+                         '✓ kész' as statusz, 'deduplikálva, hibatűrő (egy kiesés nem állítja le), minden hívás naplózva' as megjegyzes from dual
+                  union all
+                  select 'Statikus menetrend (GTFS zip) napi frissítéssel', '✓ kész',
+                         'a menetrend változásait követi, a trip-leképezés alapja' from dual
+                  union all
+                  select 'Adatminőség-nézet', '✓ kész',
+                         'óránkénti sikeres lekérdezések, látott járművek/járatok, lyukak (ürün = hibátlan futás)' from dual
+                  union all
+                  select 'Megbízhatósági mutatók módszertani indoklással', '✓ kész',
+                         'medián + P90 + >5 perc arány; a „hány perc késés"-nél több - lásd MODSZERTAN.md' from dual
+                  union all
+                  select 'Elemzések adatokkal', '✓ kész',
+                         'rangsor, napszaki alakulás, késéshalmozódás, követési szabálytalanság, hiányzó járatok' from dual
+                  union all
+                  select 'Saját kérdés: mennyire pontos a FUTÁR késésbecslése?', '✓ kész',
+                         'becsült vs. tényleges indulás összepárosítva, vonalankénti pontosság' from dual
+                  union all
+                  select 'Laikusbarát webes felület', '✓ kész',
+                         'minden grafikonhoz egy mondatos magyarázat; bejelentkezés nélkül, nyilvánosan elérhető' from dual
+                  union all
+                  select '3 nap felügyelet nélküli, megszakítás nélküli futás', '✓ kész',
+                         'ms-pontos folyamatossági számláló és lyuk-kimutatás az Adatminőség oldalon' from dual
+                  union all
+                  select 'Újrafuttathatóság és reprodukálhatóság', '✓ kész',
+                         'nyers/feldolgozott szétválasztás, 64 automatizált teszt, tiszta-sémára telepítés bizonyítva' from dual
+                ) x
+                order by 1
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        column FUNKCIO (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
+            heading {
+                heading: Funkció
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column STATUSZ (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Státusz
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column MEGJEGYZES (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Megjegyzés
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        reportLayout {
+            numberOfRows: 20
+        }
+        headerAndFooter {
+            footerText: Az alapfunkciók mindegyike elkészült és élő adatokkal működik - az állítások mögött a repóban (README, MODSZERTAN) és az Adatminőség oldalon megnézhető a bizonyíték.
+        }
+    )
+
+    region extrak (
+        name: Extrák
+        title: Extrák és bővítések készültséggel
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select rownum as sorszam, x.extra, x.keszultseg, x.megjegyzes
+                from (
+                  select 'Élő térkép: járművek helyzete + megállónkénti késés' as extra,
+                         '✓ kész (100%)' as keszultseg, 'MapLibre alapú, rétegekkel kapcsolható' as megjegyzes from dual
+                  union all
+                  select 'AI-asszisztens magyarul (Select AI)', '✓ kész (100%)',
+                         'Groq LLM, saját adateszközzel; az utolsó 3 nap összegzéséből válaszol' from dual
+                  union all
+                  select 'Világos / sötét téma', '◐ folyamatban (~80%)',
+                         'a váltó kész és látogatónként működik; a diagramok palettája sötétben még világos' from dual
+                  union all
+                  select 'Riasztások push-értesítéssel', '✓ kész (100%)',
+                         'szokatlanul rossz teljesítmény észlelése + azonnali push az ntfy.sh-n keresztül' from dual
+                  union all
+                  select 'Folyamatossági bizonyíték', '✓ kész (100%)',
+                         'a megszakítás nélküli rögzítés ideje ezredmásodperc-pontosan' from dual
+                  union all
+                  select 'Külső API-k egészségügyi kijelzője', '✓ kész (100%)',
+                         'Groq / ntfy / open-meteo 15 percenkénti próbákkal, késleltetés-méréssel' from dual
+                  union all
+                  select 'Időjárás- és zavar-korreláció', '✓ kész (100%)',
+                         'csapadék vs. késés, BKK Alerts vs. késés - az Elemzés oldalon' from dual
+                  union all
+                  select 'Következő óra pontszám-előrejelzése', '✓ kész (100%)',
+                         'súlyozott napi átlag-modell (kfg_pred_next)' from dual
+                  union all
+                  select 'PWA (telepíthető alkalmazás)', '✓ kész (100%)',
+                         'önálló ablak, saját ikon, telefonra is installálható' from dual
+                  union all
+                  select 'Naptár-nézet vonalankénti napi pontszámmal', '✓ kész (100%)',
+                         'színkódolt napok, kattintásra részletek' from dual
+                  union all
+                  select 'CSV-export minden táblázathoz', '✓ kész (100%)',
+                         'riasztások, megállók, rangsor, hiányzó járatok, forecast' from dual
+                  union all
+                  select 'Promóvideó AI b-roll-lal és magyar narrációval', '✓ kész (100%)',
+                         'reprodukálható pipeline a repóban (Replicate + edge-tts + ffmpeg)' from dual
+                  union all
+                  select 'Natív Web Push (VAPID)', '○ tervben (0%)',
+                         'az ntfy-s kulcsnélküli push eddig is működik - lásd FEJLESZTÉSI-IRÁNYOK.md' from dual
+                  union all
+                  select 'OCI e-mail-értesítés', '○ tervben (0%)',
+                         'Always Free keretben tervezett bővítés - az ntfy addig is azonnali' from dual
+                ) x
+                order by 1
+                ```
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        column EXTRA (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
+            heading {
+                heading: Extrák
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column KESZULTSEG (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Készültség
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column MEGJEGYZES (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Megjegyzés
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        reportLayout {
+            numberOfRows: 20
+        }
+        headerAndFooter {
+            footerText: A készültség a repó FEJLESZTÉSI-IRÁNYOK.md állapotát tükrözi: ami „tervben", az nem hiányzik a működéshez (helyettesítő megoldás van), hanem a továbbfejlesztés lehetősége.
+        }
+    )
+)
