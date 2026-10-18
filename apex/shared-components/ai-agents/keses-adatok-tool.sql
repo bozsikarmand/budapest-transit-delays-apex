@@ -11,18 +11,24 @@
 --     SQL Query:       (lasd lentebb)
 --
 -- Az eredmenyt APEX CSV-kent kapja meg a modell minden uzenetnel.
+-- Napi bontas az utolso 3 budapesti naprol (a 'nap' mezo: yyyy-mm-dd),
+-- igy a 'ma', 'tegnap' es intervallumos kerdesekre is tud valaszolni.
 -- ============================================================================
-with s as (
-    select r.route_short_name as vonal,
-           round(avg(a.median_dep_delay)/60, 1) as median_keses_perc,
-           round(avg(a.p90_dep_delay)/60, 1)    as p90_keses_perc,
-           round(avg(a.pct_dep_gt5), 1)         as pct_gt5,
-           sum(a.obs_count)                     as megfigyeles
-    from kfg_agg_route_hour a
-    join kfg_st_route r on r.route_id = a.route_id
-    where a.nap = trunc(sysdate)
-    group by r.route_short_name
+with napok as (
+    select distinct nap
+    from kfg_agg_route_day
+    where nap <= trunc(sysdate)
+    order by nap desc
+    fetch first 3 rows only
 )
-select vonal, median_keses_perc, p90_keses_perc, pct_gt5, megfigyeles
-from s
-order by median_keses_perc desc;
+select to_char(d.nap, 'yyyy-mm-dd')          as nap,
+       r.route_short_name                     as vonal,
+       round(d.median_delay_s / 60, 1)        as median_keses_perc,
+       round(d.p90_delay_s / 60, 1)           as p90_keses_perc,
+       round(d.pct_gt5, 1)                    as pct_gt5,
+       round(d.score, 1)                      as megbizhatosagi_pontszam,
+       d.obs_count                            as megfigyeles
+from kfg_agg_route_day d
+join napok n on n.nap = d.nap
+join kfg_st_route r on r.route_id = d.route_id
+order by d.nap desc, median_keses_perc desc;
