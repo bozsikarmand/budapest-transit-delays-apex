@@ -1,7 +1,7 @@
 page 1 (
     name: Áttekintő
     alias: HOME
-    title: Áttekintő
+    title: &{KFG_OVERVIEW}.
     appearance {
         pageTemplate: @/standard
         templateOptions: #DEFAULT#
@@ -16,7 +16,7 @@ page 1 (
 
     region bevezeto (
         name: Mi ez?
-        title: Késésfigyelő
+        title: &{KFG_DELAY_MONITOR}.
         type: staticContent
         source {
             htmlCode: A rendszer percenként gyűjti a budapesti közösségi közlekedés valós idejű adatait (BKK GTFS-RT), és azt mutatja meg, hogy <b>melyik vonalon, mikor romlik el a menetrend</b> - és mennyi plusz várakozást jelent ez az utasnak. Adatforrás: BKK Zrt., CC BY 4.0.
@@ -120,7 +120,7 @@ page 1 (
 
     region napi-digest (
         name: Reggeli összefoglaló
-        title: Reggeli összefoglaló
+        title: &{KFG_MORNING_DIGEST}.
         type: classicReport
         source {
             location: localDatabase
@@ -152,7 +152,7 @@ page 1 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Tegnap összefoglalva
+                heading: &{KFG_YESTERDAY_SUMMARIZED}.
             }
             layout {
                 sequence: 1
@@ -163,13 +163,13 @@ page 1 (
             numberOfRows: 1
         }
         headerAndFooter {
-            footerText: A rendszer minden reggel automatikusan elkészíti és kiküldi (push-ban is) az előző nap elemzését - a tegnapi napon kívül nincs még történet, ahogy gyűlik az adat, a napi sorok visszakereshetők lesznek.
+            footerText: &{KFG_A_RENDSZER_MINDEN_REGGEL_AUTOMATIKUS}.
         }
     )
 
     region riasztasok (
         name: Riasztások
-        title: Szokatlanul rossz teljesítmény (utolsó órák)
+        title: &{KFG_UNUSUALLY_POOR_PERFORMANCE_RECENT_HO}.
         type: classicReport
         source {
             location: localDatabase
@@ -206,7 +206,7 @@ page 1 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Vonal
+                heading: &{KFG_ROUTE}.
             }
             layout {
                 sequence: 1
@@ -220,7 +220,7 @@ page 1 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Óra
+                heading: &{KFG_HOUR}.
             }
             layout {
                 sequence: 2
@@ -234,7 +234,7 @@ page 1 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Órai >5 perc (%)
+                heading: &{KFG_HOURLY_5_MIN}.
             }
             layout {
                 sequence: 3
@@ -248,7 +248,7 @@ page 1 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Napi átlag (%)
+                heading: &{KFG_DAILY_AVG}.
             }
             layout {
                 sequence: 4
@@ -263,7 +263,7 @@ page 1 (
             filename: kesesfigyelo_riasztasok
         }
         headerAndFooter {
-            footerText: A rendszer óránként összeveti minden vonal pontosságát a saját napi átlagával - ha egy órában szokatlanul sokat késnek a járatok (+20 pontnál nagyobb eltérés), itt jelenik meg a jelzés. Üres lista = minden vonal a megszokottan megy. Push-értesítés a fejléc harang ikonjával kapcsolható.
+            footerText: &{KFG_A_RENDSZER_R_NK_NT_SSZEVETI_MINDEN_V}.
         }
         componentAppearance {
             template: @/standard
@@ -308,7 +308,7 @@ page 1 (
             }
             appearance {
                 displayAs: dialog
-                title: Késésfigyelő AI asszisztens
+                title: &{KFG_DELAY_MONITOR_AI_ASSISTANT}.
             }
             quickActions {
                 message1: Melyik vonal a legpontosabb ma?
@@ -383,7 +383,7 @@ page 1 (
 
     region halozat-gauge (
         name: Hálózati pontszám
-        title: Mai hálózati pontszám (átlag a választott vonalakon)
+        title: &{KFG_TODAY_S_NETWORK_SCORE_AVERAGE_OF_SEL}.
         type: chart
         layout {
             sequence: 25
@@ -427,13 +427,13 @@ page 1 (
             }
         )
         headerAndFooter {
-            footerText: Ez a mérő a mai nap átlagos megbízhatósági pontszáma a választott vonalakon - 100 = minden járat pontosan ment, minél lejjebb áll a mutató, annál többet kellett az utasoknak várakozniuk.
+            footerText: &{KFG_EZ_A_M_R_A_MAI_NAP_TLAGOS_MEGB_ZHAT_}.
         }
     )
 
     region trend-chart (
         name: Napi trend
-        title: Hálózati pontszám alakulása (naponként)
+        title: &{KFG_NETWORK_SCORE_TREND_BY_DAY}.
         type: chart
         layout {
             sequence: 26
@@ -458,13 +458,13 @@ page 1 (
         axis x (
             identification {
                 name: x
-                title: Nap
+                title: &{KFG_DAY}.
             }
         )
         axis y (
             identification {
                 name: y
-                title: Pontszám
+                title: &{KFG_SCORE}.
             }
             value {
                 min: 0
@@ -494,13 +494,13 @@ page 1 (
             }
         )
         headerAndFooter {
-            footerText: Ez a görbe a hálózat átlagos napi pontszámát mutatja napok szerint - így látható, hogy a közlekedés általános pontossága javul-e vagy romlik az idő előrehaladtával.
+            footerText: &{KFG_EZ_A_G_RBE_A_H_L_ZAT_TLAGOS_NAPI_PON}.
         }
     )
 
     region pontszam-chart (
         name: Vonali pontosság ma
-        title: Megbízhatósági pontszám vonalanként (ma)
+        title: &{KFG_RELIABILITY_SCORE_BY_ROUTE_TODAY}.
         type: chart
         layout {
             sequence: 30
@@ -526,14 +526,14 @@ page 1 (
         axis x (
             identification {
                 name: x
-                title: Vonal
+                title: &{KFG_ROUTE_2}.
             }
         )
 
         axis y (
             identification {
                 name: y
-                title: Pontszám
+                title: &{KFG_SCORE_2}.
             }
             value {
                 min: 0
@@ -571,7 +571,7 @@ page 1 (
 
     region vonal-tablazat (
         name: Vonali adatok ma
-        title: Vonalankénti összesítés (ma)
+        title: &{KFG_SUMMARY_BY_ROUTE_TODAY}.
         type: classicReport
         source {
             location: localDatabase
@@ -610,7 +610,7 @@ page 1 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Vonal
+                heading: &{KFG_ROUTE_3}.
             }
             layout {
                 sequence: 1
@@ -624,7 +624,7 @@ page 1 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Megfigyelések (db)
+                heading: &{KFG_OBSERVATIONS}.
             }
             layout {
                 sequence: 2
@@ -638,7 +638,7 @@ page 1 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Járat-megfigyelések
+                heading: &{KFG_TRIP_OBSERVATIONS}.
             }
             layout {
                 sequence: 3
@@ -652,7 +652,7 @@ page 1 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Átlagos medián késés (perc)
+                heading: &{KFG_AVG_MEDIAN_DELAY_MIN}.
             }
             layout {
                 sequence: 4
@@ -666,7 +666,7 @@ page 1 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Átlagos P90 késés (perc)
+                heading: &{KFG_AVG_P90_DELAY_MIN}.
             }
             layout {
                 sequence: 5
@@ -680,7 +680,7 @@ page 1 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: >5 perc késés (%)
+                heading: &{KFG_5_MIN_DELAY}.
             }
             layout {
                 sequence: 6
@@ -695,7 +695,7 @@ page 1 (
             filename: kesesfigyelo_export
         }
         headerAndFooter {
-            footerText: A táblázat ugyanazokat a vonalakat sorolja ki számszerűen - minden szám mögött ennyi megfigyelés áll, így látható, mennyire megbízható az adat.
+            footerText: &{KFG_A_T_BL_ZAT_UGYANAZOKAT_A_VONALAKAT_S}.
         }
         componentAppearance {
             template: @/standard

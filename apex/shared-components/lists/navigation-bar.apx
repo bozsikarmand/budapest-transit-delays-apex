@@ -2,7 +2,7 @@ list navigation-bar (
     name: Navigation Bar
 
     entry push-ertesites (
-        label: Push-értesítés bekapcsolása
+        label: &{KFG_ENABLE_PUSH_NOTIFICATIONS}.
         icon {
             imageIconCssClasses: fa-bell
         }
@@ -18,7 +18,7 @@ list navigation-bar (
     )
 
     entry nyelv-valtas (
-        label: EN
+        label: &{KFG_EN}.
         icon {
             imageIconCssClasses: fa-language
         }
@@ -34,7 +34,7 @@ list navigation-bar (
     )
 
     entry tema-valaszto (
-        label: Sötét téma
+        label: &{KFG_DARK_MODE}.
         icon {
             imageIconCssClasses: fa-adjust
         }
@@ -50,7 +50,7 @@ list navigation-bar (
     )
 
     entry app-user (
-        label: &APP_USER.
+        label: &{KFG_APP_USER}.
         icon {
             imageIconCssClasses: fa-user
         }
@@ -69,7 +69,7 @@ list navigation-bar (
     )
 
     entry sign-out (
-        label: Kijelentkezés
+        label: &{KFG_SIGN_OUT}.
         icon {
             imageIconCssClasses: fa-sign-out
         }

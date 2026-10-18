@@ -1,7 +1,7 @@
 page 4 (
     name: Elemzés
     alias: ELEMZES
-    title: Elemzés
+    title: &{KFG_ANALYSIS}.
     appearance {
         pageTemplate: @/standard
         templateOptions: #DEFAULT#
@@ -13,7 +13,7 @@ page 4 (
 
     region modszer (
         name: Módszer
-        title: Mit és hogyan mérünk?
+        title: &{KFG_WHAT_AND_HOW_WE_MEASURE}.
         type: staticContent
         source {
             htmlCode: A megbízhatóságot nem egyszerűen „hány perc a késés"-sel mérjük, hanem <b>medián + 90. percentilis indulási késéssel</b> és az <b>5 percnél nagyobb késések arányával</b> - így egy-egy elakadt jármű nem torzítja el az egész vonal képét. Sűrű vonalon (4-6) a menetrendi késés helyett a <b>járművek követési szabálytalansága</b> számít, mert az utas úgyis felszáll az elsőre - a plusz várakozás a követés szórásából adódik. A teljes definíció a MODSZERTAN.md-ben olvasható.
@@ -30,7 +30,7 @@ page 4 (
 
     region top3 (
         name: Top 3 és bottom 3
-        title: A 3 legmegbízhatóbb és a 3 legkevésbé megbízható vonal ma
+        title: &{KFG_THE_3_MOST_AND_3_LEAST_RELIABLE_ROUT}.
         type: classicReport
         source {
             location: localDatabase
@@ -83,7 +83,7 @@ page 4 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Csoport
+                heading: &{KFG_GROUP}.
             }
             layout {
                 sequence: 1
@@ -94,7 +94,7 @@ page 4 (
             reportColumnQueryId: 2
             derivedColumn: N
             heading {
-                heading: Vonal
+                heading: &{KFG_ROUTE_5}.
             }
             layout {
                 sequence: 2
@@ -105,7 +105,7 @@ page 4 (
             reportColumnQueryId: 3
             derivedColumn: N
             heading {
-                heading: Pontszám
+                heading: &{KFG_SCORE_3}.
             }
             layout {
                 sequence: 3
@@ -116,7 +116,7 @@ page 4 (
             reportColumnQueryId: 4
             derivedColumn: N
             heading {
-                heading: Medián késés (perc)
+                heading: &{KFG_MEDIAN_DELAY_MIN_3}.
             }
             layout {
                 sequence: 4
@@ -127,7 +127,7 @@ page 4 (
             reportColumnQueryId: 5
             derivedColumn: N
             heading {
-                heading: Megfigyelés (db)
+                heading: &{KFG_OBSERVATIONS_4}.
             }
             layout {
                 sequence: 5
@@ -138,13 +138,13 @@ page 4 (
             numberOfRows: 6
         }
         headerAndFooter {
-            footerText: A központi kérdésre közvetlen válasz: a mai nap legjobb három és legrosszabb három vonala a megbízhatósági pontszám szerint, a pontszám mögötti megfigyelésszámmal együtt.
+            footerText: &{KFG_A_DIRECT_ANSWER_TO_THE_TASK_S_QUESTI}.
         }
     )
 
     region rangsor (
         name: Megbízhatósági rangsor
-        title: Vonalak rangsora ma (reliability pontszám)
+        title: &{KFG_ROUTE_RANKING_TODAY_RELIABILITY_SCOR}.
         type: classicReport
         source {
             location: localDatabase
@@ -190,7 +190,7 @@ page 4 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Vonal
+                heading: &{KFG_ROUTE_6}.
             }
             layout {
                 sequence: 1
@@ -204,7 +204,7 @@ page 4 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Pontszám
+                heading: &{KFG_SCORE_4}.
             }
             layout {
                 sequence: 2
@@ -218,7 +218,7 @@ page 4 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Megfigyelések (db)
+                heading: &{KFG_OBSERVATIONS_5}.
             }
             layout {
                 sequence: 3
@@ -232,7 +232,7 @@ page 4 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Medián késés (perc)
+                heading: &{KFG_MEDIAN_DELAY_MIN_4}.
             }
             layout {
                 sequence: 4
@@ -246,7 +246,7 @@ page 4 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: >5 perc (%)
+                heading: &{KFG_5_MIN_2}.
             }
             layout {
                 sequence: 5
@@ -272,7 +272,7 @@ page 4 (
 
     region napi-chart (
         name: Pontosság az óra folyamán
-        title: Medián indulási késés az órákban - 4-6 villamos vs. 4-es betétjárat (perc)
+        title: &{KFG_MEDIAN_DEPARTURE_DELAY_BY_HOUR_TRAM_}.
         type: chart
         layout {
             sequence: 40
@@ -298,14 +298,14 @@ page 4 (
         axis x (
             identification {
                 name: x
-                title: Óra
+                title: &{KFG_HOUR_6}.
             }
         )
 
         axis y (
             identification {
                 name: y
-                title: Medián késés (perc)
+                title: &{KFG_MEDIAN_DELAY_MIN_5}.
             }
             value {
                 min: 0
@@ -366,7 +366,7 @@ page 4 (
 
     region headway-chart (
         name: 4-6 követési idő
-        title: 4-6 villamos - követési szabálytalanság (CV) és plusz várakozás
+        title: &{KFG_TRAM_4_6_HEADWAY_IRREGULARITY_CV_AND}.
         type: chart
         layout {
             sequence: 55
@@ -392,14 +392,14 @@ page 4 (
         axis x (
             identification {
                 name: x
-                title: Időablak (15 perc)
+                title: &{KFG_TIME_WINDOW_15_MIN}.
             }
         )
 
         axis y (
             identification {
                 name: y
-                title: CV (szórás/átlag)
+                title: &{KFG_CV_STDDEV_MEAN}.
             }
             value {
                 min: 0
@@ -436,7 +436,7 @@ page 4 (
 
     region elorejelzes-report (
         name: Előrejelzés
-        title: Előrejelzés a következő órára (várható pontszám)
+        title: &{KFG_FORECAST_FOR_THE_NEXT_HOUR_EXPECTED_}.
         type: classicReport
         source {
             location: localDatabase
@@ -470,7 +470,7 @@ page 4 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Vonal
+                heading: &{KFG_ROUTE_7}.
             }
             layout {
                 sequence: 1
@@ -484,7 +484,7 @@ page 4 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Várt pontszám
+                heading: &{KFG_EXPECTED_SCORE}.
             }
             layout {
                 sequence: 2
@@ -498,7 +498,7 @@ page 4 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Előzmény (nap)
+                heading: &{KFG_HISTORY_DAYS}.
             }
             layout {
                 sequence: 3
@@ -513,7 +513,7 @@ page 4 (
             filename: kesesfigyelo_elorejelzes
         }
         headerAndFooter {
-            footerText: A táblázat a következő órára várható megbízhatósági pontszámot mutatja vonalanként - az előrejelzés az adott óra korábbi napokbeli átlagán alapul (az előzmény-napok száma mindig látható). Ahogy gyűlik a többnapos adat, az előrejelzés egyre pontosabb lesz, és a rendszer a későbbiekben a visszamérést is tárolja.
+            footerText: &{KFG_THE_TABLE_SHOWS_THE_EXPECTED_RELIABI}.
         }
         componentAppearance {
             template: @/standard
@@ -523,7 +523,7 @@ page 4 (
 
     region idojaras-report (
         name: Eső vs késés
-        title: Csapadék hatása a pontosságra (órai összevetés)
+        title: &{KFG_IMPACT_OF_PRECIPITATION_ON_PUNCTUALI}.
         type: classicReport
         source {
             location: localDatabase
@@ -563,7 +563,7 @@ page 4 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Csapadék
+                heading: &{KFG_PRECIPITATION}.
             }
             layout {
                 sequence: 1
@@ -577,7 +577,7 @@ page 4 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Átlagos >5 perc (%)
+                heading: &{KFG_AVERAGE_5_MIN}.
             }
             layout {
                 sequence: 2
@@ -591,7 +591,7 @@ page 4 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Óra-megfigyelések
+                heading: &{KFG_HOUR_OBSERVATIONS}.
             }
             layout {
                 sequence: 3
@@ -606,7 +606,7 @@ page 4 (
             filename: kesesfigyelo_idojaras
         }
         headerAndFooter {
-            footerText: A táblázat azt vizsgálja, hogy a csapadékos órákban átlagosan többet késnek-e a járatok - az open-meteo ingyenes időjárás-adatával párosítva. Figyelem: az eredmény korreláció, nem ok-okozat, és a minta mérete (az óra-megfigyelések száma) minden sorban látszik.
+            footerText: &{KFG_THE_TABLE_EXAMINES_WHETHER_TRIPS_ARE}.
         }
         componentAppearance {
             template: @/standard
@@ -616,7 +616,7 @@ page 4 (
 
     region alert-corr-report (
         name: Zavarok vs késés
-        title: BKK zavarok és a késés kapcsolata (órai összevetés)
+        title: &{KFG_RELATIONSHIP_BETWEEN_BKK_DISRUPTIONS}.
         type: classicReport
         source {
             location: localDatabase
@@ -659,7 +659,7 @@ page 4 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Óra típusa
+                heading: &{KFG_HOUR_TYPE}.
             }
             layout {
                 sequence: 1
@@ -673,7 +673,7 @@ page 4 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Átlagos >5 perc (%)
+                heading: &{KFG_AVERAGE_5_MIN_2}.
             }
             layout {
                 sequence: 2
@@ -687,7 +687,7 @@ page 4 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Óra-megfigyelések
+                heading: &{KFG_HOUR_OBSERVATIONS_2}.
             }
             layout {
                 sequence: 3
@@ -702,7 +702,7 @@ page 4 (
             filename: kesesfigyelo_zavarok
         }
         headerAndFooter {
-            footerText: A BKK zavar-feedjei alapján azon órákat, amikor a kiválasztott vonalainkat érintő forgalmi zavart jelzett a rendszer, összevetettük a zavar nélküli órákkal - hogy látszik, mennyit ront a pontosságon egy bejelentett zavar.
+            footerText: &{KFG_BASED_ON_THE_BKK_DISRUPTION_FEEDS_WE}.
         }
         componentAppearance {
             template: @/standard
@@ -712,7 +712,7 @@ page 4 (
 
     region hianyzo-report (
         name: Hiányzó járatok
-        title: Tervezett vs. megfigyelt járatok (ma, óránként)
+        title: &{KFG_SCHEDULED_VS_OBSERVED_TRIPS_TODAY_BY}.
         type: classicReport
         source {
             location: localDatabase
@@ -751,7 +751,7 @@ page 4 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Vonal
+                heading: &{KFG_ROUTE_8}.
             }
             layout {
                 sequence: 1
@@ -765,7 +765,7 @@ page 4 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Óra
+                heading: &{KFG_HOUR_7}.
             }
             layout {
                 sequence: 2
@@ -779,7 +779,7 @@ page 4 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Tervezett
+                heading: &{KFG_SCHEDULED}.
             }
             layout {
                 sequence: 3
@@ -793,7 +793,7 @@ page 4 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Megfigyelt
+                heading: &{KFG_OBSERVED}.
             }
             layout {
                 sequence: 4
@@ -807,7 +807,7 @@ page 4 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Hiányzik
+                heading: &{KFG_MISSING}.
             }
             layout {
                 sequence: 5
@@ -829,7 +829,7 @@ page 4 (
 
     region napok-chart (
         name: Napok közötti összehasonlítás
-        title: Napi megbízhatósági pontszám vonalanként (az elmúlt napok)
+        title: &{KFG_DAILY_RELIABILITY_SCORE_BY_ROUTE_REC}.
         type: chart
         layout {
             sequence: 59
@@ -855,14 +855,14 @@ page 4 (
         axis x (
             identification {
                 name: x
-                title: Vonal
+                title: &{KFG_ROUTE_9}.
             }
         )
 
         axis y (
             identification {
                 name: y
-                title: Pontszám
+                title: &{KFG_SCORE_5}.
             }
             value {
                 min: 0
@@ -871,7 +871,7 @@ page 4 (
         )
 
         headerAndFooter {
-            footerText: A grafikon az elmúlt napok napi pontszámait veti össze vonalanként - ahogy telnek a napok, a "(előző nap)" jelölésű pontokkal követhető, hogy romlik-e vagy javul-e egy vonal megbízhatósága.
+            footerText: &{KFG_THE_CHART_COMPARES_DAILY_SCORES_BY_R}.
         }
 
         series napok (
@@ -904,7 +904,7 @@ page 4 (
 
     region forecast-report (
         name: Forecast pontosság
-        title: Becslési hiba (|becsült - tényleges| indulás) óránként
+        title: &{KFG_ESTIMATION_ERROR_ESTIMATED_ACTUAL_DE}.
         type: classicReport
         source {
             location: localDatabase
@@ -942,7 +942,7 @@ page 4 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Vonal
+                heading: &{KFG_ROUTE_10}.
             }
             layout {
                 sequence: 1
@@ -956,7 +956,7 @@ page 4 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Óra
+                heading: &{KFG_HOUR_8}.
             }
             layout {
                 sequence: 2
@@ -970,7 +970,7 @@ page 4 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Medián hiba (mp)
+                heading: &{KFG_MEDIAN_ERROR_SEC}.
             }
             layout {
                 sequence: 3
@@ -984,7 +984,7 @@ page 4 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: 1 percen belül (%)
+                heading: &{KFG_WITHIN_1_MIN}.
             }
             layout {
                 sequence: 4
@@ -998,7 +998,7 @@ page 4 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Megfigyelések
+                heading: &{KFG_OBSERVATIONS_6}.
             }
             layout {
                 sequence: 5

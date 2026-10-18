@@ -1,7 +1,7 @@
 page 7 (
     name: Funkciók
     alias: FUNKCIOK
-    title: Funkciók és készültség
+    title: &{KFG_FEATURES_AND_COMPLETION}.
     appearance {
         pageTemplate: @/standard
         templateOptions: #DEFAULT#
@@ -29,7 +29,7 @@ page 7 (
 
     region alapok (
         name: Alapvető funkciók
-        title: Alapfunkciók
+        title: &{KFG_CORE_FEATURES_REQUIRED_BY_THE_BRIEF}.
         type: classicReport
         source {
             location: localDatabase
@@ -87,7 +87,7 @@ page 7 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Funkció
+                heading: &{KFG_FEATURE}.
             }
             layout {
                 sequence: 2
@@ -98,7 +98,7 @@ page 7 (
             reportColumnQueryId: 3
             derivedColumn: N
             heading {
-                heading: Státusz
+                heading: &{KFG_STATUS}.
             }
             layout {
                 sequence: 3
@@ -109,7 +109,7 @@ page 7 (
             reportColumnQueryId: 4
             derivedColumn: N
             heading {
-                heading: Megjegyzés
+                heading: &{KFG_NOTES}.
             }
             layout {
                 sequence: 4
@@ -120,13 +120,13 @@ page 7 (
             numberOfRows: 20
         }
         headerAndFooter {
-            footerText: Az alapfunkciók mindegyike elkészült és élő adatokkal működik - az állítások mögött a repóban (README, MODSZERTAN) és az Adatminőség oldalon megnézhető a bizonyíték.
+            footerText: &{KFG_EVERY_REQUIRED_ELEMENT_IS_COMPLETE_A}.
         }
     )
 
     region extrak (
         name: Extrák
-        title: Extrák és bővítések készültséggel
+        title: &{KFG_EXTRAS_AND_EXTENSIONS_WITH_COMPLETIO}.
         type: classicReport
         source {
             location: localDatabase
@@ -205,7 +205,7 @@ page 7 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Extrák
+                heading: &{KFG_EXTRAS}.
             }
             layout {
                 sequence: 2
@@ -216,7 +216,7 @@ page 7 (
             reportColumnQueryId: 3
             derivedColumn: N
             heading {
-                heading: Készültség
+                heading: &{KFG_COMPLETION}.
             }
             layout {
                 sequence: 3
@@ -227,7 +227,7 @@ page 7 (
             reportColumnQueryId: 4
             derivedColumn: N
             heading {
-                heading: Megjegyzés
+                heading: &{KFG_NOTES_2}.
             }
             layout {
                 sequence: 4
@@ -238,7 +238,7 @@ page 7 (
             numberOfRows: 20
         }
         headerAndFooter {
-            footerText: A készültség a repó FEJLESZTÉSI-IRÁNYOK.md állapotát tükrözi: ami „tervben", az nem hiányzik a működéshez (helyettesítő megoldás van), hanem a továbbfejlesztés lehetősége.
+            footerText: &{KFG_COMPLETION_REFLECTS_THE_REPO_S_FEJLE}.
         }
     )
 )

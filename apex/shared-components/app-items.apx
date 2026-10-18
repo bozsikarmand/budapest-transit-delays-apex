@@ -1,0 +1,7 @@
+appItem FSP_LANGUAGE_PREFERENCE (
+    scope: app
+    security {
+        sessionStateProtection: unrestricted
+        escapeSpecialChars: true
+    }
+)

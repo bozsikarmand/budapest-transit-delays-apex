@@ -1,7 +1,7 @@
 page 8 (
     name: Összehasonlítás
     alias: OSSZEHASONLITAS
-    title: Vonalak összehasonlítása
+    title: &{KFG_COMPARE_ROUTES}.
     appearance {
         pageTemplate: @/standard
         templateOptions: #DEFAULT#
@@ -13,7 +13,7 @@ page 8 (
 
     region szuro (
         name: Szűrő
-        title: Válassz két vonalat az összevetéshez
+        title: &{KFG_PICK_TWO_ROUTES_TO_COMPARE}.
         type: staticContent
         layout {
             sequence: 10
@@ -28,7 +28,7 @@ page 8 (
     pageItem P8_VONAL_A (
         type: selectList
         label {
-            label: A vonal
+            label: &{KFG_ROUTE_A}.
             alignment: right
         }
         lov {
@@ -60,7 +60,7 @@ page 8 (
     pageItem P8_VONAL_B (
         type: selectList
         label {
-            label: B vonal
+            label: &{KFG_ROUTE_B}.
             alignment: right
         }
         lov {
@@ -136,7 +136,7 @@ page 8 (
 
     region ora-chart (
         name: Óránkénti késés összevetés
-        title: Indulási késés óránként ma (perc, medián - A vs B)
+        title: &{KFG_HOURLY_DEPARTURE_DELAY_TODAY_MIN_MED}.
         type: chart
         layout {
             sequence: 20
@@ -155,13 +155,13 @@ page 8 (
         axis x (
             identification {
                 name: x
-                title: Óra
+                title: &{KFG_HOUR_9}.
             }
         )
         axis y (
             identification {
                 name: y
-                title: Medián késés (perc)
+                title: &{KFG_MEDIAN_DELAY_MIN_6}.
             }
         )
         series vonal_a (
@@ -214,7 +214,7 @@ page 8 (
 
     region osszehasonlitas-tablazat (
         name: Napi összevetés
-        title: Mai napi mutatók A vs B
+        title: &{KFG_TODAY_S_METRICS_A_VS_B}.
         type: classicReport
         source {
             location: localDatabase
@@ -274,7 +274,7 @@ page 8 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Mutató
+                heading: &{KFG_METRIC}.
             }
             layout {
                 sequence: 2
@@ -285,7 +285,7 @@ page 8 (
             reportColumnQueryId: 3
             derivedColumn: N
             heading {
-                heading: A vonal
+                heading: &{KFG_ROUTE_A_2}.
             }
             layout {
                 sequence: 3
@@ -296,7 +296,7 @@ page 8 (
             reportColumnQueryId: 4
             derivedColumn: N
             heading {
-                heading: B vonal
+                heading: &{KFG_ROUTE_B_2}.
             }
             layout {
                 sequence: 4
@@ -307,13 +307,13 @@ page 8 (
             numberOfRows: 10
         }
         headerAndFooter {
-            footerText: A táblázat a mai nap összesített mutatóit veti össze a két választott vonalon - üres cella = ahhoz a vonalhoz ma még nincs elég adat (pl. nem közlekedik).
+            footerText: &{KFG_THE_TABLE_COMPARES_THE_AGGREGATED_ME}.
         }
     )
 
     region headway-osszehasonlitas (
         name: Követési szabálytalanság összevetés
-        title: Mai követési szabálytalanság (többletvárakozás + max CV)
+        title: &{KFG_TODAY_S_HEADWAY_IRREGULARITY_EXTRA_W}.
         type: classicReport
         source {
             location: localDatabase
@@ -364,7 +364,7 @@ page 8 (
                 valueIdentifiesRow: true
             }
             heading {
-                heading: Vonal
+                heading: &{KFG_ROUTE_11}.
             }
             layout {
                 sequence: 1
@@ -375,7 +375,7 @@ page 8 (
             reportColumnQueryId: 2
             derivedColumn: N
             heading {
-                heading: Többletvárakozás (perc/utas)
+                heading: &{KFG_EXTRA_WAIT_MIN_PASSENGER}.
             }
             layout {
                 sequence: 2
@@ -386,7 +386,7 @@ page 8 (
             reportColumnQueryId: 3
             derivedColumn: N
             heading {
-                heading: Max CV (torlódás)
+                heading: &{KFG_MAX_CV_BUNCHING}.
             }
             layout {
                 sequence: 3
@@ -397,7 +397,7 @@ page 8 (
             reportColumnQueryId: 4
             derivedColumn: N
             heading {
-                heading: Események (db)
+                heading: &{KFG_EVENTS_COUNT}.
             }
             layout {
                 sequence: 4
@@ -408,7 +408,7 @@ page 8 (
             numberOfRows: 5
         }
         headerAndFooter {
-            footerText: A CV minél magasabb, annál jobban összetorlódnak a járművek (a „plusz várakozás" az utasra eső többletperc). A sűrű vonalakon (pl. 4-6) ez a szám sokkal fontosabb, mint a menetrendi késés.
+            footerText: &{KFG_THE_HIGHER_THE_CV_THE_MORE_VEHICLES_}.
         }
     )
 )

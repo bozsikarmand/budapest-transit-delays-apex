@@ -36,6 +36,11 @@ app KESFIG (
     javaScript {
         fileUrls: #APP_FILES#js/kfg-theme.js?v=#APP_VERSION#
     }
+    globalization {
+        primaryLanguage: hu
+        translationMethod: textMessages
+        languageDerivedFrom: itemPreference
+    }
     appFormatMasks {
         date: DS
         timestamp: DS

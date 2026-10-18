@@ -1,7 +1,7 @@
 page 6 (
     name: Naptár
     alias: NAPTAR
-    title: Napi pontszámok naptárban
+    title: &{KFG_DAILY_SCORES_IN_A_CALENDAR}.
     appearance {
         pageTemplate: @/standard
         templateOptions: #DEFAULT#
@@ -13,7 +13,7 @@ page 6 (
 
     region naptar (
         name: Pontszám naptár
-        title: Vonalankénti napi pontszám (kattints a napra)
+        title: &{KFG_DAILY_SCORE_BY_ROUTE_CLICK_A_DAY}.
         type: calendar
         source {
             location: localDatabase
