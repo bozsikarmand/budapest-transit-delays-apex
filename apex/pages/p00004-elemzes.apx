@@ -28,6 +28,120 @@ page 4 (
         }
     )
 
+    region top3 (
+        name: Top 3 és bottom 3
+        title: A 3 legmegbízhatóbb és a 3 legkevésbé megbízható vonal ma
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                with ma as (
+                  select trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)) as nap from dual
+                ),
+                r as (
+                  select r.route_short_name as vonal,
+                         round(avg(d.score), 1) as pontszam,
+                         round(avg(d.median_delay_s)/60, 1) as median_perc,
+                         sum(d.obs_count) as megfigyeles,
+                         row_number() over (order by avg(d.score) desc) as helyezes,
+                         count(*) over () as osszes
+                  from kfg_agg_route_day d
+                  join ma on trunc(d.nap) = ma.nap
+                  join kfg_st_route r on r.route_id = d.route_id
+                  group by r.route_short_name
+                    having avg(d.score) is not null
+                )
+                select case when helyezes <= 3 then 'Top ' || helyezes
+                            else 'Bottom ' || (osszes - helyezes + 1) end as CSOPORT,
+                       vonal as VONAL,
+                       pontszam as PONTSZAM,
+                       median_perc as MEDIAN_PERC,
+                       megfigyeles as MEGFIGYELES
+                from r
+                where helyezes <= 3 or helyezes > osszes - 3
+                order by pontszam desc nulls last
+                ```
+        }
+        layout {
+            sequence: 15
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        column CSOPORT (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
+            heading {
+                heading: Csoport
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column VONAL (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Vonal
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column PONTSZAM (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Pontszám
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column MEDIAN_PERC (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Medián késés (perc)
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        column MEGFIGYELES (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Megfigyelés (db)
+            }
+            layout {
+                sequence: 5
+            }
+        )
+
+        reportLayout {
+            numberOfRows: 6
+        }
+        headerAndFooter {
+            footerText: A központi kérdésre közvetlen válasz: a mai nap legjobb három és legrosszabb három vonala a megbízhatósági pontszám szerint, a pontszám mögötti megfigyelésszámmal együtt.
+        }
+    )
+
     region rangsor (
         name: Megbízhatósági rangsor
         title: Vonalak rangsora ma (reliability pontszám)

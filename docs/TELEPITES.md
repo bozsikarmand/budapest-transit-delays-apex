@@ -1,0 +1,105 @@
+# Helyi telepítés nulláról (tapasztalt, 2026-10-18-i állapot)
+
+Ez a leírás egy **teljesen új gépre** viszi fel a rendszert a repóból.
+A gyűjtő és az app ugyanazon az Oracle 26ai + APEX környezeten fut
+(nincs külön szerver).
+
+## 1. Környezet: Oracle 26ai + APEX 26.2 (helyi konténer)
+
+A legegyszerűbb az [UC Local APEX Dev](https://github.com/United-Codes/uc-local-apex-dev)
+projekt (podman/docker-compose, ingyenes): felhúzza az Oracle 26ai Free-t
+(1521) és az ORDS-ot (8181), APEX 26.2-vel.
+
+Ha saját konténert indítasz (a mi mintánk):
+
+```bash
+podman volume create oradata-26ai
+podman network create kfg-test   # tetszőleges név
+podman run -d --name local-26ai --network kfg-test \
+  -p 127.0.0.1:1522:1521 -v oradata-26ai:/opt/oracle/oradata:Z \
+  -e ORACLE_PWD='<erős jelszó>' -e DBSERVICENAME=FREEPDB1 \
+  -e DBHOST=local-26ai-test container-registry.oracle.com/database/free:23.26.3.0
+# első boot: percek (DB + APEX települ)
+podman exec -it local-26ai bash -lc 'sqlplus / as sysdba'   # SYS belépés
+```
+
+> A konténer belsejében a `bash -lc` kell az oraenv miatt (simán
+> `podman exec ... sqlplus` NEM találja az ORACLE_SID-et).
+
+## 2. KFG séma + APEX workspace
+
+SYS-ként (FREEPDB1-ben):
+
+```sql
+create user kfg identified by "<jelszó>" default tablespace users
+  quota unlimited on users;
+grant connect, resource, create view, create job, create procedure,
+      create sequence, create table, create type, create synonym,
+      create public synonym, create trigger to kfg;
+grant execute on dbms_scheduler to kfg;
+grant execute on utl_http to kfg;
+grant execute on dbms_crypto to kfg;
+-- APEX workspace (az apex_instance_admin SYS-ből is megy):
+exec apex_instance_admin.add_workspace(p_workspace => 'KFG', p_primary_schema => 'KFG');
+```
+
+## 3. Séma-telepítés
+
+```bash
+git clone https://github.com/bozsikarmand/kesesfigyelo-apex.git
+cd kesesfigyelo-apex
+cp .env.example .env        # BKK_API_KEY (+ GROQ_API_KEY, REPLICATE opcionális)
+./scripts/install.sh <sqlcl-kapcsolat>     # DDL + csomagok + seed + jobok (tiltva)
+```
+
+## 4. Hálózati ACL (SYS-sel, egyszer)
+
+```bash
+podman exec <db-konténer> sqlplus -s / as sysdba @scripts/grant_network.sql KFG
+```
+
+## 5. Kulcsok
+
+```bash
+./scripts/set_api_key.sh        # BKK kulcs -> kfg_config (titkos)
+```
+
+## 6. APEX app import
+
+```bash
+scripts/build_app_variant.sh oci  build/apex-oci    # ha APEX 26.1 a cél (OCI)
+scripts/build_app_variant.sh local build/apex-local # ha APEX 26.2 (helyi dev)
+sql -name <kapcsolat> <<'EOF'
+begin apex_application_install.set_application_id(103); end;
+/
+apex import -input "build/apex-local"        # vagy build/apex-oci
+exit
+EOF
+./scripts/set_groq_credential.sh <kapcsolat>  # KÖTELEZŐ az import után!
+```
+
+> **Fontos:** az app-import a Groq-credential shellt újrahozza és **törli a
+> tárolt kulcsot** – ezért `set_groq_credential.sh` minden import után kell
+> (az APEX UI-ban is megteheted: Credentials → „KFG Groq API kulcs" →
+> érték: `Bearer gsk_...`).
+
+## 7. Jobok + első tesztek
+
+```sql
+@scripts/enable_jobs.sql
+```
+
+```bash
+./scripts/run_tests.sh         # 64 teszt
+```
+
+## 8. Ellenőrzés
+
+- App: `http://localhost:8181/ords/r/kfg/kesfig/`
+- Adatminőség oldal: az első fetch után a folyamatossági számláló indul,
+  a „Lyukak" táblának üresnek kell maradnia.
+- OCI-s (APEX 26.1.x) célra mindig a `build/apex-oci` variánst importáld.
+
+Ismert környezeti sajátosságok (OCI Always Free, 0,2 ECPU): a statikus
+GTFS-betöltés a perces jobokkal deadlockolhat – retry-val kezelt, nagy
+betöltéshez lásd `scripts/adb_stop_times_load.sql`. Részletek: MODSZERTAN.md.
