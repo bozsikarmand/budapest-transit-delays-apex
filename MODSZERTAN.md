@@ -154,9 +154,15 @@ pontosságot a többnapos adatból kalibráljuk.)
   kb. 10–20 mp-en frissül; 60 mp a perces schedulerrel megbízhatóan tartható, a
   BKK irányelveivel (ne terheld) összhangban van; az esemény-detektáláshoz
   (indulás) ±1 perc pontosságot ad.
-- **Hol fut**: az adatbázison belül (DBMS_SCHEDULER). A gyűjtő életciklusa az
-  adatbáziséval azonos: nincs külön hoszt, amely kieshet. Élesben Oracle Cloud
-  Always Free Autonomous Database.
+- **Hol fut**: az adatbázison belül (DBMS_SCHEDULER), élesben Oracle Cloud
+  Always Free Autonomous Database (eu-frankfurt-1). A „hol fusson" kérdésnél
+  három opciót mérlegeltem: a saját gépem azért esett ki, mert a „3 nap
+  felügyelet nélkül" feltételét tenné kockázatosabbá (alvás, újraindulás);
+  a GitHub Action perces ütemezésre nem való, és az adatbázist akkor is
+  máshol kellene tartani. Az OCI Always Free azért nyert: nulla forintért
+  ad egy 7/24 adatbázist ÉS a hozzá tartozó APEX-webfelület tárhelyét egyben
+  – nincs külön hoszt, amely kieshet, a gyűjtő életciklusa az adatbáziséval
+  azonos, és a 3 napos futás a laptopomtól teljesen függetlenül bizonyítható.
 - **Újrafuttathatóság**: nyers BLOB + `parse_status` állapotgép + unique
   kulcsok; a parse tetszőlegesen újraindítható.
 - **Retenció** (a tárhely-igény kordában tartásához): nyers payload 3 óra
