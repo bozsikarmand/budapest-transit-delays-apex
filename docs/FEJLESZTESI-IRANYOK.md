@@ -1,7 +1,6 @@
 # Fejlesztési irányok (TODO)
 
-Íme őszintén, amit **még nem valósítottam meg** – a továbbfejlesztéshez
-gyűjtöttem. Ahol „helyettesítő" megoldás van, az most is működik; a lista a
+Amit **még nem valósítottam meg**, azt itt gyűjtöttem össze a továbbfejlesztéshez. Ahol „helyettesítő" megoldás van, az most is működik; a lista a
 továbbfejlesztés lehetőségeit mutatja.
 
 ## Rövid táv
@@ -36,7 +35,7 @@ továbbfejlesztés lehetőségeit mutatja.
 ## Megfontolt döntések
 - **A hitelesítés ELTÁVOLÍTVA** (No Authentication): az adatok nyilvánosak
   (BKK OpenData, CC BY 4.0), az app csak olvas, így a bejelentkezés csak
-  súrlódás lett volna - a demózáskor is egyszerűbb. (Az email-2FA
+  súrlódás lett volna, és a demózást is bonyolította volna. (Az email-2FA
   ötlet innen válik értelmessé: nincs mit kétfaktorozni.)
 - Az AI-asszisztens nyilvános használata a Groq ingyenes keretébe és a
   szolgáltatás token-korlátjába védett.

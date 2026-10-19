@@ -36,7 +36,8 @@ A legfontosabb döntéseim:
 - **Deduplikáció** feed-szinten (unique kulcs + fetch-előtti ellenőrzés) és
   parse-szinten – ugyanazt az adatot kétszer betölteni nem lehet (teszteltem).
 - **Hibatűrés**: egy kiesett lekérdezés sosem állítja le a gyűjtőt; minden
-  hívás naplózva, a lyukak kimutathatók. Öngyógyító watchdog vigyáz rá.
+  hívás naplózva, a lyukak kimutathatók. Egy hárompercenkénti őrfeladat
+  magától újraindítja a gyűjtést, ha kell.
 - **Retenció** (a tárhely kordában tartásához): nyers payload 3 óra, STU 4 óra,
   TU/VP 48 óra; az aggregátumok véglegesen megmaradnak – így a 20 GB-os Always Free
   keret bőven elég hónapokra.
@@ -55,7 +56,7 @@ Oracle 26ai + APEX 26.2 konténer (indítás: docs/TELEPITES.md).
 
 1. **Áttekintő** – KPI-kártyák (átlagos medián késés, legjobb/legrosszabb vonal,
    folyamatos rögzítés ideje ms-pontosan), riasztások, hálózati pontszám-gauge,
-   napi trend, vonalankénti összesítés, **reggeli automatikus digest**.
+   napi alakulás, vonalankénti összesítés, **reggeli automatikus összefoglaló**.
 2. **Vonal részletesen** – óránkénti késés, megállónkénti halmozódás, headway-CV,
    és a **többnapos nézet** (napi alakulás + ma vs tegnap).
 3. **Térkép** – élő járművek (utolsó 3 perc) + megállónkénti késés rétegekkel.
@@ -64,29 +65,30 @@ Oracle 26ai + APEX 26.2 konténer (indítás: docs/TELEPITES.md).
 5. **Összehasonlítás** – két tetszőleges vonal egymás mellett (grafikon + mutatók).
 6. **Naptár** – vonalankénti napi pontszám, színkódolva.
 7. **Adatminőség** – a folyamatossági bizonyíték, az óránkénti sikeresség, a
-   lyukak, és a **külső API-k egészségügyi kijelzője**.
-8. **3 nap egyben** – minden riport a teljes gyűjtési
-   időszakra, megfigyelésszámokkal.
+   lyukak, és a **külső API-k állapotkijelzője**.
+8. **3 nap egyben** – minden riport a teljes gyűjtési időszakra,
+   megfigyelésszámokkal.
 9. **Funkciók** – az alapfunkciók és az extrák készültsége egy helyen.
 
 Plusz: **AI-asszisztens** (Select AI + Groq), **riasztások ntfy push-szal**,
 **PWA** (telepíthető), **világos/sötét téma**, **CSV-export** minden táblázathoz.
 
-## A működés bizonyítékai
+## Ahol a szavakat adatokkal tudom alátámasztani
 
-- **Folyamatosság**: az Adatminőség oldalon ms-pontos számláló mutatja, hogy
+- **Folyamatosság**: az Adatminőség oldalon ezredmásodperc-pontos számláló
+  mutatja, hogy
   a rögzítés megszakítás nélkül fut; a „lyukak" tábla üresen marad. Definíció és
   mérési mód: MODSZERTAN.md.
 - **Adatmennyiség**: minden állításhoz megfigyelésszám tartozik; a
   `scripts/export_samples.sql` a teljes aggregált adatot CSV-be menti
   (a `samples/` csomag az élő rendszerből készült).
-- **Hibakezelés**: a fejlesztés alatt ténylegesen előfordult hibák
-  (tárhelytelítődés, zárfajta-verseny a free tier CPU-ján) naplózva, javítva,
-  és a megoldásuk a repóban van – lásd a commit-üzeneteket.
+- **Hibakezelés**: a fejlesztés során ténylegesen előfordult hibák
+  (tárhelytelítődés, zárfajta-verseny a free tier CPU-ján) naplózva lettek,
+  javítottam őket, és a megoldás benne van a repóban (commit-üzenetek).
 - **Tesztek**: 64 automatizált teszt a kulcslogikára (protobuf-dekódolás,
   késésszámítás, duplikátumszűrés, aggregálás) – zöld.
-- **Promóvideó**: AI b-roll-lal és magyar narrációval, reprodukálható pipeline
-  a repóban.
+- **Promóvideó**: AI-generált háttérfelvételekkel és magyar narrációval;
+  a legyártásának lépései is benne vannak a repóban.
 
 ## Miért így döntöttem – módszertan
 
@@ -99,7 +101,7 @@ eltűnő járatok, betétjáratok) és az ismert korlátok: **MODSZERTAN.md**.
 
 ## Repó és reprodukálhatóság
 
-Nyilvános repó, fokozatos commit-historyval: **github.com/bozsikarmand/kesesfigyelo-apex**
+Nyilvános repó, fokozatos commit-előzménnyel: **github.com/bozsikarmand/kesesfigyelo-apex**
 (mirror: gitlab.com/bozsikarmand/kesesfigyelo-apex). Nulláról telepítés:
 `docs/TELEPITES.md`; tiszta sémára telepítve és 64/64 teszttel bizonyítva.
 

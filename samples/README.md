@@ -16,7 +16,7 @@ a minta az értelmezett, végleges mutatókat tartalmazza.)
 | `kfg_agg_forecast.csv` | FUTÁR becslés pontossága (saját kérdés) óránként |
 | `kfg_vw_quality_hourly.csv` | Adatminőség: sikeres lekérdezések száma óránként, feedenként |
 | `kfg_vw_uptime.csv` | Folyamatossági pillanatkép: a megszakítás nélküli futás kezdete és hossza |
-| `kfg_daily_digest.csv` | Napi automatikus összefoglalók (reggeli digest + push tartalma) |
+| `kfg_daily_digest.csv` | A napi automatikus összefoglalók (a reggeli kártya és a push tartalma) |
 
 Az aktuális csomag az **OCI Always Free ADB-n futó éles gyűjtésből** készült
 (2026-10-18, a 3 napos futás első napján); `scripts/export_samples.sql`
