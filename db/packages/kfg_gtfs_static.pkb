@@ -181,6 +181,7 @@ create or replace package body kfg_gtfs_static as
     l_f      kfg_varchar_list;
     l_line_no integer := 0;
     l_bad    integer := 0;
+    l_ok     integer := 0;
     -- darabos beolvasas: 30k-s chunkok, a sorokat egy puffertartalekbol
     -- folytatjuk (a dbms_lob.instr-os sor-per-sor ciklus a kis CPU-ju
     -- ADB free peldanykon CPU-idokorlatot üthet)
@@ -239,6 +240,7 @@ create or replace package body kfg_gtfs_static as
             to_number(l_f(5) default null on conversion error),
             l_f(2), l_f(3), l_f(4),
             gtfs_time_to_secs(l_f(3)), gtfs_time_to_secs(l_f(4)));
+          l_ok := l_ok + 1;
         exception
           when others then
             l_bad := l_bad + 1;
@@ -246,8 +248,12 @@ create or replace package body kfg_gtfs_static as
       end loop;
     end loop;
     dbms_lob.freetemporary(l_clob);
-    if l_bad > 0 then
-      dbms_output.put_line('load_stop_times_filtered: ' || l_bad || ' serult sor kihagyva');
+    dbms_output.put_line('load_stop_times_filtered: ' || l_ok || ' sor beillesztve, ' || l_bad || ' kihagyva');
+    -- csendes nulla tilott: ha a szuro egyaltalan nem talalt part, az bug,
+    -- nem "ures nap" - mostanig ilyenkor a betoltes sikeresnek latszott
+    if l_ok = 0 then
+      raise_application_error(-20901,
+        'stop_times: egy sor sem illesztheto be (ures a szurt trip-halmaz vagy tomeges FK/attrhiba)');
     end if;
   end load_stop_times_filtered;
 
@@ -265,6 +271,16 @@ create or replace package body kfg_gtfs_static as
     l_n_routes integer; l_n_trips integer; l_n_stops integer; l_n_stimes integer;
     l_errm    varchar2(4000);
   begin
+    -- Auto-parallel tiltasa: a medium szolgaltatas AUTO fokuszaba allithatja a
+    -- nagy delete/insert utasitasokat, a slave-ok pedig az ADB free 0,2 ECPU-n
+    -- PS-enqueue eheztetest es testverzar-deadlockot (ORA-12860) okoznak -
+    -- a 2026-10-19-i beragadt toltot ez okozta. (A parallel_degree_policy
+    -- szintje ADB-n nem allithato sessionbol - ORA-01031 -, ezert a disable
+    -- utasitasok + NOPARALLEL hintek a hordozhato ut.)
+    begin execute immediate 'alter session disable parallel dml';
+    exception when others then null; end;
+    begin execute immediate 'alter session disable parallel query';
+    exception when others then null; end;
     -- Atfedes-vedelem: a statikus toltot csak a fetch_static job hivja (a
     -- perces parse job nem erinti a GTFS_ZIP-et), ezert a sajat zarunkat
     -- hasznaljuk - a LOCK_PARSE-t a perces parse job tartja sokat, amitol
@@ -313,12 +329,12 @@ create or replace package body kfg_gtfs_static as
     end if;
 
     -- Regi torlese (child -> parent), igy a betoltes ujrafuttathato
-    delete from kfg_st_stop_time;
-    delete from kfg_st_trip;
-    delete from kfg_st_stop;
-    delete from kfg_st_route;
-    delete from kfg_st_calendar_dates;
-    delete from kfg_st_calendar;
+    delete /*+ noparallel(kfg_st_stop_time) */  from kfg_st_stop_time;
+    delete /*+ noparallel(kfg_st_trip) */       from kfg_st_trip;
+    delete /*+ noparallel(kfg_st_stop) */       from kfg_st_stop;
+    delete /*+ noparallel(kfg_st_route) */      from kfg_st_route;
+    delete /*+ noparallel(kfg_st_calendar_dates) */ from kfg_st_calendar_dates;
+    delete /*+ noparallel(kfg_st_calendar) */   from kfg_st_calendar;
 
     load_file(l_routes,   'ROUTES');
     load_file(l_trips,    'TRIPS');
@@ -329,16 +345,9 @@ create or replace package body kfg_gtfs_static as
     -- a trip-feloldashoz) nem var sokaig a zarokra, es a deadlock-ablak
     -- (ORa-12860 a kis CPU-ju ADB free peldanyokon) jelentosen csokken
     commit;
-    load_stop_times_filtered(l_stimes);
-    commit;
-
-    select count(*) into l_n_routes from kfg_st_route;
-    select count(*) into l_n_trips  from kfg_st_trip;
-    select count(*) into l_n_stops  from kfg_st_stop;
-    select count(*) into l_n_stimes from kfg_st_stop_time;
-
-    -- Chosen route feloldas: a short_name alapjan, a LEGTOBB jaratot ado
-    -- valtozatot valasztjuk (pl. 4-6-bol a 3046-ot, nem a VP46-ot)
+    -- Chosen route feloldas a stop_times szures ELOTT: az elso telepiteskor
+    -- meg NULL volt a route_id, igy a szuro ures halmazra futott es a
+    -- stop_times csendben 0 soros maradt (2026-10-19-i bug)
     merge into kfg_chosen_route c
     using (
       select short_name, route_id from (
@@ -353,6 +362,14 @@ create or replace package body kfg_gtfs_static as
     ) s
     on (c.route_short_name = s.short_name)
     when matched then update set c.route_id = s.route_id;
+
+    load_stop_times_filtered(l_stimes);
+    commit;
+
+    select count(*) into l_n_routes from kfg_st_route;
+    select count(*) into l_n_trips  from kfg_st_trip;
+    select count(*) into l_n_stops  from kfg_st_stop;
+    select count(*) into l_n_stimes from kfg_st_stop_time;
 
     insert into kfg_gtfs_load (raw_id, feed_version) values (p_raw_id, l_version);
 

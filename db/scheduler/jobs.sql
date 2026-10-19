@@ -44,7 +44,7 @@ begin
     job_name        => 'KFG_FETCH_STATIC',
     job_type        => 'PLSQL_BLOCK',
     job_action      => 'begin kfg_fetch.run_static_fetch; end;',
-    start_date      => systimestamp,
+    start_date      => systimestamp at time zone 'Europe/Budapest',
     repeat_interval => 'freq=daily; byhour=3; byminute=40',
     enabled         => false,
     auto_drop       => false,
@@ -85,7 +85,7 @@ begin
   select max(fetched_at) into l_utolso
   from kfg_rt_raw
   where feed_type in ('TRIP_UPDATES','VEHICLE_POSITIONS') and http_status = 200;
-  if l_utolso is null or l_utolso < cast(sys_extract_utc(systimestamp) as timestamp) - interval '3' minute then
+  if l_utolso is null or l_utolso < sys_extract_utc(systimestamp) - interval '3' minute then
     kfg_fetch.run_rt_fetch;
   end if;
 end;]',
