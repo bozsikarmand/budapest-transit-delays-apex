@@ -55,8 +55,8 @@ továbbfejlesztés lehetőségeit mutatja.
 - [x] **Theme refresh 26.2** az app-forrásban (`baseTheme: ut-26.2`): a felhasználói
   Theme Refresh eddig minden importnál visszaállt 26.1-re; round-trip importtal
   ellenőrizve, hogy mostantól megmarad.
-- [x] **Promóvideó-pipeline** (`scripts/build_promo_v3.py` + `narration.py`):
-  Playwright-képernyőképek + Replicate P-Video b-roll + edge-tts narráció.
+- [x] **Promóvideó** (`scripts/build_promo_v3.py` + `narration.py`):
+  Playwright-képernyőképek + Replicate P-Video háttérfelvételek + edge-tts narráció.
 - [ ] **OCI Always Free ADB-re telepítés + 3 napos felügyelet nélküli futás**
   (az 1.0-s kiadás része), utána: naponta rotáló export a nyers adatból (DataPump)
   archiválásnak.

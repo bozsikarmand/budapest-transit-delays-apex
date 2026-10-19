@@ -55,7 +55,7 @@ Oracle 26ai + APEX 26.2 konténer (indítás: docs/TELEPITES.md).
 ## Amit az app tud (9 oldal + AI)
 
 1. **Áttekintő** – KPI-kártyák (átlagos medián késés, legjobb/legrosszabb vonal,
-   folyamatos rögzítés ideje ms-pontosan), riasztások, hálózati pontszám-gauge,
+   folyamatos rögzítés ideje ezredmásodperc-pontosan), riasztások, hálózati pontszám,
    napi alakulás, vonalankénti összesítés, **reggeli automatikus összefoglaló**.
 2. **Vonal részletesen** – óránkénti késés, megállónkénti halmozódás, headway-CV,
    és a **többnapos nézet** (napi alakulás + ma vs tegnap).

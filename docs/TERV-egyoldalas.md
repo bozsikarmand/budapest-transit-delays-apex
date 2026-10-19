@@ -18,7 +18,7 @@ várakozást jelent ez az utasnak?**
 
 Nincs külön alkalmazásszerver – a gyűjtő életciklusa az adatbáziséval azonos,
 így a „3 nap felügyelet nélkül" az adatbázis futásával garantált (és az appban
-ms-pontosan bizonyított).
+ezredmásodperc-pontosan bizonyított).
 
 ## Választott vonalak (12)
 
@@ -41,7 +41,7 @@ MODSZERTAN.md.
 - ✅ Adatminőség-nézet: óránkénti sikeresség, látott járművek/járatok, lyukak – **üres**
 - ✅ 9 oldal: áttekintő, vonal, térkép, elemzés, összehasonlítás, naptár,
   adatminőség, **3 nap egyben**, funkciók + AI-asszisztens (magyarul, adatból)
-- ✅ **Folyamatossági bizonyíték**: ms-pontos számláló, 3 nap megszakítás nélkül
+- ✅ **Folyamatossági bizonyíték**: ezredmásodperc-pontos számláló, 3 nap megszakítás nélkül
 - ✅ 64 automatizált teszt, tiszta-sémára telepítés bizonyítva, promóvideó
 
 ## Bizonyítékok
