@@ -46,11 +46,19 @@ A legfontosabb döntéseim:
 
 ## Éles környezet
 
-**Az app él és nyilvános:**
-https://g2a70dee9aecf2c-kesfigyel.adb.eu-frankfurt-1.oraclecloudapps.com/ords/r/kfg/kesfig/
+**Az app él és nyilvános – két példányban:**
 
-OCI **Always Free Autonomous Database** (Transaction Processing, eu-frankfurt-1),
-APEX 26.1.5. Bejelentkezés nélkül, bárki megtekintheti – az adatok nyilvánosak
+- **Elsődleges (OCI Always Free):**
+  https://g2a70dee9aecf2c-kesfigyel.adb.eu-frankfurt-1.oraclecloudapps.com/ords/r/kfg/kesfig/
+  OCI **Always Free Autonomous Database** (Transaction Processing, eu-frankfurt-1),
+  APEX 26.1.5.
+- **Másodlagos (MaxAPEX, saját szerver):**
+  https://hermes.maxapex.net/ords/r/kfg/kesfig/
+  Oracle AI Database 26ai Free + APEX 26.1.4, dedikált erőforrásokkal.
+
+Mindkettő önállóan gyűjt és számol (külön adatbázis, külön üzemidő-számláló) –
+ha az egyik lassulna vagy karbantartás alatt állna, a másik akkor is kint marad.
+Bejelentkezés nélkül, bárki megtekintheti – az adatok nyilvánosak
 (BKK OpenData, CC BY 4.0), az app csak olvas. A helyi fejlesztői környezetem
 Oracle 26ai + APEX 26.2 konténer (indítás: docs/TELEPITES.md).
 
