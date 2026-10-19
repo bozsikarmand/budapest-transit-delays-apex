@@ -1,11 +1,23 @@
 create or replace package body kfg_metrics as
 
+  -- Auto-parallel tiltasa az osszes builderre: az ADB medium szolgaltatas
+  -- auto-DOP-ja a nagy insert-selecteket slave-okra bontja, a slave-ok pedig
+  -- sajat magukkal (is) testverzár-deadlockot (ORA-12860) csinalnak a 0,2
+  -- ECPU-n. Session-szintu disable a hordozhato fix (hint melle is).
+  procedure set_serial_session is
+  begin
+    execute immediate 'alter session disable parallel dml';
+    execute immediate 'alter session disable parallel query';
+  exception when others then null;
+  end set_serial_session;
+
   -- --------------------------------------------------------------------------
   -- Vonali pontosság óránként (töröl + újraépít; így hibás futás után
   -- biztonsággal újrafuttatható)
   -- --------------------------------------------------------------------------
   procedure build_route_hourly(p_day in date default null) is
   begin
+    set_serial_session;
     delete from kfg_agg_route_hour
     where nap = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)));
 
@@ -111,6 +123,7 @@ create or replace package body kfg_metrics as
   -- --------------------------------------------------------------------------
   procedure build_headway(p_day in date default null) is
   begin
+    set_serial_session;
     delete from kfg_agg_headway
     where nap = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)));
 
@@ -180,6 +193,7 @@ create or replace package body kfg_metrics as
   -- --------------------------------------------------------------------------
   procedure build_missing_trips(p_day in date default null) is
   begin
+    set_serial_session;
     delete from kfg_agg_missing
     where nap = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)));
 
@@ -239,6 +253,7 @@ create or replace package body kfg_metrics as
   -- --------------------------------------------------------------------------
   procedure build_stop_day(p_day in date default null) is
   begin
+    set_serial_session;
     delete from kfg_agg_stop_day
     where nap = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)));
 
@@ -265,6 +280,7 @@ create or replace package body kfg_metrics as
   -- --------------------------------------------------------------------------
   procedure build_route_day(p_day in date default null) is
   begin
+    set_serial_session;
     delete from kfg_agg_route_day
     where nap = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)));
 
@@ -292,6 +308,7 @@ create or replace package body kfg_metrics as
   -- --------------------------------------------------------------------------
   procedure build_forecast(p_day in date default null) is
   begin
+    set_serial_session;
     delete from kfg_agg_forecast
     where nap = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)));
 
@@ -339,6 +356,7 @@ create or replace package body kfg_metrics as
   -- --------------------------------------------------------------------------
   procedure build_trip_map is
   begin
+    set_serial_session;
     -- 1) kozvetlen azonosito-egyezes: a FUTAR trip_id gyakran megegyezik a
     --    statikus GTFS trip_id-vel (az elttero id-k extra/betet jaratok)
     insert into kfg_trip_map (rt_trip_id, route_id, static_trip_id, mapped_at)
@@ -376,6 +394,7 @@ create or replace package body kfg_metrics as
     l_utan  t_alert_set;
     l_kulcs varchar2(200);
   begin
+    set_serial_session;
     for r in (select route_id || '-' || ora as k from kfg_alert_feed
               where nap = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)))) loop
       l_elott(r.k) := 1;
@@ -430,6 +449,7 @@ create or replace package body kfg_metrics as
     l_ma date := trunc(cast(systimestamp at time zone 'Europe/Budapest' as date));
     l_kov_ora integer;
   begin
+    set_serial_session;
     l_kov_ora := to_number(to_char(systimestamp at time zone 'Europe/Budapest', 'hh24')) + 1;
 
     delete from kfg_pred_next where pred_nap = l_ma and pred_ora = l_kov_ora;
@@ -474,6 +494,7 @@ create or replace package body kfg_metrics as
     l_riasztas integer;
     l_szoveg varchar2(4000);
   begin
+    set_serial_session;
     select round(avg(median_delay_s)/60, 1)
       into l_atlag
       from kfg_agg_route_day
@@ -526,6 +547,7 @@ create or replace package body kfg_metrics as
   procedure build_all is
     l_dummy varchar2(100);
   begin
+    set_serial_session;
     -- atfedes-vedelem: ha az elozo orai futas meg tart, kihagyjuk
     select value into l_dummy from kfg_config where key = 'LOCK_BUILD' for update skip locked;
     build_route_hourly;
