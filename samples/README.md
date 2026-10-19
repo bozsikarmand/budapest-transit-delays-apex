@@ -1,8 +1,9 @@
 # Minta-adatcsomag
 
-A `scripts/export_samples.sql` scripttel generált CSV-kivonatok a fő **aggregált**
-tábláinkból – a működés bizonyítékai, hogy az elemzések mögött valódi, mennyiségileg
-is látható adat áll. (A nyers feed-sorok a retenció miatt rövidebb ideig élnek;
+Ezeket a CSV-ket **az élő rendszerem adataiból** generáltam (`scripts/export_samples.sql`)
+– hogy lássák, az elemzéseim mögött valódi, mennyiségileg is látható adat áll.
+(A nyers feed-sorok a retenció miatt rövidebb ideig élnek; a minta az értelmezett,
+végleges mutatókat tartalmazza.) (A nyers feed-sorok a retenció miatt rövidebb ideig élnek;
 a minta az értelmezett, végleges mutatókat tartalmazza.)
 
 | Fájl | Tartalom |

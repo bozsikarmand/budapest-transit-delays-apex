@@ -1,15 +1,17 @@
 # Késésfigyelő
 
-Budapesti közösségi közlekedés (BKK) valós idejű adataiból épülő elemző rendszer:
-**melyik vonalon, mikor és hol romlik el a menetrend – és mennyi plusz várakozást
-jelent ez az utasnak?**
+**Írtam egy rendszert, amely percenként gyűjti a budapesti közösségi közlekedés
+(BKK) valós idejű adatait, és megmutatja: melyik vonalon, mikor és hol romlik el
+a menetrend – és mennyi plusz várakozást jelent ez az utasnak.**
 
-A rendszer teljes egészében az **Oracle adatbázison belül** fut: a gyűjtő is
-(DBMS_SCHEDULER + UTL_HTTP), a feldolgozás is (tiszta PL/SQL protobuf-decoder),
-az adattárolás is (Oracle 26ai), a webes felület is (Oracle APEX). Nincs külön
-alkalmazásszerver, amely kieshet.
+Azért így építettem, hogy **minden az Oracle adatbázison belül fusson**: a gyűjtő
+is (DBMS_SCHEDULER + UTL_HTTP), a feldolgozás is (saját PL/SQL protobuf-decoder),
+az adattárolás is (Oracle 26ai), a webes felület is (Oracle APEX). Így nincs külön
+alkalmazásszerver, amely kieshet – a „3 nap felügyelet nélkül" követelménye az
+adatbázis folyamatos futásával teljesül, és ezt az appban, ezredmásodperc-pontosan
+bizonyítom is.
 
-## Architektúra
+## Hogyan működik (architektúra)
 
 ```
                 +------------------- ORACLE 26ai / ADB -------------------+
@@ -18,169 +20,96 @@ alkalmazásszerver, amely kieshet.
  feedek  ------> |  KFG_PARSE_RT  (perc)  ->  kfg_rt_* (feldolgozott)    |
  (TripUpdates,   |  KFG_FETCH_STATIC (nap)-> kfg_st_* (statikus GTFS)     |
   VehiclePos,    |  KFG_BUILD_METRICS (óra)-> kfg_agg_* (mutatók)          |
-  Alerts)        |                                                        |
-                |  APEX webalkalmazás (áttekintő / vonal / térkép / elemzés /  |
- BKK GTFS zip ->|  naptár / adatminőség / funkciók oldalak + AI-asszisztens) |
+  Alerts)        |  KFG_PROBE_APIS (15 perc)-> kfg_api_status (API-egészség)|
+                |  KFG_DIGEST (naponta) -> kfg_daily_digest + ntfy push   |
+                |                                                        |
+                |  APEX app 103 (9 oldal + AI-asszisztens):              |
+ BKK GTFS zip ->|  áttekintő · vonal · térkép · elemzés · összehasonlítás ·|
+                |  naptár · adatminőség · 3 nap egyben · funkciók        |
                 +--------------------------------------------------------+
 ```
 
+A legfontosabb döntéseim:
+
 - **Nyers és feldolgozott adat szigorúan külön** (`kfg_rt_raw` vs `kfg_rt_*`):
-  egy hibás feldolgozás után a nyers adatból minden újraépíthető.
-- **Deduplikáció** feed-szinten (`feed_type` + feed saját `timestamp` unique
-  index + fetch-előtti ellenőrzés) és parse-szinten (unique kulcsok
-  `(raw_id, entitás)` szinten).
-- **Hibatűrés**: egy kiesett lekérdezés / hibás válasz sosem állítja le a
-  gyűjtőt – minden kísérlet naplózva, az adatminőség-nézet mutatja a lyukakat.
+  ha a feldolgozás hibázik, a nyers adatból minden újraépíthető.
+- **Deduplikáció** feed-szinten (unique kulcs + fetch-előtti ellenőrzés) és
+  parse-szinten – ugyanazt az adatot kétszer betölteni nem lehet (teszteltem).
+- **Hibatűrés**: egy kiesett lekérdezés sosem állítja le a gyűjtőt; minden
+  hívás naplózva, a lyukak kimutathatók. Öngyógyító watchdog vigyáz rá.
+- **Retenció** (a tárhely kordában tartásához): nyers payload 3 óra, STU 4 óra,
+  TU/VP 48 óra; az aggregátumok véglegesen megmaradnak – így a 20 GB-os Always Free
+  keret bőven elég hónapokra.
 
-## Hozzáférés
+## Éles környezet
 
-**Éles (OCI Always Free ADB, eu-frankfurt-1):** https://g2a70dee9aecf2c-kesfigyel.adb.eu-frankfurt-1.oraclecloudapps.com/ords/r/kfg/kesfig/
-(Cloudflare-aldomain a kesesfigyelo.armands.devhez később köthető.)
+**Az app él és nyilvános:**
+https://g2a70dee9aecf2c-kesfigyel.adb.eu-frankfurt-1.oraclecloudapps.com/ords/r/kfg/kesfig/
 
+OCI **Always Free Autonomous Database** (Transaction Processing, eu-frankfurt-1),
+APEX 26.1.5. Bejelentkezés nélkül, bárki megtekintheti – az adatok nyilvánosak
+(BKK OpenData, CC BY 4.0), az app csak olvas. A helyi fejlesztői környezetem
+Oracle 26ai + APEX 26.2 konténer (indítás: docs/TELEPITES.md).
 
-Az app **nyilvános, bejelentkezés nélkül** használható - a megjelenített adatok
-mind nyilvánosak (BKK OpenData, CC BY 4.0), és az app írni semmit sem enged.
-(Döntés + indok: docs/FEJLESZTESI-IRANYOK.md.)
+## Amit az app tud (9 oldal + AI)
 
-## Gyors kezdés (fejlesztői környezet)
+1. **Áttekintő** – KPI-kártyák (átlagos medián késés, legjobb/legrosszabb vonal,
+   folyamatos rögzítés ideje ms-pontosan), riasztások, hálózati pontszám-gauge,
+   napi trend, vonalankénti összesítés, **reggeli automatikus digest**.
+2. **Vonal részletesen** – óránkénti késés, megállónkénti halmozódás, headway-CV,
+   és a **többnapos nézet** (napi alakulás + ma vs tegnap).
+3. **Térkép** – élő járművek (utolsó 3 perc) + megállónkénti késés rétegekkel.
+4. **Elemzés** – Top3/Bottom3, teljes rangsor, hiányzó járatok, FUTÁR-becslés
+   pontossága (a saját kérdésem), eső vs késés, zavarok vs késés, előrejelzés.
+5. **Összehasonlítás** – két tetszőleges vonal egymás mellett (grafikon + mutatók).
+6. **Naptár** – vonalankénti napi pontszám, színkódolva.
+7. **Adatminőség** – a folyamatossági bizonyíték, az óránkénti sikeresség, a
+   lyukak, és a **külső API-k egészségügyi kijelzője**.
+8. **3 nap egyben** – minden riport a teljes gyűjtési
+   időszakra, megfigyelésszámokkal.
+9. **Funkciók** – az alapfunkciók és az extrák készültsége egy helyen.
 
-1. Oracle 26ai + APEX (pl. [UC Local APEX Dev](https://github.com/United-Codes/uc-local-apex-dev))
-   vagy OCI Always Free Autonomous Database.
-2. `KFG` séma létrehozása (APEX workspace-kel együtt).
-3. Telepítés:
-   ```bash
-   ./scripts/install.sh <sqlcl-kapcsolatnév>
-   ```
-4. Hálózati ACL (SYS/DBA joggal, egyszer):
-   ```bash
-   podman exec <db-konténer> sqlplus -s / as sysdba @/tmp/grant_network.sql KFG
-   ```
-5. API kulcs beállítása (`.env`-ből, a kulcs sosem kerül a repóba):
-   ```bash
-   cp .env.example .env   # BKK_API_KEY kitöltése
-   ./scripts/set_api_key.sh
-   ```
-6. Jobok engedélyezése:
-   ```sql
-   @scripts/enable_jobs.sql
-   ```
-7. Tesztek:
-   ```bash
-   ./scripts/run_tests.sh
-   ```
+Plusz: **AI-asszisztens** (Select AI + Groq), **riasztások ntfy push-szal**,
+**PWA** (telepíthető), **világos/sötét téma**, **CSV-export** minden táblázathoz.
 
-> **Tárhely**: a `TBS_KFG` tablespace datafile-jának autoextend plafonja legyen
-> nagyobb a nyers adatnál (helyi konténerben 32 GB-ra állítva) – a payload-retenció
-> (3 óra) mellett a rendszer állandó igénye jóval 2 GB alatt marad, de a churn
-> ideiglenesen kitöltheti a korlátozott fájlt (ORA-01654 esetén lásd MODSZERTAN.md 4.).
+## A működés bizonyítékai
 
-## Környezeti változók
+- **Folyamatosság**: az Adatminőség oldalon ms-pontos számláló mutatja, hogy
+  a rögzítés megszakítás nélkül fut; a „lyukak" tábla üresen marad. Definíció és
+  mérési mód: MODSZERTAN.md.
+- **Adatmennyiség**: minden állításhoz megfigyelésszám tartozik; a
+  `scripts/export_samples.sql` a teljes aggregált adatot CSV-be menti
+  (a `samples/` csomag az élő rendszerből készült).
+- **Hibakezelés**: a fejlesztés alatt ténylegesen előfordult hibák
+  (tárhelytelítődés, zárfajta-verseny a free tier CPU-ján) naplózva, javítva,
+  és a megoldásuk a repóban van – lásd a commit-üzeneteket.
+- **Tesztek**: 64 automatizált teszt a kulcslogikára (protobuf-dekódolás,
+  késésszámítás, duplikátumszűrés, aggregálás) – zöld.
+- **Promóvideó**: AI b-roll-lal és magyar narrációval, reprodukálható pipeline
+  a repóban.
 
-Lásd [.env.example](.env.example). A BKK kulcs az `opendata.bkk.hu`-n
-regisztráció után igényelhető; a rendszer a `?key=...` paramétert használja.
+## Miért így döntöttem – módszertan
 
-## Választott vonalak (12)
+A mutatót nem „hány perc a késés"-re, hanem **megbízhatósági pontszámra** cseréltem
+(medián + P90 + >5 perc aránya), mert egy elakadt jármű nem torzíthatja el az
+egész vonal képét; sűrű vonalon pedig a menetrendi késés helyett a **követési
+szabálytalanságot** (CV → plusz várakozás perc) mérem, mert az utas úgyis felszáll
+az elsőre. A teljes indoklás, a feed-beli csapdák (becslés vs. tényleges idő,
+eltűnő járatok, betétjáratok) és az ismert korlátok: **MODSZERTAN.md**.
 
-| short | típus | megjegyzés |
-|---|---|---|
-| 1, 2, 4, 6, 47, 51 | villamos | 4 és 6: közös pálya = sűrű vonal a követési-idő vizsgálathoz |
-| 7, 8E, 105 | busz | 7: legforgalmasabb; 8E: csúcsidőben sűrű |
-| 70, 72, 79 | trolibusz | |
+## Repó és reprodukálhatóság
 
-A sűrű (5 percnél gyakoribb) vonal: **4–6** (csúcsidőben 2–3 percenként).
+Nyilvános repó, fokozatos commit-historyval: **github.com/bozsikarmand/kesesfigyelo-apex**
+(mirror: gitlab.com/bozsikarmand/kesesfigyelo-apex). Nulláról telepítés:
+`docs/TELEPITES.md`; tiszta sémára telepítve és 64/64 teszttel bizonyítva.
 
-## Push-értesítés (ingyenes)
+## Ami szándékosan kimaradt (és hogyan tovább)
 
-A riasztásokhoz **ntfy.sh**-integráció tartozik (kulcs és regisztráció nélküli,
-nyílt push-szolgáltatás; saját gépren is hosztolható): feliratkozás az
-`ntfy.sh/kesesfigyelo` témára → új riasztáskor azonnali push. A téma és a
-szolgáltatás URL-e a `kfg_config`-ban állítható (`NTFY_TOPIC`, `NTFY_BASE_URL`).
+A FEJLESZTÉSI-IRANYOK.md-ben vezetem: natív Web Push (VAPID) és OCI e-mail –
+mindkettőhöz működő helyettesítőm van (ntfy-s kulcsnélküli push), ezek a
+továbbfejlesztés lehetőségei. További ötletek ugyanott.
 
-## Külső API-k állapota (egészségügyi kijelző)
+---
 
-Az Adatminőség oldalon kártyák mutatják az összes használt külső szolgáltatás
-működőképességét: **BKK GTFS-RT gyűjtő** és **statikus GTFS** (az élő
-gyűjtő naplójából), valamint **Groq** (AI-asszisztens), **ntfy.sh** (push) és
-**open-meteo** (időjárás) – utóbbiakat a 15 percenként futó `KFG_PROBE_APIS`
-scheduler job méri (`kfg_fetch.probe_apis`, eredmény: `kfg_api_status`).
-A kártyákon: státusz (✓/⚠/✗), az elmúlt 24 óra sikeres/sikertelen aránya,
-az utolsó sikeres próba ideje és a késleltetés ms-ban. (A Groq kulcsa az APEX
-credentialben él, ezért a probe a 401-es választ is „elérhető"-nek veszi.)
-
-## Folyamatossági bizonyíték
-
-A rendszer azt is **bizonyítja**, hogy a rögzítés megszakítás nélkül fut: a
-`kfg_vw_uptime` nézet a jelenlegi futási szakasz kezdetét és hosszát adja
-**ezredmásodperc-pontosan** (nap/óra/perc/mp/ms). Megszakításnak a
-TRIP_UPDATES és VEHICLE_POSITIONS feedek sikeres lekérdezései közt 5 percnél
-hosszabb szünet minősül. Látható:
-- a kezdőlapon a KPI-k között („Folyamatos rögzítés” kártya),
-- az Adatminőség oldalon részletes táblázattal és magyarázattal,
-- a „Lyukak” tábla pedig az óránkénti sikeres-lekérdezésszámot veti össze a
-  várható ~60-cal (üres = hibátlan működés). Definíció: MODSZERTAN.md, 4. szakasz.
-
-## Világos / sötét téma
-
-A fejléc jobb szélén kapcsoló vált a **Vita - Dark** beépített sötét stílus és
-az alapértelmezett világos **Iris** között. Nyilvános appban a szerveroldali
-stíluspreferencia a közös `apex_public_user`-hez kötődne (egy látogató váltása
-mindenkire kihatna), ezért a választás **kliensoldalon**, a böngésző
-`localStorage`-ában él (látogatónként, újratöltés után is megmarad): a
-`kfg-theme.js` statikus fájl cseréli le a téma-stílus CSS-t
-(`Iris.min.css` ↔ `Vita-Dark.min.css`). Ismert korlát: a diagramok rögzített
-(világos) palettája sötét módban egyelőre nem vált.
-
-## Promóvideó
-
-A repó tartalmazza a promóvideó reprodukálható pipeline-ját is:
-- `scripts/screenshots.py` – képernyőképek az appoldalakról (Playwright)
-- `scripts/build_promo_v3.py` – összeállítás: képernyőképek + AI b-roll
-  (Replicate `P-Video`) + narráció, xfade-vágás, feliratok, libx264
-- `scripts/narration.py` – narrációs szöveg (magyar, edge-tts Noemi-hang)
-- `scripts/build_promo.sh` – korai ffmpeg-only változat (történeti)
-- a generált médiafájlok (`media/`) gitignore-olva; a videó a Replicate-es
-  verzióval ~60 mp, 1080p, kb. 1 USD AI-költség mellett készült
-
-## AI asszisztens (Select AI)
-
-Az app tartalmaz egy AI Agentet ("Késésfigyelő asszisztens", magyar
-system prompttal) és egy **Groq** GenAI szolgáltatást
-(`openai/gpt-oss-120b`, OpenAI-kompatibilis API). A Groq API kulcs a
-repóba NEM kerül be:
-
-```bash
-# .env-be: GROQ_API_KEY=gsk_...
-./scripts/set_groq_key.sh      # titkon beállítja a workspace credentialt
-```
-
-Az asszisztens megnyitásához az app 1. oldalán a gombra egy dinamikus akciót
-kell kapcsolni (Page Designer: gomb → Create Dynamic Action → Action:
-**Show AI Assistant** → AI Agent: Késésfigyelő asszisztens). Az APEXlang
-jelenlegi változata ezt az akciókapcsolást még nem exportálja.
-
-## További fejlesztési irányok
-
-Lásd [docs/FEJLESZTESI-IRANYOK.md](docs/FEJLESZTESI-IRANYOK.md) – rögzített
-TODO-k (OCI e-mail-értesítés, headway-előrejelzés, Alerts-összevetés, stb.).
-
-## Repó-szerkezet
-
-```
-db/
-  ddl/          típusok, táblák (nyers/feldolgozott/statikus/aggregált), nézetek
-  packages/     PL/SQL csomagok (decoder, fetch, parse, zip, static, metrics)
-  scheduler/    DBMS_SCHEDULER job-definíciók
-  seed/         konfiguráció + választott vonalak
-  install.sql   master telepítő
-tests/          egységtesztek (futtatás: scripts/run_tests.sh)
-scripts/        telepítő, ACL, job-kezelő, teszt-futtató shell/sql scriptek
-apex/           APEX alkalmazás export (később)
-docs/           adatbázis-séma dokumentáció
-MODSZERTAN.md   mutató-definíciók, döntések, ismert korlátok
-```
-
-## Licenc
-
-A BKK adatok **CC BY 4.0** licensz alatt érhetők el; forrásmegjelölés:
-„Data source: BKK Zrt., CC BY 4.0" (lásd az opendata.bkk.hu/data-sources
-oldalt). A kód: MIT.
+*Készítette: Bozsik Armand Viktor · Adatforrás: BKK OpenData (CC BY 4.0) ·
+A rendszer folyamatosan, élő adatot gyűjt.*

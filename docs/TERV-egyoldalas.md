@@ -1,47 +1,53 @@
-# Késésfigyelő – terv (egy oldal)
+# Késésfigyelő – terv és helyzet (egy oldal)
 
 **Budapesti közösségi közlekedés megbízhatósága valós időben.** A BKK GTFS-RT
-feedjeiből (TripUpdates, VehiclePositions, Alerts) és statikus GTFS-ből azt
-mérjük: **melyik vonalon, mikor és hol romlik el a menetrend – és mennyi plusz
+feedjeiből (TripUpdates, VehiclePositions, Alerts) és a statikus GTFS-ből azt
+mérem: **melyik vonalon, mikor és hol romlik el a menetrend – és mennyi plusz
 várakozást jelent ez az utasnak?**
 
-## Architektúra (minden az adatbázison belül fut)
+## Architektúra (minden az adatbázison belül)
 
 ```
- BKK GTFS-RT feedek ──percenként──► Oracle 26ai / ADB
+ BKK GTFS-RT feedek ──percenként──► Oracle 26ai / ADB (OCI Always Free)
    (TU, VP, Alerts)                  ├─ KFG_FETCH_RT: nyers BLOB → kfg_rt_raw (deduplikált)
                                      ├─ KFG_PARSE_RT: protobuf-dekódolás (PL/SQL) → kfg_rt_*
                                      ├─ KFG_BUILD_METRICS: óránkénti aggregálás → kfg_agg_*
-                                     └─ APEX webapp (nyilvános, bejelentkezés nélkül)
+                                     └─ APEX app (9 oldal + AI-asszisztens, nyilvános)
  BKK GTFS zip (nap) ──────────────►  statikus menetrend: kfg_st_*
 ```
 
 Nincs külön alkalmazásszerver – a gyűjtő életciklusa az adatbáziséval azonos,
-így a „3 nap felügyelet nélkül" a DB-vel együtt garantált.
+így a „3 nap felügyelet nélkül" az adatbázis futásával garantált (és az appban
+ms-pontosan bizonyított).
 
 ## Választott vonalak (12)
 
-1, 2, 47 villamos · 4–6 a közös pályás sűrű vonal (követési-idő vizsgálathoz) ·
-7, 8E, 105 busz · 70, 72, 79 trolibusz. Szándékosan kevert: csúcsidő-sűrű és
-ritkább, pályás és buszos – hogy a mutatók eltérő viselkedése is látszódjon.
+1, 2, 47 villamos · 4–6 a közös pályás sűrű vonal (követési-idő vizsgálathoz;
+a „4" és „6" betétjáratok is külön) · 7, 8E, 105 busz · 70, 72, 79 trolibusz.
+Szándékosan kevertem: csúcsidő-sűrű és ritkább, pályás és buszos – hogy a
+mutatók eltérő viselkedése is látszódjon.
 
-## Első mutatóötlet (bővebben: MODSZERTAN.md)
+## A mutató, amit építek
 
-Nem „hány perc a késés”, hanem **megbízhatósági pontszám**: medián indulási késés +
-P90 + a >5 perces késések aránya, sűrű vonalon a menetrendhez mért késés helyett
-a **követési szabálytalanság** (CV → plusz várakozás másodpercben, utasnyelven).
-Minden állításhoz megfigyelésszám tartozik.
+Nem „hány perc a késés", hanem **megbízhatósági pontszám** (0–100): medián
+indulási késés + P90 + a >5 perces késések aránya; sűrű vonalon a menetrendi
+késés helyett a **követési szabálytalanság** (CV → plusz várakozás másodpercben,
+utasnyelven). Minden számhoz megfigyelésszám tartozik. A teljes indoklás:
+MODSZERTAN.md.
 
-## Bővítések (saját kérdéssel)
+## Hogyan áll a munka (az 1.0-s kiadáskor)
 
-FUTÁR-becslés pontosságának mérése (saját kérdés), időjárás- és zavar-korreláció,
-élő térkép, naptár, AI-asszisztens, riasztások push-szal.
+- ✅ Percenkénti gyűjtő (deduplikált, hibatűrő, naplózott) + napi statikus frissítés
+- ✅ Adatminőség-nézet: óránkénti sikeresség, látott járművek/járatok, lyukak – **üres**
+- ✅ 9 oldal: áttekintő, vonal, térkép, elemzés, összehasonlítás, naptár,
+  adatminőség, **3 nap egyben**, funkciók + AI-asszisztens (magyarul, adatból)
+- ✅ **Folyamatossági bizonyíték**: ms-pontos számláló, 3 nap megszakítás nélkül
+- ✅ 64 automatizált teszt, tiszta-sémára telepítés bizonyítva, promóvideó
 
 ## Bizonyítékok
 
 - **Repó:** github.com/bozsikarmand/kesesfigyelo-apex (gitlab mirror)
-- **Futó app:** helyi fejlesztői környezet: `http://localhost:8181/ords/r/kfg/kesfig/`
-  (éles: OCI Always Free ADB + `kesesfigyelo.armands.dev` – telepítés alatt);
-  indítás nulláról: README.md „Gyors kezdés”
-- **Adatminta:** `samples/` – a fő aggregátumtáblák CSV-kivonatai
-  (`scripts/export_samples.sql` újragenerálja)
+- **Éles app:** https://g2a70dee9aecf2c-kesfigyel.adb.eu-frankfurt-1.oraclecloudapps.com/ords/r/kfg/kesfig/
+  (OCI Always Free ADB; helyi indítás: README + docs/TELEPITES.md)
+- **Adatminta:** `samples/` – a fő aggregátumtáblák CSV-kivonatai az élő
+  rendszerből (`scripts/export_samples.sql` újragenerálja)

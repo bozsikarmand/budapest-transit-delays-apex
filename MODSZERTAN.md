@@ -1,7 +1,9 @@
 # Módszertan – Késésfigyelő
 
-Dokumentum célja: a megbízhatósági mutatók definíciója, a döntések
-indoklása és az ismert korlátok.
+Ebben a dokumentumban elmesélem, **hogyan és miért mérem** a megbízhatóságot:
+a mutatók definícióját, a döntéseim indoklását és az ismert korlátokat. Ez
+egyben a válaszom arra, hogy a „hány perc
+a késés" kiindulóponton túl mit építettem és miért.
 
 ## 1. Adatforrás és annak természete
 
@@ -55,7 +57,7 @@ megfigyelési csatornát külön kezelünk:
   és megfigyelt járatok összevetésével, naponként és vonalanként
   (`kfg_agg_missing`).
 
-## 2. Megbízhatósági mutatók (v0 definíció, az adatok alapján hangoljuk)
+## 2. A megbízhatósági mutatóim (definíció és hangolás az adatok alapján)
 
 Minden mutató mögött ott a **megfigyelésszám** (`obs_count`).
 
@@ -102,7 +104,7 @@ az RT-ből az órában látott különböző járatok száma. A különbség leh
 valódi kiesés vagy azonosítási határ – ezért a táblázat mellett mindig ott
 a megfigyelésszám.
 
-## 2.5 Saját kérdés – mennyire pontos a FUTÁR késésbecslése?
+## 2.5 A saját kérdésem – mennyire pontos a FUTÁR késésbecslése?
 
 **Kérdés:** a feed `departure_time` mezője előrejelzés. Elég-e hinni neki?
 
@@ -117,7 +119,7 @@ párosításokat eldobjuk (hibás egyeztetés). Eredmény: `kfg_agg_forecast`.
 előrejelzése meglepően pontos. (Korlát: a minta az estére esik; a csúcsidős
 pontosságot a többnapos adatból kalibráljuk.)
 
-## 3. „Utasnyelv": a mutató lefordítása plusz várakozásra
+## 3. „Utasnyelv": így fordítom le a mutatót plusz várakozásra
 
 - Ritkább vonal (H > 5 perc): a menetrendi induláshoz mért késés ≈ közvetlen
   plusz várakozás (ha a járatot menetrend szerint várja az utas).
@@ -127,7 +129,7 @@ pontosságot a többnapos adatból kalibráljuk.)
   `avg_dep_delay`-ből és a headway-CV-ből számolt érték, az oldalon
   szövegesen is megjelenítve.
 
-## 4. Gyűjtési döntések
+## 4. A gyűjtési döntéseim
 
 - **Gyakoriság**: 60 mp (TU+VP), Alerts 5 percenként. Indoklás: a FUTÁR feedje
   kb. 10–20 mp-en frissül; 60 mp a perces schedulerrel megbízhatóan tartható, a
@@ -154,7 +156,7 @@ pontosságot a többnapos adatból kalibráljuk.)
   tábla ugyanezen feedek óránkénti sikeres-lekérdezésszámát veti össze
   a várható ~60-cal.
 
-## 5. Ismert korlátok
+## 5. Az ismert korlátaim (őszintén)
 
 - **Menetrendi horgony két forrásból**: a késést a feed `StopTimeUpdate`-jainak
   `schedule_relationship`-adata (realcity-kiterjesztés) adja; ha hiányzik, a

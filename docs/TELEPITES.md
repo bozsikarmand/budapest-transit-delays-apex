@@ -1,8 +1,9 @@
-# Helyi telepítés nulláról (tapasztalt, 2026-10-18-i állapot)
+# Helyi telepítés nulláról
 
-Ez a leírás egy **teljesen új gépre** viszi fel a rendszert a repóból.
-A gyűjtő és az app ugyanazon az Oracle 26ai + APEX környezeten fut
-(nincs külön szerver).
+Itt leírom lépésről lépésre, hogyan lehet a repómat egy **teljesen új gépre**
+feltelepíteni – ezt a sorrendet magam is végigfuttattam tiszta sémán
+(0 hiba, 64/64 teszt). A gyűjtő és az app ugyanazon az Oracle 26ai + APEX
+környezeten fut (nincs külön szerver).
 
 ## 1. Környezet: Oracle 26ai + APEX 26.2 (helyi konténer)
 

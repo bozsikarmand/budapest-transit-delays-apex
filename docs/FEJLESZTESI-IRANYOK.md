@@ -1,6 +1,8 @@
 # Fejlesztési irányok (TODO)
 
-Rögzített, de még meg nem valósított ötletek – a továbbfejlesztéshez.
+Íme őszintén, amit **még nem valósítottam meg** – a továbbfejlesztéshez
+gyűjtöttem. Ahol „helyettesítő" megoldás van, az most is működik; a lista a
+továbbfejlesztés lehetőségeit mutatja.
 
 ## Rövid táv
 - [x] **Diagram-paletta sötét módhoz**: kész - a Chart.js a téma CSS-változóit
