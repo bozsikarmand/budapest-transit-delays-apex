@@ -131,6 +131,25 @@ pontosságot a többnapos adatból kalibráljuk.)
 
 ## 4. A gyűjtési döntéseim
 
+- **Miért Oracle 26ai / Autonomous Database (és nem PostgreSQL)?** Kézenfekvő
+  választás a PostgreSQL lett volna, Oracle viszont az a technológia, amiben a
+  legmélyebben otthon vagyok (APEX, PL/SQL, DBMS_SCHEDULER), így erre esett a
+  választásom. Az egyetlen fontos eltérés, ami számít: a mutatók és a
+  módszertan adatbázis-függetlenek; a gyűjtő az adatbázison belül fut mindkettőn
+  (DBMS_SCHEDULER vs. pg_cron). A döntés indoka: az APEX webfelület és a
+  PL/SQL-feldolgozás egy adatbázisban, külön szerver nélkül – így a „3 nap
+  felügyelet nélkül" az adatbázis futásával azonos feltétel. (Ha PostgreSQL
+  kellene, a gyűjtő egy pg_cron + plpython/psql változatban ugyanígy épülne.)
+
+- **A vonalak kiválasztása (12+1):** 1, 2, 47 villamos · 4–6 közös pálya a
+  sűrű vonalhoz (csúcsidőben 2–3 percenként – az 5 percnél gyakoribb kritérium
+  ezért) · 7, 8E, 105 busz · 70, 72, 79 trolibusz. Szándékosan kevertem:
+  pályás és buszos, csúcsidőben sűrű és ritka, így a mutatók eltérő viselkedése
+  is láthatóvá válik. A „4" és „6" betétjáratok külön sorok maradnak, hogy a
+  közös pálya (route 3046) és a betétek különülése is mérhető legyen.
+
+## 4. A gyűjtési döntéseim
+
 - **Gyakoriság**: 60 mp (TU+VP), Alerts 5 percenként. Indoklás: a FUTÁR feedje
   kb. 10–20 mp-en frissül; 60 mp a perces schedulerrel megbízhatóan tartható, a
   BKK irányelveivel (ne terheld) összhangban van; az esemény-detektáláshoz

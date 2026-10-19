@@ -52,6 +52,20 @@ APEX 26.1.5. Bejelentkezés nélkül, bárki megtekintheti – az adatok nyilvá
 (BKK OpenData, CC BY 4.0), az app csak olvas. A helyi fejlesztői környezetem
 Oracle 26ai + APEX 26.2 konténer (indítás: docs/TELEPITES.md).
 
+## Választott vonalak (12+1)
+
+| short | típus | megjegyzés |
+|---|---|---|
+| 1, 2, 47 | villamos | több szakaszon, eltérő forgalommal |
+| 4, 6 | villamos (betét) | a közös pálya betétjáratai – a különülésük is mérhető |
+| 4-6 | villamos | a közös pályás sűrű vonal (csúcsidőben 2–3 percenként): a követési-idő vizsgálathoz |
+| 7, 8E, 105 | busz | 7: legforgalmasabb; 8E: csúcsidőben sűrű; 105: helyi gyűjtő |
+| 70, 72, 79 | trolibusz | harmadik jellegű mód, kisebb forgalommal |
+
+**Szándékosan kevertem a mintát:** csúcsidőben sűrű és ritka, pályás és buszos
+vonalak együtt – így a mutatók eltérő viselkedése is látszik. A sűrű vonal a
+4–6 (csúcsidőben 2–3 percenként) – az „5 percnél gyakoribb" kritérium ezért.
+
 ## Amit az app tud (9 oldal + AI)
 
 1. **Áttekintő** – KPI-kártyák (átlagos medián késés, legjobb/legrosszabb vonal,
