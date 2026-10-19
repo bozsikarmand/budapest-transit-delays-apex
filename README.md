@@ -38,7 +38,9 @@ A legfontosabb döntéseim:
 - **Hibatűrés**: egy kiesett lekérdezés sosem állítja le a gyűjtőt; minden
   hívás naplózva, a lyukak kimutathatók. Egy hárompercenkénti őrfeladat
   magától újraindítja a gyűjtést, ha kell.
-- **Retenció** (a tárhely kordában tartásához): nyers payload 3 óra, STU 4 óra,
+- **Retenció** (a tárhely kordában tartásához): nyers payload 3 óra, STU 26 óra
+  (2026-10-19: 4 óráról emelve — a 4 órás ablakkal a napi újraépítés
+  elveszítette a kora reggeli órákat),
   TU/VP 48 óra; az aggregátumok véglegesen megmaradnak – így a 20 GB-os Always Free
   keret bőven elég hónapokra.
 

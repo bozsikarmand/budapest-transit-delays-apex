@@ -33,7 +33,9 @@ create or replace package body kfg_metrics as
          from kfg_rt_trip_update tu
         where tu.route_id = d.route_id
           and trunc(cast(from_tz(tu.observed_at, 'UTC') at time zone 'Europe/Budapest' as date)) = d.nap
-          and to_number(to_char(tu.observed_at, 'hh24')) = d.ora),
+          -- 2026-10-19: az ora is budapesti (korabban a session-tz UTC-t adott,
+          -- igy a tu_count 1-2 oraval elcsuszott a d.ora-hoz kepest)
+          and to_number(to_char(from_tz(tu.observed_at, 'UTC') at time zone 'Europe/Budapest', 'hh24')) = d.ora),
       percentile_cont(0.5) within group (order by d.keses_mp),
       percentile_cont(0.9)  within group (order by d.keses_mp),
       avg(d.keses_mp),
@@ -73,7 +75,10 @@ create or replace package body kfg_metrics as
   -- Retencio: a nyers/feldolgozott nagy tablakkor tombolnank (a TU feed
   -- ~140e sort kuld percenkent). Az aggregalt mutatok megmaradnak, a
   -- reszletes sorok csak korlatozott ideig.
-  --   stu (megalloszintu kesesbecslesek): 3 ora (a vonal-oldal ez alapjan dolgozik)
+  --   stu (megalloszintu kesesbecslesek): 26 ora (2026-10-19: 4 orarol 26-ra
+  --     emelve - a 4 oras ablakkal a napi teljes ujraepitesek (build_route_hourly /
+  --     build_stop_day / build_forecast) a nap vegen elveszitettek a kora reggeli
+  --     orakat; a 26 ora fedezi a teljes budapesti napot minden orai futaskor)
   --   tu, vp (jarat-, jarmuszinu sorok):   48 ora
   --   raw payload (blob):                   3 ora utan torlodik (a metadata megmarad)
   --   raw sorok (DUPLICATE/ERROR):          7 nap
@@ -83,7 +88,7 @@ create or replace package body kfg_metrics as
   procedure purge_old_data is
   begin
     delete from kfg_rt_stop_time_update
-    where observed_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '4' hour;
+    where observed_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '26' hour;
 
     delete from kfg_rt_trip_update
     where observed_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '48' hour;
@@ -558,6 +563,9 @@ create or replace package body kfg_metrics as
     build_route_day;
     build_forecast;
     build_alerts;
+    -- 2026-10-19: a build_prediction eddig nem volt utemezve (a kfg_pred_next
+    -- ures maradt, az Elemzes-oldal elorejelzese nem toltodott) - bekotve
+    build_prediction;
     purge_old_data;
   end build_all;
 

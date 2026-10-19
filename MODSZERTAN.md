@@ -167,8 +167,11 @@ pontosságot a többnapos adatból kalibráljuk.)
   kulcsok; a parse tetszőlegesen újraindítható.
 - **Retenció** (a tárhely-igény kordában tartásához): nyers payload 3 óra
   (a parse percen belül lefut, hibakereséshez ennyi bőven elegendő),
-  `DUPLICATE` payload azonnal törlődik; STU 4 óra, TU/VP 48 óra, alertek
-  48 óra; az aggregátumok véglegesen megmaradnak. A nyers payload a
+  `DUPLICATE` payload azonnal törlődik; STU **26 óra** (2026-10-19: 4 óráról
+  emelve — a 4 órás ablak mellett a teljes-napi újraépítések a nap végén
+  elveszítették a kora reggeli órákat; a 26 óra minden órai futáskor fedezi
+  a teljes budapesti napot), TU/VP 48 óra, alertek 48 óra; az aggregátumok
+  véglegesen megmaradnak. A nyers payload a
   legnagyobb fogyasztó (~0,5 GB / 3 óra), így a teljes rendszer
   állandó tárhely-igénye jóval 2 GB alatt marad – az OCI Always Free ADB
   20 GB-os kerete tetszőlegesen soká elegendő.

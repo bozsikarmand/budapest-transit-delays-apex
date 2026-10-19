@@ -728,7 +728,6 @@ page 4 (
                 join kfg_st_route r on r.route_id = m.route_id
                 where m.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
                   and m.route_id in (select route_id from kfg_chosen_route)
-                  and m.ora >= 16
                 order by r.route_short_name, m.ora
                 ```
         }
