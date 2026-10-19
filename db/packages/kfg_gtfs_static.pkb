@@ -289,16 +289,22 @@ create or replace package body kfg_gtfs_static as
     begin l_caldates := kfg_zip.extract_file(l_zip, 'calendar_dates.txt'); exception when others then null; end;
     begin l_feedinfo := kfg_zip.extract_file(l_zip, 'feed_info.txt');      exception when others then null; end;
 
-    -- feed_version: feed_info elso adatsoranak 3. oszlopa
+    -- feed_version: a feed_info elso ADATSoranak 7. oszlopa (a fejlecet atugorva)
     if l_feedinfo is not null then
       declare
-        l_clob clob; l_len integer; l_eol integer;
+        l_clob  clob; l_len integer; l_eol integer;
+        l_start integer; l_eol2 integer;
       begin
         l_clob := blob_to_clob(l_feedinfo);
         l_len  := dbms_lob.getlength(l_clob);
-        l_eol  := dbms_lob.instr(l_clob, chr(10), 1);
-        l_f := parse_csv_line(rtrim(dbms_lob.substr(l_clob,
-                 least(case when l_eol > 0 then l_eol - 1 else l_len end, 32767), 1), chr(13)));
+        l_eol  := dbms_lob.instr(l_clob, chr(10), 1);   -- fejlec vege
+        if l_eol > 0 and l_eol < l_len then
+          l_start := l_eol + 1;
+          l_eol2  := dbms_lob.instr(l_clob, chr(10), l_start);
+          l_f := parse_csv_line(rtrim(dbms_lob.substr(l_clob,
+                   least(case when l_eol2 > 0 then l_eol2 - l_start
+                              else l_len - l_start + 1 end, 32767), l_start), chr(13)));
+        end if;
         -- BKK feed_info: feed_id, feed_publisher_name, feed_publisher_url, feed_lang,
         --                 feed_start_date, feed_end_date, feed_version
         if l_f.count >= 7 then l_version := l_f(7); end if;
