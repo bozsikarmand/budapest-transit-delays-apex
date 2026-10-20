@@ -53,7 +53,7 @@ A legfontosabb döntéseim:
   OCI **Always Free Autonomous Database** (Transaction Processing, eu-frankfurt-1),
   APEX 26.1.5.
 - **Másodlagos (MaxAPEX, saját szerver):**
-  https://hermes.maxapex.net/ords/r/kfg/kesfig/
+  https://kesesfigyelo-apex.armands.dev/ords/r/kfg/kesfig/
   Oracle AI Database 26ai Free + APEX 26.1.4, dedikált erőforrásokkal.
 
 Mindkettő önállóan gyűjt és számol (külön adatbázis, külön üzemidő-számláló) –
