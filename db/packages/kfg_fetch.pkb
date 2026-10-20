@@ -217,6 +217,8 @@ create or replace package body kfg_fetch as
   -- --------------------------------------------------------------------------
   procedure run_static_fetch is
     l_zip_id integer;
+    l_new_hash raw(32);
+    l_old_hash raw(32);
   begin
     if not kfg_conf.api_key_configured then
       return;
@@ -230,7 +232,26 @@ create or replace package body kfg_fetch as
     select max(raw_id) into l_zip_id
     from kfg_rt_raw
     where feed_type = 'GTFS_ZIP' and parse_status = 'NEW';
+
+    -- Valtozatlan-feed detektalas: a napi zip tobbsegukben byte-ra ugyanaz.
+    -- A ~70 MB-os PL/SQL kicsomagolo a kis CPU-ju peldanyokon (ADB free,
+    -- 26ai Free 2 szal) ORAKIG falhassa a perces gyujtot (resmgr eheztetes,
+    -- >5 perces RT-lyuk = uptime-reset), ezert hash-egyezes eseten a nehez
+    -- parse-t kihagyjuk.
     if l_zip_id is not null then
+      select dbms_crypto.hash(r.payload, dbms_crypto.HASH_SH256) into l_new_hash
+      from kfg_rt_raw r where r.raw_id = l_zip_id;
+      select max(g.payload_sha256) into l_old_hash
+      from kfg_gtfs_load g
+      where g.load_id = (select max(load_id) from kfg_gtfs_load);
+      if l_old_hash is not null and l_new_hash = l_old_hash then
+        update kfg_rt_raw
+        set parse_status = 'DUPLICATE', parsed_at = systimestamp,
+            error_msg = 'valtozatlan feed - a nehez parse kihagyva (hash-egyezes)'
+        where raw_id = l_zip_id;
+        commit;
+        return;
+      end if;
       kfg_parse.parse_one(l_zip_id);
     end if;
   exception

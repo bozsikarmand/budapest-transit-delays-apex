@@ -371,7 +371,8 @@ create or replace package body kfg_gtfs_static as
     select count(*) into l_n_stops  from kfg_st_stop;
     select count(*) into l_n_stimes from kfg_st_stop_time;
 
-    insert into kfg_gtfs_load (raw_id, feed_version) values (p_raw_id, l_version);
+    insert into kfg_gtfs_load (raw_id, feed_version, payload_sha256)
+    values (p_raw_id, l_version, dbms_crypto.hash(l_raw.payload, dbms_crypto.HASH_SH256));
 
     update kfg_rt_raw
     set parse_status = 'OK', parsed_at = systimestamp,

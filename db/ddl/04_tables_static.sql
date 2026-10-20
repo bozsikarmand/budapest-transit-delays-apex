@@ -10,7 +10,8 @@ create table kfg_gtfs_load (
   raw_id        integer not null references kfg_rt_raw(raw_id),  -- a GTFS_ZIP nyers sor
   loaded_at     timestamp default systimestamp not null,
   feed_version  varchar2(64),   -- feed_info.feed_version, ha van
-  gtfs_version  varchar2(20)    -- GTFS verzio a zipben
+  gtfs_version  varchar2(20),   -- GTFS verzio a zipben
+  payload_sha256 raw(32)        -- a betoltott zip hash-e (valtozatlan-feed detektalashoz)
 );
 
 create table kfg_st_route (
