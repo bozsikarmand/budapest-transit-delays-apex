@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Késésfigyelő – bemutató</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #0c1a17;
+    --bg2: #10241f;
+    --petrol: #0b5a54;
+    --teal: #14b8a6;
+    --brand: #0f766e;
+    --yellow: #f2c230;
+    --text: #e8f0ee;
+    --muted: #93aca7;
+    --line: rgba(147, 172, 167, .25);
+    --ok: #4ade80;
+    --warn: #fbbf24;
+    --bad: #f87171;
+    --font-head: "Space Grotesk", "Inter", sans-serif;
+    --font-body: "Inter", system-ui, sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: var(--font-body); overflow: hidden; }
+.slide-deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+@media (min-width: 769px) {
+    .slide-deck { max-width: calc(100vh * 16 / 9); max-height: calc(100vw * 9 / 16); margin: auto; position: absolute; inset: 0; }
+}
+.slide {
+    position: absolute; width: 100%; height: 100%;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    padding: 56px 64px; opacity: 0; visibility: hidden; transition: opacity .4s;
+    background: var(--bg); overflow: hidden;
+}
+.slide.active { opacity: 1; visibility: visible; }
+.slide-content { width: 100%; max-height: 100%; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+h1, h2, h3 { font-family: var(--font-head); }
+.eyebrow { color: var(--yellow); font-size: 15px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+.slide-title { font-size: clamp(30px, 5vw, 62px); line-height: 1.08; letter-spacing: -.01em; }
+.accent { color: var(--teal); }
+.lead { font-size: clamp(16px, 2vw, 22px); color: var(--muted); max-width: 62ch; line-height: 1.5; }
+strong { color: var(--text); }
+.grid { display: grid; gap: 16px; width: 100%; }
+.cols-2 { grid-template-columns: 1fr 1fr; }
+.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+.card {
+    background: var(--bg2); border: 1px solid var(--line); border-radius: 14px;
+    padding: 20px 22px; text-align: left;
+}
+.card h3 { font-size: 19px; margin-bottom: 8px; color: var(--yellow); }
+.card p, .card li { font-size: 15px; color: var(--muted); line-height: 1.5; }
+.card ul { padding-left: 18px; }
+.bignum { font-family: var(--font-head); font-size: clamp(34px, 4.4vw, 54px); font-weight: 700; color: var(--teal); font-variant-numeric: tabular-nums; }
+.bignum small { font-size: .42em; color: var(--muted); font-weight: 500; }
+.url { font-family: var(--font-head); font-size: clamp(15px, 1.7vw, 21px); color: var(--teal); word-break: break-all; }
+.chart-box { width: min(88%, 860px); height: clamp(220px, 42vh, 380px); margin: 0 auto; }
+table.mini { width: 100%; border-collapse: collapse; font-size: clamp(12px, 1.35vw, 15px); }
+table.mini th, table.mini td { border-bottom: 1px solid var(--line); padding: 7px 10px; text-align: left; }
+table.mini th { color: var(--yellow); font-weight: 600; }
+table.mini td { color: var(--muted); font-variant-numeric: tabular-nums; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 6px; background: var(--brand); color: #fff; font-weight: 700; font-size: .85em; font-family: var(--font-head); }
+.flow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.flow .step { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: 14px; color: var(--text); }
+.flow .arr { color: var(--yellow); font-size: 20px; }
+.progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: var(--yellow); transition: width .3s; z-index: 1000; }
+.nav-controls { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 18px; z-index: 1000; }
+.nav-btn { background: rgba(255,255,255,.08); border: 1px solid var(--line); color: var(--text); width: 42px; height: 42px; border-radius: 50%; cursor: pointer; font-size: 18px; }
+.nav-btn:hover { background: rgba(255,255,255,.16); }
+.slide-counter { color: var(--muted); font-size: 14px; }
+@media (max-width: 768px) {
+    .slide { padding: 30px 20px; }
+    .cols-2, .cols-3 { grid-template-columns: 1fr; }
+    .card { padding: 14px 16px; }
+}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="slide-deck">
+
+<!-- 1. CÍM -->
+<div class="slide active"><div class="slide-content" style="text-align:center; align-items:center;">
+    <div class="eyebrow">Saját adatgyűjtésre épülő elemző rendszer</div>
+    <h1 class="slide-title">Késésfigyelő</h1>
+    <p class="lead" style="text-align:center;">Melyik vonalon, mikor romlik el a menetrend – és mennyi plusz várakozást jelent ez az utasnak?<br>Budapesti GTFS-RT adatokon, perces gyűjtéssel, <strong>3 napnál hosszabb megszakítás nélküli üzemmel</strong>.</p>
+    <p class="url">kesesfigyelo-apex.armands.dev &nbsp;·&nbsp; kesesfigyelo-laravel.armands.dev</p>
+</div></div>
+
+<!-- 2. A KÉRDÉS -->
+<div class="slide"><div class="slide-content" style="align-items:flex-start;">
+    <div class="eyebrow">A kiindulás</div>
+    <h2 class="slide-title">Egy nyitott kérdés,<br>amihez <span class="accent">nincs kész adat</span></h2>
+    <div class="grid cols-3">
+        <div class="card"><h3>Melyik vonal?</h3><p>13 viszonylat (villamos, busz, troli) – köztük a sűrű 4–6ossal, mert a követési idő ott a fontosabb mutató, mint a menetrendi késés.</p></div>
+        <div class="card"><h3>Mikor?</h3><p>Óránkénti és napi bontás, napok közötti összevetés, csúcs- és mellékidő külön.</p></div>
+        <div class="card"><h3>Mennyi várakozás?</h3><p>„Utasnyelven": minden mutatót plusz percekre vagyunk fordítva – nem másodpercekre statisztikából, hanem várakozásra az állomáson.</p></div>
+    </div>
+</div></div>
+
+<!-- 3. HÁROM PÉLDÁNY -->
+<div class="slide"><div class="slide-content" style="align-items:flex-start;">
+    <div class="eyebrow">Éles rendszerek</div>
+    <h2 class="slide-title">Három példány, <span class="accent">ugyanaz a rendszer</span></h2>
+    <div class="grid cols-3">
+        <div class="card"><h3>OCI Always Free (elsődleges)</h3><p>Oracle APEX 26.1 + PL/SQL gyűjtő az adatbázison belül.</p><p class="url">g2a70dee…oraclecloudapps.com</p></div>
+        <div class="card"><h3>MaxAPEX (másodlagos)</h3><p>Oracle 26ai Free + APEX 26.1, dedikált szerveren, saját számlálóval.</p><p class="url">kesesfigyelo-apex.armands.dev</p></div>
+        <div class="card"><h3>Hetzner (Laravel-port)</h3><p>Ugyanaz a gyűjtő és mutatók Laravel 13 + PostgreSQL stacken.</p><p class="url">kesesfigyelo-laravel.armands.dev</p></div>
+    </div>
+    <p class="lead">Mindhárom <strong>önállóan gyűjt és számol</strong> – ha egyik lassul vagy karbantartás alatt van, a másik kettő kint marad.</p>
+</div></div>
+
+<!-- 4. ARCHITEKTÚRA -->
+<div class="slide"><div class="slide-content" style="align-items:flex-start;">
+    <div class="eyebrow">Architektúra</div>
+    <h2 class="slide-title">A gyűjtő <span class="accent">az adatbázisban él</span></h2>
+    <div class="flow">
+        <span class="step">BKK GTFS-RT feedek<br><small style="color:var(--muted)">60 mp · 5 perc · naponta</small></span>
+        <span class="arr">→</span>
+        <span class="step">NYERS réteg<br><small style="color:var(--muted)">kfg_rt_raw (blob)</small></span>
+        <span class="arr">→</span>
+        <span class="step">FELDOLGOZOTT<br><small style="color:var(--muted)">kfg_rt_* entitások</small></span>
+        <span class="arr">→</span>
+        <span class="step">AGGREGÁTUMOK<br><small style="color:var(--muted)">kfg_agg_* óra/nap/megálló</small></span>
+        <span class="arr">→</span>
+        <span class="step">Web + AI<br><small style="color:var(--muted)">nyilvános, bejelentkezés nélkül</small></span>
+    </div>
+    <div class="grid cols-2">
+        <div class="card"><h3>Döntés: „hol fusson?"</h3><p>Saját gép kieshet, GitHub Action percesre nem való → felhő. A gyűjtő életciklusa az adatbáziséval azonos: nincs külön hoszt, amely kieshet. Hárompercenkénti őrfeladat magától újraindítja, ha kell.</p></div>
+        <div class="card"><h3>Retenció</h3><p>Nyers payload 3 óra, megálló-frissítés 26 óra (a teljes budapesti nap fedett), járműadatok 48 óra – az aggregátumok véglegesen megmaradnak. A 20 GB-os free keret hónapokra elegendő.</p></div>
+    </div>
+</div></div>
+
+<!-- 5. MÓDSZERTAN: MUTATÓK -->
+<div class="slide"><div class="slide-content" style="align-items:flex-start;">
+    <div class="eyebrow">Módszertan</div>
+    <h2 class="slide-title">A mutatók – és az <span class="accent">utasnyelv</span></h2>
+    <div class="grid cols-2">
+        <div class="card"><h3>Menetrendi késés</h3><ul>
+            <li><strong>Medián és P90 indulási késés</strong> másodpercben, percbe fordítva</li>
+            <li><strong>&gt;5 perc arány</strong> – a rossz vég</li>
+            <li><strong>Pontszám 0–100</strong>: mediánból + &gt;5%-ból, hangolva a napok adatain</li>
+        </ul></div>
+        <div class="card"><h3>Követés (sűrű vonal)</h3><ul>
+            <li><strong>Követési idő CV-je</strong> – a torlódás mértéke</li>
+            <li><strong>Plusz várakozás</strong> mp-ben – ami az utast a menetrendi késésen felül éri</li>
+            <li>4–6: csúcsidőben 2–3 percenként – itt ez a fontosabb szám</li>
+        </ul></div>
+    </div>
+    <p class="lead">Késés-horgony: FUTÁR becsült ideje elsődleges, statikus GTFS menetrend tartalék (trip-leképezésen át).</p>
+</div></div>
+
+<!-- 6. EREDMÉNYEK: TREND -->
+<div class="slide"><div class="slide-content" style="align-items:center;">
+    <div class="eyebrow">Eredmények – 3 nap adata</div>
+    <h2 class="slide-title">Hálózati pontszám <span class="accent">napok szerint</span></h2>
+    <div class="chart-box"><canvas id="trendChart"></canvas></div>
+    <p class="lead">A választott vonalak átlagos napi pontszáma – az első teljes napon (vasárnap) 93,5, hétfőn 87,6; a hétindítás nyoma valós időben látszik.</p>
+</div></div>
+
+<!-- 7. EREDMÉNYEK: VONALANKÉNT -->
+<div class="slide"><div class="slide-content" style="align-items:center;">
+    <div class="eyebrow">Eredmények – vonalanként</div>
+    <h2 class="slide-title">Medián indulási késés <span class="accent">(perc)</span></h2>
+    <div class="chart-box"><canvas id="routeChart"></canvas></div>
+    <p class="lead">Minden szám mögött 5–80 ezer megfigyelés áll. A 4–6 esetében a követési mutatók (CV, plusz várakozás) mondanak többet – ezért szerepel külön elemzés.</p>
+</div></div>
+
+<!-- 8. SAJÁT KÉRDÉS -->
+<div class="slide"><div class="slide-content" style="align-items:flex-start;">
+    <div class="eyebrow">Saját kérdésem</div>
+    <h2 class="slide-title">Mennyire pontos a FUTÁR <span class="accent">késésbecslése?</span></h2>
+    <div class="grid cols-2">
+        <div class="card"><h3>A módszer</h3><p>Állomásonként összepárosítjuk a becsült és a tényleges indulást, óránként és vonalanként; az eltérés eloszlásából intervallumot adunk az előrejelzéshez.</p></div>
+        <div class="card"><h3>Miért fontos?</h3><p>Ha a becslés pontos, az utas kijelzőkre lehet hagyatkozni; ha nem, a saját tapasztalati intervallum kell. A rendszer mindkettőt méri és mutatja.</p></div>
+    </div>
+</div></div>
+
+<!-- 9. BIZONYÍTÉK -->
+<div class="slide"><div class="slide-content" style="align-items:center;">
+    <div class="eyebrow">Üzembiztonság</div>
+    <h2 class="slide-title">A 3 napos folyamatossági bizonyíték</h2>
+    <div class="bignum">3 nap 8 óra 36 perc <small>· ezredmásodperc-pontos számláló, 0 megszakítás</small></div>
+    <div class="grid cols-3">
+        <div class="card" style="text-align:center;"><div class="bignum">0</div><p>5 percnél hosszabb lyuk a gyűjtésben</p></div>
+        <div class="card" style="text-align:center;"><div class="bignum">~75&nbsp;000<small>&nbsp;percenként</small></div><p>bejövő megfigyelés a csúcsban</p></div>
+        <div class="card" style="text-align:center;"><div class="bignum">100<small>&nbsp;%</small></div><p>órai sikeresség az Adatminőség oldalon</p></div>
+    </div>
+    <p class="lead">A mérés nyelve: TU+VP egymás utáni frissülései között nem lehet 5 percnél hosszabb szünet – a számláló élőben fut az app főoldalán.</p>
+</div></div>
+
+<!-- 10. AI-ASSZISZTENS -->
+<div class="slide"><div class="slide-content" style="align-items:flex-start;">
+    <div class="eyebrow">AI-asszisztens</div>
+    <h2 class="slide-title">Kérdezz a késésekről – <span class="accent">magyarul</span></h2>
+    <div class="grid cols-2">
+        <div class="card"><h3>Hogyan dolgozik?</h3><p>Minden üzenetnél a rendszer a négy adateszköz aktuális JSON-összegzését adja a modellnek (Groq) – a válasz a saját adatbázisomra támaszkodik, nem általánosságokat mond.</p></div>
+        <div class="card"><h3>Négy eszköz</h3><ul>
+            <li>napi késés 3 napra (vonal/óra/medián)</li>
+            <li>követési szabálytalanság</li>
+            <li>hiányzó járatok</li>
+            <li>időjárás-hatás a pontosságra</li>
+        </ul></div>
+    </div>
+</div></div>
+
+<!-- 11. TANULSÁGOK -->
+<div class="slide"><div class="slide-content" style="align-items:flex-start;">
+    <div class="eyebrow">Üzemmérnöki tanulságok</div>
+    <h2 class="slide-title">Ami a felügyelet nélküli <span class="accent">üzem közben kiderült</span></h2>
+    <div class="grid cols-2">
+        <div class="card"><h3>Ingyenes felhő, valós korlátok</h3><p>0,2 ECPU és a Free-licencek 2 szála a perces gyűjtőnek elég, a napi 70 MB-os menetrend-újratöltésnek már nem. Megoldás: hash-őr (változatlan feed = másodpercek), parallel-tiltás, staging-táblás betöltés.</p></div>
+        <div class="card"><h3>Hibák, amikből rendszer lett</h3><ul>
+            <li>auto-parallel slave-ok ORA-12860 deadlockot csaltak ki → szerializált builderek</li>
+            <li>a watchdog két napja néma PLS-00382-től szenvedett → hangos hiba + javítás</li>
+            <li>PostgreSQL bytea streamként jön vissza → explicit normalizálás mindkét porton</li>
+        </ul></div>
+    </div>
+</div></div>
+
+<!-- 12. DEMÓ -->
+<div class="slide"><div class="slide-content" style="text-align:center; align-items:center;">
+    <div class="eyebrow">Élő demó</div>
+    <h2 class="slide-title">Nézzük az <span class="accent">adatot</span></h2>
+    <p class="url">https://kesesfigyelo-apex.armands.dev/ords/r/kfg/kesfig/</p>
+    <p class="url">https://kesesfigyelo-laravel.armands.dev</p>
+    <p class="lead" style="text-align:center;">Áttekintő · Vonal · Térkép · Elemzés · Adatminőség · 3 nap egyben · AI-asszisztens</p>
+</div></div>
+
+<!-- 13. ZÁRÁS -->
+<div class="slide"><div class="slide-content" style="text-align:center; align-items:center;">
+    <h2 class="slide-title">Köszönöm a figyelmet</h2>
+    <p class="lead" style="text-align:center;">A repók (fokozatos commit-történettel, telepítési útmutatóval,<br>minta-adatcsomaggal és módszertannal):</p>
+    <p class="url">github.com/bozsikarmand/kesesfigyelo-apex</p>
+    <p class="url">github.com/bozsikarmand/kesesfigyelo-laravel</p>
+</div></div>
+
+</div>
+
+<div class="nav-controls">
+    <button class="nav-btn" onclick="prevSlide()">←</button>
+    <span class="slide-counter"><span id="current">1</span> / <span id="total">13</span></span>
+    <button class="nav-btn" onclick="nextSlide()">→</button>
+</div>
+
+<script>
+let current = 1;
+const total = document.querySelectorAll('.slide').length;
+document.getElementById('total').textContent = total;
+
+function showSlide(n) {
+    if (n < 1) n = 1;
+    if (n > total) n = total;
+    current = n;
+    document.querySelectorAll('.slide').forEach((s, i) => s.classList.toggle('active', i === n - 1));
+    document.getElementById('current').textContent = n;
+    document.getElementById('progressBar').style.width = (n / total * 100) + '%';
+}
+function nextSlide() { showSlide(current + 1); }
+function prevSlide() { showSlide(current - 1); }
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+});
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.nav-controls') && !e.target.closest('.chart-box')) nextSlide();
+});
+showSlide(1);
+
+const gridColor = 'rgba(147,172,167,.12)', tickColor = '#93aca7';
+new Chart(document.getElementById('trendChart'), {
+    type: 'line',
+    data: {
+        labels: ['okt. 19 (vasárnap)', 'okt. 20 (hétfő)', 'okt. 21 (kedd)'],
+        datasets: [{
+            label: 'Hálózati pontszám',
+            data: [93.5, 87.6, 87.0],
+            borderColor: '#14b8a6', backgroundColor: 'rgba(20,184,166,.12)',
+            borderWidth: 3, fill: true, tension: .35, pointRadius: 5, pointBackgroundColor: '#f2c230'
+        }]
+    },
+    options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+            x: { grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 13 } } },
+            y: { min: 60, max: 100, grid: { color: gridColor }, ticks: { color: tickColor } }
+        }
+    }
+});
+new Chart(document.getElementById('routeChart'), {
+    type: 'bar',
+    data: {
+        labels: ['1', '8E', '105', '70', '2', '47', '7', '79', '72', '51'],
+        datasets: [{
+            label: 'Medián késés (perc)',
+            data: [0.7, 0.7, 0.7, 1.0, 1.0, 1.1, 1.4, 1.7, 1.9, 1.9],
+            backgroundColor: ['#14b8a6','#14b8a6','#14b8a6','#14b8a6','#14b8a6','#14b8a6','#f2c230','#f2c230','#f2c230','#f2c230'],
+            borderRadius: 6
+        }]
+    },
+    options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+            x: { grid: { display: false }, ticks: { color: tickColor, font: { size: 13, family: 'Space Grotesk' } } },
+            y: { min: 0, max: 2.5, grid: { color: gridColor }, ticks: { color: tickColor } }
+        }
+    }
+});
+</script>
+</body>
+</html>
