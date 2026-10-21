@@ -85,20 +85,20 @@ table.mini td { color: var(--muted); font-variant-numeric: tabular-nums; }
 
 <!-- 1. CÍM -->
 <div class="slide active"><div class="slide-content" style="text-align:center; align-items:center;">
-    <div class="eyebrow">Saját adatgyűjtésre épülő elemző rendszer</div>
+    <div class="eyebrow">Elemző rendszer saját adatgyűjtéssel</div>
     <h1 class="slide-title">Késésfigyelő</h1>
-    <p class="lead" style="text-align:center;">Melyik vonalon, mikor romlik el a menetrend – és mennyi plusz várakozást jelent ez az utasnak?<br>Budapesti GTFS-RT adatokon, perces gyűjtéssel, <strong>3 napnál hosszabb megszakítás nélküli üzemmel</strong>.</p>
+    <p class="lead" style="text-align:center;">Melyik vonalon, mikor romlik el a menetrend – és mennyi plusz várakozást jelent ez az utasnak?<br>Budapesti GTFS-RT adatok, percenkénti gyűjtés, <strong>több mint 3 napja megszakítás nélkül</strong>.</p>
     <p class="url">kesesfigyelo-apex.armands.dev &nbsp;·&nbsp; kesesfigyelo-laravel.armands.dev</p>
 </div></div>
 
 <!-- 2. A KÉRDÉS -->
 <div class="slide"><div class="slide-content" style="align-items:flex-start;">
     <div class="eyebrow">A kiindulás</div>
-    <h2 class="slide-title">Egy nyitott kérdés,<br>amihez <span class="accent">nincs kész adat</span></h2>
+    <h2 class="slide-title">Egy nyitott kérdés,<br>amelyhez <span class="accent">nincs kész adat</span></h2>
     <div class="grid cols-3">
-        <div class="card"><h3>Melyik vonal?</h3><p>13 viszonylat (villamos, busz, troli) – köztük a sűrű 4–6ossal, mert a követési idő ott a fontosabb mutató, mint a menetrendi késés.</p></div>
-        <div class="card"><h3>Mikor?</h3><p>Óránkénti és napi bontás, napok közötti összevetés, csúcs- és mellékidő külön.</p></div>
-        <div class="card"><h3>Mennyi várakozás?</h3><p>„Utasnyelven": minden mutatót plusz percekre vagyunk fordítva – nem másodpercekre statisztikából, hanem várakozásra az állomáson.</p></div>
+        <div class="card"><h3>Melyik vonal?</h3><p>13 viszonylat (villamos, busz, troli) – köztük a sűrű járású 4–6ossal, ahol a követési idő többet mond, mint a menetrendi késés.</p></div>
+        <div class="card"><h3>Mikor?</h3><p>Óránként és naponta bontva, napok között összevetve; a csúcsidő és az azon kívüli órák külön nézve.</p></div>
+        <div class="card"><h3>Mennyi a várakozás?</h3><p>„Utasnyelven”: minden mutatót plusz várakozási percekre fordítok – nem statisztikai másodpercekben, hanem percben állva a megállóban.</p></div>
     </div>
 </div></div>
 
@@ -107,31 +107,31 @@ table.mini td { color: var(--muted); font-variant-numeric: tabular-nums; }
     <div class="eyebrow">Éles rendszerek</div>
     <h2 class="slide-title">Három példány, <span class="accent">ugyanaz a rendszer</span></h2>
     <div class="grid cols-3">
-        <div class="card"><h3>OCI Always Free (elsődleges)</h3><p>Oracle APEX 26.1 + PL/SQL gyűjtő az adatbázison belül.</p><p class="url">g2a70dee…oraclecloudapps.com</p></div>
-        <div class="card"><h3>MaxAPEX (másodlagos)</h3><p>Oracle 26ai Free + APEX 26.1, dedikált szerveren, saját számlálóval.</p><p class="url">kesesfigyelo-apex.armands.dev</p></div>
-        <div class="card"><h3>Hetzner (Laravel-port)</h3><p>Ugyanaz a gyűjtő és mutatók Laravel 13 + PostgreSQL stacken.</p><p class="url">kesesfigyelo-laravel.armands.dev</p></div>
+        <div class="card"><h3>OCI Always Free (elsődleges)</h3><p>Oracle APEX 26.1, a gyűjtő PL/SQL-ben, az adatbázison belül fut.</p><p class="url">g2a70dee…oraclecloudapps.com</p></div>
+        <div class="card"><h3>MaxAPEX (másodlagos)</h3><p>Oracle 26ai Free + APEX 26.1, külön szerveren, a saját számlálójával.</p><p class="url">kesesfigyelo-apex.armands.dev</p></div>
+        <div class="card"><h3>Hetzner (Laravel-port)</h3><p>Ugyanaz a gyűjtő és ugyanazok a mutatók Laravel 13 + PostgreSQL alapokon.</p><p class="url">kesesfigyelo-laravel.armands.dev</p></div>
     </div>
-    <p class="lead">Mindhárom <strong>önállóan gyűjt és számol</strong> – ha egyik lassul vagy karbantartás alatt van, a másik kettő kint marad.</p>
+    <p class="lead">Mindhárom <strong>önállóan gyűjt és számol</strong> – ha az egyik leáll, a többi továbbra is elérhető.</p>
 </div></div>
 
 <!-- 4. ARCHITEKTÚRA -->
 <div class="slide"><div class="slide-content" style="align-items:flex-start;">
-    <div class="eyebrow">Architektúra</div>
+    <div class="eyebrow">Felépítés</div>
     <h2 class="slide-title">A gyűjtő <span class="accent">az adatbázisban él</span></h2>
     <div class="flow">
         <span class="step">BKK GTFS-RT feedek<br><small style="color:var(--muted)">60 mp · 5 perc · naponta</small></span>
         <span class="arr">→</span>
-        <span class="step">NYERS réteg<br><small style="color:var(--muted)">kfg_rt_raw (blob)</small></span>
+        <span class="step">NYERS réteg<br><small style="color:var(--muted)">kfg_rt_raw (bináris)</small></span>
         <span class="arr">→</span>
         <span class="step">FELDOLGOZOTT<br><small style="color:var(--muted)">kfg_rt_* entitások</small></span>
         <span class="arr">→</span>
-        <span class="step">AGGREGÁTUMOK<br><small style="color:var(--muted)">kfg_agg_* óra/nap/megálló</small></span>
+        <span class="step">KIMUTATÁSOK<br><small style="color:var(--muted)">kfg_agg_* óra / nap / megálló</small></span>
         <span class="arr">→</span>
-        <span class="step">Web + AI<br><small style="color:var(--muted)">nyilvános, bejelentkezés nélkül</small></span>
+        <span class="step">Web + AI<br><small style="color:var(--muted)">nyilvános, belépés nélkül</small></span>
     </div>
     <div class="grid cols-2">
-        <div class="card"><h3>Döntés: „hol fusson?"</h3><p>Saját gép kieshet, GitHub Action percesre nem való → felhő. A gyűjtő életciklusa az adatbáziséval azonos: nincs külön hoszt, amely kieshet. Hárompercenkénti őrfeladat magától újraindítja, ha kell.</p></div>
-        <div class="card"><h3>Retenció</h3><p>Nyers payload 3 óra, megálló-frissítés 26 óra (a teljes budapesti nap fedett), járműadatok 48 óra – az aggregátumok véglegesen megmaradnak. A 20 GB-os free keret hónapokra elegendő.</p></div>
+        <div class="card"><h3>Döntés: „hol fusson?”</h3><p>A saját gép kieshet, a GitHub Action pedig perces ütemre nem alkalmas – ezért felhő. A gyűjtő élettartama az adatbáziséval egyezik: nincs külön kiszolgáló, amely elromolhatna. Hárompercenként egy ellenőrző feladat szükség esetén újraindítja.</p></div>
+        <div class="card"><h3>Megőrzés</h3><p>A nyers feedadat 3 órát, a járatfrissítések 26 órát (így a teljes budapesti nap lefedett), a járműadatok 48 órát maradnak meg; a kimutatások véglegesen. A 20 GB-os ingyenes keret hónapokig elegendő.</p></div>
     </div>
 </div></div>
 
@@ -141,17 +141,17 @@ table.mini td { color: var(--muted); font-variant-numeric: tabular-nums; }
     <h2 class="slide-title">A mutatók – és az <span class="accent">utasnyelv</span></h2>
     <div class="grid cols-2">
         <div class="card"><h3>Menetrendi késés</h3><ul>
-            <li><strong>Medián és P90 indulási késés</strong> másodpercben, percbe fordítva</li>
-            <li><strong>&gt;5 perc arány</strong> – a rossz vég</li>
-            <li><strong>Pontszám 0–100</strong>: mediánból + &gt;5%-ból, hangolva a napok adatain</li>
+            <li><strong>Medián és P90 indulási késés</strong> – másodpercben mérve, percre váltva</li>
+            <li><strong>Az 5 percnél hosszabb késések aránya</strong> – a kritikus vég</li>
+            <li><strong>Pontszám 0–100</strong> a mediánból és az arányból, az első napok adatain hangolva</li>
         </ul></div>
-        <div class="card"><h3>Követés (sűrű vonal)</h3><ul>
-            <li><strong>Követési idő CV-je</strong> – a torlódás mértéke</li>
-            <li><strong>Plusz várakozás</strong> mp-ben – ami az utast a menetrendi késésen felül éri</li>
-            <li>4–6: csúcsidőben 2–3 percenként – itt ez a fontosabb szám</li>
+        <div class="card"><h3>Követés (a sűrű vonalnál)</h3><ul>
+            <li><strong>A követési idő szórásváltozása (CV)</strong> – a torlódás mértéke</li>
+            <li><strong>Plusz várakozás másodpercben</strong> – a többlet, amely a menetrendi késésen felül éri az utast</li>
+            <li>A 4–6 csúcsidőben 2–3 percenként jár – nála a követés a fontosabb szám</li>
         </ul></div>
     </div>
-    <p class="lead">Késés-horgony: FUTÁR becsült ideje elsődleges, statikus GTFS menetrend tartalék (trip-leképezésen át).</p>
+    <p class="lead">A késés viszonyítási alapja: elsődlegesen a FUTÁR becsült ideje, tartalékként a statikus GTFS menetrend a járatok leképezésén át.</p>
 </div></div>
 
 <!-- 6. EREDMÉNYEK: TREND -->
@@ -159,7 +159,7 @@ table.mini td { color: var(--muted); font-variant-numeric: tabular-nums; }
     <div class="eyebrow">Eredmények – 3 nap adata</div>
     <h2 class="slide-title">Hálózati pontszám <span class="accent">napok szerint</span></h2>
     <div class="chart-box"><canvas id="trendChart"></canvas></div>
-    <p class="lead">A választott vonalak átlagos napi pontszáma – az első teljes napon (vasárnap) 93,5, hétfőn 87,6; a hétindítás nyoma valós időben látszik.</p>
+    <p class="lead">A kiválasztott vonalak átlagos napi pontszáma: vasárnap 93,5, hétfőn 87,6 – a hét első reggelének nyoma azonnal látszik az adaton.</p>
 </div></div>
 
 <!-- 7. EREDMÉNYEK: VONALANKÉNT -->
@@ -167,7 +167,7 @@ table.mini td { color: var(--muted); font-variant-numeric: tabular-nums; }
     <div class="eyebrow">Eredmények – vonalanként</div>
     <h2 class="slide-title">Medián indulási késés <span class="accent">(perc)</span></h2>
     <div class="chart-box"><canvas id="routeChart"></canvas></div>
-    <p class="lead">Minden szám mögött 5–80 ezer megfigyelés áll. A 4–6 esetében a követési mutatók (CV, plusz várakozás) mondanak többet – ezért szerepel külön elemzés.</p>
+    <p class="lead">Minden szám mögött 5–80 ezer megfigyelés áll. A 4–6-nál a követési mutatók (szórás, plusz várakozás) többet mondanak – ezért kap külön elemzést.</p>
 </div></div>
 
 <!-- 8. SAJÁT KÉRDÉS -->
@@ -175,8 +175,8 @@ table.mini td { color: var(--muted); font-variant-numeric: tabular-nums; }
     <div class="eyebrow">Saját kérdésem</div>
     <h2 class="slide-title">Mennyire pontos a FUTÁR <span class="accent">késésbecslése?</span></h2>
     <div class="grid cols-2">
-        <div class="card"><h3>A módszer</h3><p>Állomásonként összepárosítjuk a becsült és a tényleges indulást, óránként és vonalanként; az eltérés eloszlásából intervallumot adunk az előrejelzéshez.</p></div>
-        <div class="card"><h3>Miért fontos?</h3><p>Ha a becslés pontos, az utas kijelzőkre lehet hagyatkozni; ha nem, a saját tapasztalati intervallum kell. A rendszer mindkettőt méri és mutatja.</p></div>
+        <div class="card"><h3>A módszer</h3><p>Megállónként összepárosítom a becsült és a tényleges indulást, óránként és vonalanként; az eltérésből előrejelzési intervallumot adok.</p></div>
+        <div class="card"><h3>Miért fontos?</h3><p>Ha a becslés pontos, a kijelzőkre lehet hagyatkozni; ha nem, a tapasztalati intervallum a mérvadó. A rendszer a becslést és a tényt egyaránt méri, az eltérést pedig megmutatja.</p></div>
     </div>
 </div></div>
 
@@ -186,11 +186,11 @@ table.mini td { color: var(--muted); font-variant-numeric: tabular-nums; }
     <h2 class="slide-title">A 3 napos folyamatossági bizonyíték</h2>
     <div class="bignum">3 nap 8 óra 36 perc <small>· ezredmásodperc-pontos számláló, 0 megszakítás</small></div>
     <div class="grid cols-3">
-        <div class="card" style="text-align:center;"><div class="bignum">0</div><p>5 percnél hosszabb lyuk a gyűjtésben</p></div>
-        <div class="card" style="text-align:center;"><div class="bignum">~75&nbsp;000<small>&nbsp;percenként</small></div><p>bejövő megfigyelés a csúcsban</p></div>
-        <div class="card" style="text-align:center;"><div class="bignum">100<small>&nbsp;%</small></div><p>órai sikeresség az Adatminőség oldalon</p></div>
+        <div class="card" style="text-align:center;"><div class="bignum">0</div><p>5 percnél hosszabb kimaradás a gyűjtésben</p></div>
+        <div class="card" style="text-align:center;"><div class="bignum">~75&nbsp;000<small>&nbsp;percenként</small></div><p>beérkező megfigyelés a csúcsidőben</p></div>
+        <div class="card" style="text-align:center;"><div class="bignum">100<small>&nbsp;%</small></div><p>sikeres órai lekérdezés az Adatminőség oldalon</p></div>
     </div>
-    <p class="lead">A mérés nyelve: TU+VP egymás utáni frissülései között nem lehet 5 percnél hosszabb szünet – a számláló élőben fut az app főoldalán.</p>
+    <p class="lead">A mérés szabálya: a járat- és járműfrissítések egymást követő beérkezése között nem lehet 5 percnél hosszabb szünet – a számláló élőben fut az alkalmazás főoldalán.</p>
 </div></div>
 
 <!-- 10. AI-ASSZISZTENS -->
@@ -198,43 +198,43 @@ table.mini td { color: var(--muted); font-variant-numeric: tabular-nums; }
     <div class="eyebrow">AI-asszisztens</div>
     <h2 class="slide-title">Kérdezz a késésekről – <span class="accent">magyarul</span></h2>
     <div class="grid cols-2">
-        <div class="card"><h3>Hogyan dolgozik?</h3><p>Minden üzenetnél a rendszer a négy adateszköz aktuális JSON-összegzését adja a modellnek (Groq) – a válasz a saját adatbázisomra támaszkodik, nem általánosságokat mond.</p></div>
+        <div class="card"><h3>Hogyan dolgozik?</h3><p>Minden kérdésnél a rendszer a négy eszköz friss adatait adja a modell (Groq) rendelkezésére – a válasz a saját adataimon alapul, nem általános megállapításokat sorol.</p></div>
         <div class="card"><h3>Négy eszköz</h3><ul>
-            <li>napi késés 3 napra (vonal/óra/medián)</li>
+            <li>napi késés az elmúlt 3 napra (vonal, óra, medián)</li>
             <li>követési szabálytalanság</li>
             <li>hiányzó járatok</li>
-            <li>időjárás-hatás a pontosságra</li>
+            <li>az időjárás hatása a pontosságra</li>
         </ul></div>
     </div>
 </div></div>
 
 <!-- 11. TANULSÁGOK -->
 <div class="slide"><div class="slide-content" style="align-items:flex-start;">
-    <div class="eyebrow">Üzemmérnöki tanulságok</div>
-    <h2 class="slide-title">Ami a felügyelet nélküli <span class="accent">üzem közben kiderült</span></h2>
+    <div class="eyebrow">Üzem közben szerzett tapasztalatok</div>
+    <h2 class="slide-title">Ami a felügyelet nélküli üzem <span class="accent">közben kiderült</span></h2>
     <div class="grid cols-2">
-        <div class="card"><h3>Ingyenes felhő, valós korlátok</h3><p>0,2 ECPU és a Free-licencek 2 szála a perces gyűjtőnek elég, a napi 70 MB-os menetrend-újratöltésnek már nem. Megoldás: hash-őr (változatlan feed = másodpercek), parallel-tiltás, staging-táblás betöltés.</p></div>
-        <div class="card"><h3>Hibák, amikből rendszer lett</h3><ul>
-            <li>auto-parallel slave-ok ORA-12860 deadlockot csaltak ki → szerializált builderek</li>
-            <li>a watchdog két napja néma PLS-00382-től szenvedett → hangos hiba + javítás</li>
-            <li>PostgreSQL bytea streamként jön vissza → explicit normalizálás mindkét porton</li>
+        <div class="card"><h3>Az ingyenes felhő valós korlátai</h3><p>0,2 ECPU, illetve az ingyenes licencek két szála a percenkénti gyűjtésre bőven elég, a napi 70 megabyte-os menetrend-újratöltésre már nem. A megoldás: hash-ellenőrzés (ha a feed nem változott, a töltés másodpercek), a párhuzamosítás kikapcsolása és átviteli táblán keresztüli betöltés.</p></div>
+        <div class="card"><h3>Hibák, amelyekből rendszer lett</h3><ul>
+            <li>a felhő automatikus párhuzamosítása holtpontot okozott → az építőfeladatok egyeszálasra kényszerítve</li>
+            <li>az őrfeladat két napig némán hibázott (PLS-00382) → javítva, a hiba most már látható</li>
+            <li>a PostgreSQL bináris adatot ad vissza, nem szöveget → mindkét porton külön kezelve</li>
         </ul></div>
     </div>
 </div></div>
 
 <!-- 12. DEMÓ -->
 <div class="slide"><div class="slide-content" style="text-align:center; align-items:center;">
-    <div class="eyebrow">Élő demó</div>
+    <div class="eyebrow">Élő bemutató</div>
     <h2 class="slide-title">Nézzük az <span class="accent">adatot</span></h2>
     <p class="url">https://kesesfigyelo-apex.armands.dev/ords/r/kfg/kesfig/</p>
     <p class="url">https://kesesfigyelo-laravel.armands.dev</p>
-    <p class="lead" style="text-align:center;">Áttekintő · Vonal · Térkép · Elemzés · Adatminőség · 3 nap egyben · AI-asszisztens</p>
+    <p class="lead" style="text-align:center;">Áttekintő · Vonal részletesen · Térkép · Elemzés · Adatminőség · 3 nap egyben · AI-asszisztens</p>
 </div></div>
 
 <!-- 13. ZÁRÁS -->
 <div class="slide"><div class="slide-content" style="text-align:center; align-items:center;">
     <h2 class="slide-title">Köszönöm a figyelmet</h2>
-    <p class="lead" style="text-align:center;">A repók (fokozatos commit-történettel, telepítési útmutatóval,<br>minta-adatcsomaggal és módszertannal):</p>
+    <p class="lead" style="text-align:center;">A forráskód lépésenkénti fejlesztéstörténettel, telepítési útmutatóval,<br>minta-adatcsomaggal és módszertani leírással:</p>
     <p class="url">github.com/bozsikarmand/kesesfigyelo-apex</p>
     <p class="url">github.com/bozsikarmand/kesesfigyelo-laravel</p>
 </div></div>
