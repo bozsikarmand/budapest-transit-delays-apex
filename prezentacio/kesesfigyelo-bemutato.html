@@ -94,11 +94,11 @@ table.mini td { color: var(--muted); font-variant-numeric: tabular-nums; }
 <!-- 2. A KÉRDÉS -->
 <div class="slide"><div class="slide-content" style="align-items:flex-start;">
     <div class="eyebrow">A kiindulás</div>
-    <h2 class="slide-title">Egy nyitott kérdés,<br>amelyhez <span class="accent">nincs kész adat</span></h2>
+    <h2 class="slide-title">Egy nyitott kérdés,<br>amire <span class="accent">nincs kész adat</span></h2>
     <div class="grid cols-3">
         <div class="card"><h3>Melyik vonal?</h3><p>13 viszonylat (villamos, busz, troli) – köztük a sűrű járású 4–6ossal, ahol a követési idő többet mond, mint a menetrendi késés.</p></div>
         <div class="card"><h3>Mikor?</h3><p>Óránként és naponta bontva, napok között összevetve; a csúcsidő és az azon kívüli órák külön nézve.</p></div>
-        <div class="card"><h3>Mennyi a várakozás?</h3><p>„Utasnyelven”: minden mutatót plusz várakozási percekre fordítok – nem statisztikai másodpercekben, hanem percben állva a megállóban.</p></div>
+        <div class="card"><h3>Mennyi a várakozás?</h3><p>„Utasnyelven”: minden mutatót plusz várakozási percekre fordítok – nem statisztikai másodpercekben, hanem percekben állva a megállóban.</p></div>
     </div>
 </div></div>
 
@@ -109,7 +109,7 @@ table.mini td { color: var(--muted); font-variant-numeric: tabular-nums; }
     <div class="grid cols-3">
         <div class="card"><h3>OCI Always Free (elsődleges)</h3><p>Oracle APEX 26.1, a gyűjtő PL/SQL-ben, az adatbázison belül fut.</p><p class="url">g2a70dee…oraclecloudapps.com</p></div>
         <div class="card"><h3>MaxAPEX (másodlagos)</h3><p>Oracle 26ai Free + APEX 26.1, külön szerveren, a saját számlálójával.</p><p class="url">kesesfigyelo-apex.armands.dev</p></div>
-        <div class="card"><h3>Hetzner (Laravel-port)</h3><p>Ugyanaz a gyűjtő és ugyanazok a mutatók Laravel 13 + PostgreSQL alapokon.</p><p class="url">kesesfigyelo-laravel.armands.dev</p></div>
+        <div class="card"><h3>Hetzner (Laravel-port)</h3><p>Ugyanaz a gyűjtő, ugyanazok a mutatók – Laravel 13-mal és PostgreSQL-lel.</p><p class="url">kesesfigyelo-laravel.armands.dev</p></div>
     </div>
     <p class="lead">Mindhárom <strong>önállóan gyűjt és számol</strong> – ha az egyik leáll, a többi továbbra is elérhető.</p>
 </div></div>
@@ -131,7 +131,7 @@ table.mini td { color: var(--muted); font-variant-numeric: tabular-nums; }
     </div>
     <div class="grid cols-2">
         <div class="card"><h3>Döntés: „hol fusson?”</h3><p>A saját gép kieshet, a GitHub Action pedig perces ütemre nem alkalmas – ezért felhő. A gyűjtő élettartama az adatbáziséval egyezik: nincs külön kiszolgáló, amely elromolhatna. Hárompercenként egy ellenőrző feladat szükség esetén újraindítja.</p></div>
-        <div class="card"><h3>Megőrzés</h3><p>A nyers feedadat 3 órát, a járatfrissítések 26 órát (így a teljes budapesti nap lefedett), a járműadatok 48 órát maradnak meg; a kimutatások véglegesen. A 20 GB-os ingyenes keret hónapokig elegendő.</p></div>
+        <div class="card"><h3>Megőrzés</h3><p>A nyers feedadat 3 órát, a járatfrissítések 26 órát (így a teljes budapesti nap mindig rendelkezésre áll), a járműadatok 48 órát maradnak meg; a kimutatások véglegesen. A 20 GB-os ingyenes keret hónapokig elegendő.</p></div>
     </div>
 </div></div>
 
@@ -146,7 +146,7 @@ table.mini td { color: var(--muted); font-variant-numeric: tabular-nums; }
             <li><strong>Pontszám 0–100</strong> a mediánból és az arányból, az első napok adatain hangolva</li>
         </ul></div>
         <div class="card"><h3>Követés (a sűrű vonalnál)</h3><ul>
-            <li><strong>A követési idő szórásváltozása (CV)</strong> – a torlódás mértéke</li>
+            <li><strong>A követési idő szórási együtthatója (CV)</strong> – a torlódás mértéke</li>
             <li><strong>Plusz várakozás másodpercben</strong> – a többlet, amely a menetrendi késésen felül éri az utast</li>
             <li>A 4–6 csúcsidőben 2–3 percenként jár – nála a követés a fontosabb szám</li>
         </ul></div>
@@ -213,10 +213,10 @@ table.mini td { color: var(--muted); font-variant-numeric: tabular-nums; }
     <div class="eyebrow">Üzem közben szerzett tapasztalatok</div>
     <h2 class="slide-title">Ami a felügyelet nélküli üzem <span class="accent">közben kiderült</span></h2>
     <div class="grid cols-2">
-        <div class="card"><h3>Az ingyenes felhő valós korlátai</h3><p>0,2 ECPU, illetve az ingyenes licencek két szála a percenkénti gyűjtésre bőven elég, a napi 70 megabyte-os menetrend-újratöltésre már nem. A megoldás: hash-ellenőrzés (ha a feed nem változott, a töltés másodpercek), a párhuzamosítás kikapcsolása és átviteli táblán keresztüli betöltés.</p></div>
+        <div class="card"><h3>Az ingyenes felhő valós korlátai</h3><p>0,2 ECPU, illetve az ingyenes licencek két szála a percenkénti gyűjtésre bőven elég, a napi 70 megabyte-os menetrend-újratöltésre már nem. A megoldás: hash-ellenőrzés (ha a feed nem változott, a töltés másodpercek alatt lefut), a párhuzamosítás kikapcsolása és átviteli táblán keresztüli betöltés.</p></div>
         <div class="card"><h3>Hibák, amelyekből rendszer lett</h3><ul>
             <li>a felhő automatikus párhuzamosítása holtpontot okozott → az építőfeladatok egyeszálasra kényszerítve</li>
-            <li>az őrfeladat két napig némán hibázott (PLS-00382) → javítva, a hiba most már látható</li>
+            <li>az ellenőrző feladat két napig némán hibázott (PLS-00382) → javítva, a hiba most már látható</li>
             <li>a PostgreSQL bináris adatot ad vissza, nem szöveget → mindkét porton külön kezelve</li>
         </ul></div>
     </div>
@@ -234,7 +234,7 @@ table.mini td { color: var(--muted); font-variant-numeric: tabular-nums; }
 <!-- 13. ZÁRÁS -->
 <div class="slide"><div class="slide-content" style="text-align:center; align-items:center;">
     <h2 class="slide-title">Köszönöm a figyelmet</h2>
-    <p class="lead" style="text-align:center;">A forráskód lépésenkénti fejlesztéstörténettel, telepítési útmutatóval,<br>minta-adatcsomaggal és módszertani leírással:</p>
+    <p class="lead" style="text-align:center;">A forráskód commit-előzménnyel, telepítési útmutatóval,<br>minta-adatcsomaggal és módszertani leírással:</p>
     <p class="url">github.com/bozsikarmand/kesesfigyelo-apex</p>
     <p class="url">github.com/bozsikarmand/kesesfigyelo-laravel</p>
 </div></div>
