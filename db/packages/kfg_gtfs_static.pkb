@@ -182,13 +182,24 @@ create or replace package body kfg_gtfs_static as
     l_line_no integer := 0;
     l_bad    integer := 0;
     l_ok     integer := 0;
-    -- darabos beolvasas: 30k-s chunkok, a sorokat egy puffertartalekbol
+    -- darabos beolvasas: 7k-s chunkok, a sorokat egy puffertartalekbol
     -- folytatjuk (a dbms_lob.instr-os sor-per-sor ciklus a kis CPU-ju
-    -- ADB free peldanykon CPU-idokorlatot üthet)
-    c_chunk  constant integer := 30000;
+    -- ADB free peldanykon CPU-idokorlatot üthet).
+    -- 2026-11-01 javitas (ket hiba):
+    --  1) BYTE-biztos chunk: a 30k karakteres chunk UTF-8 multibyte
+    --     tartalomnal atlepte a varchar2(32767) bajtkorlatot es
+    --     ORA-06502-vel eldobta a betoltest (~16%-nal, a BKK feedben
+    --     ~5% a nem-ASCII arany). 7000 karakter * 4 bajt = 28000 < 32767.
+    --  2) O(n) sor-scan: az eredeti ciklus soronkent ujramasolta a
+    --     maradek buffert (substr(l_buf, l_nl+1)) - a 435M karakteres
+    --     stop_times-on ez ~1 milliard karaktermuvelet volt, az 0,2 ECPU-s
+    --     ADB free peldanykon ORAKIG futhatott. A futo offset (l_off)
+    --     egyetlen athaladast csinal.
+    c_chunk  constant integer := 7000;
     l_buf    varchar2(32767);
     l_rest   varchar2(32767);
     l_nl     integer;
+    l_off    integer;
   begin
     for r in (
       select t.trip_id
@@ -204,16 +215,23 @@ create or replace package body kfg_gtfs_static as
     while l_pos <= l_len loop
       l_buf  := dbms_lob.substr(l_clob, least(c_chunk, l_len - l_pos + 1), l_pos);
       l_pos  := l_pos + length(l_buf);
+      -- LF nelkuli, 2700 karakternel hosszabb maradek = sertett szakasz:
+      -- eldobjuk es az elso kovetkezo LF-nel ujraszinkronizalunk (a valodi
+      -- GTFS-sorok joval rovidebbek, adatvesztes nincs)
+      if length(l_rest) > 2700 then
+        dbms_output.put_line('load_stop_times_filtered: figyelmeztetes - ' ||
+          length(l_rest) || ' karakter LF nelkul a ' || l_line_no ||
+          '. sor utan, eldobva, ujraszinkron');
+        l_rest := null;
+      end if;
       l_buf  := l_rest || l_buf;
       l_rest := null;
+      l_off  := 1;
       loop
-        l_nl := instr(l_buf, chr(10));
-        if l_nl = 0 then
-          l_rest := l_buf;
-          exit;
-        end if;
-        l_line := substr(l_buf, 1, l_nl - 1);
-        l_buf  := substr(l_buf, l_nl + 1);
+        l_nl := instr(l_buf, chr(10), l_off);
+        exit when l_nl = 0;
+        l_line := substr(l_buf, l_off, l_nl - l_off);
+        l_off  := l_nl + 1;
         l_line_no := l_line_no + 1;
         if l_line_no = 1 then
           continue;  -- fejlec
@@ -246,6 +264,8 @@ create or replace package body kfg_gtfs_static as
             l_bad := l_bad + 1;
         end;
       end loop;
+      -- a chunk LF nelkuli vege a kovetkezo chunk elejere csuszik at
+      l_rest := substr(l_buf, l_off);
     end loop;
     dbms_lob.freetemporary(l_clob);
     dbms_output.put_line('load_stop_times_filtered: ' || l_ok || ' sor beillesztve, ' || l_bad || ' kihagyva');
