@@ -1,0 +1,146 @@
+page 5 (
+    name: Térkép
+    alias: TERKEP
+    title: Hol késnek a járatok? - térkép
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region bevezeto (
+        name: Térkép bevezető
+        type: staticContent
+        source {
+            htmlCode: A térkép két dolgot mutat egyszerre: a <b>járművek élő helyzetét</b> az elmúlt 3 percben (pontok) és azt, hogy <b>melyik megállóban mennyit késnek</b> ma a járatok (a pirosabb nagyobb késést jelent). Így látható, hogy hol keletkezik a késés.
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region terkep (
+        name: Késéstérkép
+        title: Járművek élőben (elmúlt 3 perc) és a megállók mai késése
+        type: map
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 1 as id, 'Budapest' as name,
+                       sdo_geometry(2001, 4326, sdo_point_type(19.05, 47.49, null), null, null) as geometry
+                from dual
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        map {
+            background: builtIn
+            height: 640
+        }
+        controls {
+            navigationBar: zoomAndCompass
+            navigationBarPosition: end
+        }
+        initialPositionAndZoom {
+            type: staticValues
+            longitude: 19.05
+            latitude: 47.49
+            zoomLevel: 12
+        }
+
+        layer megallok (
+            identification {
+                name: Megállók mai késéssel
+                layerType: points
+            }
+            source {
+                location: localDatabase
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select st.stop_id as id,
+                           st.stop_name as name,
+                           st.stop_name || apex_lang.message('ATLAGOS_KESES_MA_') || round(a.avg_keses_s/60, 1) || ' perc' as tooltip,
+                           round(a.avg_keses_s/60, 1) as keses_perc,
+                           sdo_geometry(2001, 4326, sdo_point_type(st.stop_lon, st.stop_lat, null), null, null) as geometry
+                    from kfg_agg_stop_day a
+                    join kfg_st_stop st on st.stop_id = a.stop_id
+                    where a.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
+                      and st.stop_lat is not null and st.stop_lon is not null
+                      and a.route_id in (select route_id from kfg_chosen_route)
+                      and a.obs_count >= 10
+                    ```
+            }
+            layout {
+                sequence: 10
+            }
+            columnMapping {
+                primaryKeyColumn: ID
+                geometryColumnDataType: sdoGeometry
+                geometryColumn: GEOMETRY
+            }
+            pointObjects {
+                style: icon
+                iconSource: iconClass
+                iconCssClasses: fa-map-marker
+            }
+        )
+
+        layer jarmuvek (
+            identification {
+                name: Járművek (élő)
+                layerType: points
+            }
+            source {
+                location: localDatabase
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select v.vehicle_id as id,
+                           r.route_short_name as name,
+                           r.route_short_name || ' ' || v.vehicle_label as tooltip,
+                           sdo_geometry(2001, 4326, sdo_point_type(v.longitude, v.latitude, null), null, null) as geometry
+                    from kfg_rt_vehicle_position v
+                    left join kfg_st_route r on r.route_id = v.route_id
+                    where v.observed_at > cast(sys_extract_utc(systimestamp) as timestamp) - interval '3' minute
+                      and v.latitude is not null and v.longitude is not null
+                      and v.latitude between 47 and 48 and v.longitude between 18 and 20
+                    ```
+            }
+            layout {
+                sequence: 20
+            }
+            columnMapping {
+                primaryKeyColumn: ID
+                geometryColumnDataType: sdoGeometry
+                geometryColumn: GEOMETRY
+            }
+            pointObjects {
+                style: icon
+                iconSource: iconClass
+                iconCssClasses: fa-bus
+            }
+        )
+
+    )
+
+)

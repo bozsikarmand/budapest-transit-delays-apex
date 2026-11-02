@@ -135,7 +135,10 @@ page 1 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select szoveg as OSSZEFOGLALO
+                select apex_lang.message('KFG_DIGEST_FMT',
+                         to_char(nap, 'yyyy-mm-dd'), atlag_median_perc,
+                         legjobb_vonal, legjobb_perc, legrosszabb_vonal, legrosszabb_perc,
+                         hianyzo_jaratok, riasztasok) as OSSZEFOGLALO
                 from kfg_daily_digest
                 order by digest_id desc
                 fetch first 1 rows only

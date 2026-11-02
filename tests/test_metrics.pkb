@@ -8,6 +8,10 @@ create or replace package body kfg_test_metrics as
     l_med number;
     l_pct number;
     l_obs integer;
+    -- a nézet nap/óra értékei budapesti idő szerint készülnek - a sysdate
+    -- (session-tz) és a budapesti nap éjfél és egy között eltér (2026-11-03:
+    -- ORA-01403 a teszten 23-24h UTC kozott); minden datumkezeles BP-idore
+    l_bp date := trunc(cast(systimestamp at time zone 'Europe/Budapest' as date));
   begin
     dbms_output.put_line('== kfg_test_metrics ==');
 
@@ -39,12 +43,12 @@ create or replace package body kfg_test_metrics as
     values (l_raw, c_trip, 2, 'S2', 1792101600 + 3600, 1792101600 + 3600 - 450, systimestamp);
     commit;
 
-    kfg_metrics.build_route_hourly(trunc(sysdate));
+    kfg_metrics.build_route_hourly(l_bp);
 
     select median_dep_delay, pct_dep_gt5, obs_count
     into l_med, l_pct, l_obs
     from kfg_agg_route_hour
-    where route_id = c_route and nap = trunc(sysdate)
+    where route_id = c_route and nap = l_bp
       and ora = to_number(to_char(systimestamp at time zone 'Europe/Budapest', 'hh24'));
 
     kfg_test.assert_eq('agg: megfigyelesszam = 2', 2, l_obs);
@@ -53,7 +57,7 @@ create or replace package body kfg_test_metrics as
 
     -- Reliability pontszam: avg=270 -> 100-22.5-25 = 52.5
     kfg_test.assert_eq('score: vart 52.5', 52.5,
-                       kfg_metrics.reliability_score(c_route, trunc(sysdate)));
+                       kfg_metrics.reliability_score(c_route, l_bp));
 
     -- takaritas
     delete from kfg_agg_route_hour where route_id = c_route;

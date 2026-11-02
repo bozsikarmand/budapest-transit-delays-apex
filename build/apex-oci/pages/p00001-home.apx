@@ -1,0 +1,718 @@
+page 1 (
+    name: Áttekintő
+    alias: HOME
+    title: Áttekintő
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region bevezeto (
+        name: Mi ez?
+        title: Késésfigyelő
+        type: staticContent
+        source {
+            htmlCode: A rendszer percenként gyűjti a budapesti közösségi közlekedés valós idejű adatait (BKK GTFS-RT), és azt mutatja meg, hogy <b>melyik vonalon, mikor romlik el a menetrend</b> - és mennyi plusz várakozást jelent ez az utasnak. Adatforrás: BKK Zrt., CC BY 4.0.
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/hero
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region kpik (
+        name: Mai számok
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                with agg as (
+                    select * from kfg_agg_route_hour
+                    where nap = trunc(sysdate)
+                      and route_id in (select route_id from kfg_chosen_route)
+                ),
+                ossz as (
+                    select round(avg(median_dep_delay)/60, 1) as med_perc,
+                           sum(obs_count) as obs
+                    from agg
+                ),
+                rang as (
+                    select r.route_short_name as vonal,
+                           round(median(a.median_dep_delay)/60, 1) as med_perc,
+                           round(avg(a.pct_dep_gt5), 0) as pct5
+                    from agg a join kfg_st_route r on r.route_id = a.route_id
+                    group by r.route_short_name
+                )
+                select 1 as sorszam, apex_lang.message('ATLAGOS_MEDIAN_KESES_MA_') as cim,
+                       med_perc || ' perc' as ertek,
+                       apex_lang.message('ATLAGOS_MEDIAN_KESES_MA2_') || obs || apex_lang.message('MEGFIGYELES_') as felirat
+                from ossz
+                union all
+                select 2, 'Legrosszabb vonal ma',
+                       vonal || ' · ' || med_perc || ' perc',
+                       'Legrosszabb vonal ma · ' || pct5 || apex_lang.message('JARAT_5_PERC_KESES_')
+                from (select * from rang order by med_perc desc fetch first 1 rows only)
+                union all
+                select 3, 'Legjobb vonal ma',
+                       vonal || ' · ' || med_perc || ' perc',
+                       'Legjobb vonal ma · ' || pct5 || apex_lang.message('JARAT_5_PERC_KESES_')
+                from (select * from rang order by med_perc asc fetch first 1 rows only)
+                union all
+                select 4, apex_lang.message('ADATGYUJTES_ALLAPOTA_'),
+                       sum(percek_lefedve) || ' perc',
+                       apex_lang.message('ADATGYUJTES_ALLAPOTA_SIKERES_LEKERDEZES_AZ_E_')
+                from kfg_vw_quality_hourly
+                where ora > cast(sys_extract_utc(systimestamp) as timestamp) - interval '1' hour
+                union all
+                select 5, apex_lang.message('AKTIV_JARMUVEK_'),
+                       count(distinct vehicle_id) || apex_lang.message('JARMU_'),
+                       apex_lang.message('AKTIV_JARMUVEK_A_VALASZTOTT_VONALAKON_ELMULT_')
+                from kfg_rt_vehicle_position
+                where observed_at > cast(sys_extract_utc(systimestamp) as timestamp) - interval '5' minute
+                union all
+                select 6,
+                       apex_lang.message('KFG_CARD_UPTIME_TITLE'),
+                       case when nap > 0
+                            then apex_lang.message('KFG_UPTIME_FMT', nap, ora, perc, masodperc, ezredmasodperc)
+                            else apex_lang.message('KFG_UPTIME_FMT_NAP_NELKUL', ora, perc, masodperc, ezredmasodperc)
+                       end,
+                       apex_lang.message('KFG_CARD_UPTIME_SUB')
+                from kfg_vw_uptime
+                union all
+                select 7,
+                       apex_lang.message('KFG_CARD_TOTAL_TITLE'),
+                       apex_lang.message('KFG_TOTAL_FMT', osszes_nap, osszes_ora, osszes_perc),
+                       apex_lang.message('KFG_CARD_TOTAL_SUB', kezdet_szoveg)
+                from kfg_vw_uptime
+                order by 1
+                ```
+        }
+        layout {
+            sequence: 15
+            slot: body
+        }
+        appearance {
+            template: @/cards-container
+            templateOptions: [
+                #DEFAULT#
+                t-CardsRegion--styleB
+            ]
+        }
+        componentAppearance {
+            layout: grid
+        }
+        card {
+            cssClasses: a-CardView--noUI
+        }
+        title {
+            column: ERTEK
+        }
+        subtitle {
+            column: FELIRAT
+        }
+    )
+
+
+    region napi-digest (
+        name: Reggeli összefoglaló
+        title: Reggeli összefoglaló
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select apex_lang.message('KFG_DIGEST_FMT',
+                         to_char(nap, 'yyyy-mm-dd'), atlag_median_perc,
+                         legjobb_vonal, legjobb_perc, legrosszabb_vonal, legrosszabb_perc,
+                         hianyzo_jaratok, riasztasok) as OSSZEFOGLALO
+                from kfg_daily_digest
+                order by digest_id desc
+                fetch first 1 rows only
+                ```
+        }
+        layout {
+            sequence: 18
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        column OSSZEFOGLALO (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
+            heading {
+                heading: Tegnap összefoglalva
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        reportLayout {
+            numberOfRows: 1
+        }
+        headerAndFooter {
+            footerText: A rendszer minden reggel automatikusan elkészíti és kiküldi (push-ban is) az előző nap elemzését - a tegnapi napon kívül nincs még történet, ahogy gyűlik az adat, a napi sorok visszakereshetők lesznek.
+        }
+    )
+
+    region riasztasok (
+        name: Riasztások
+        title: Szokatlanul rossz teljesítmény (utolsó órák)
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select r.route_short_name as VONAL,
+                       af.ora as ORA,
+                       round(af.hourly_pct_gt5) as ORAI_PCT,
+                       round(af.daily_pct_gt5) as NAPI_ATLAG_PCT
+                from kfg_alert_feed af
+                join kfg_st_route r on r.route_id = af.route_id
+                where af.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
+                order by af.ora desc, af.hourly_pct_gt5 desc
+                fetch first 10 rows only
+                ```
+        }
+        layout {
+            sequence: 17
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+
+        column VONAL (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
+            heading {
+                heading: Vonal
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column ORA (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
+            heading {
+                heading: Óra
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column ORAI_PCT (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
+            heading {
+                heading: Órai >5 perc (%)
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column NAPI_ATLAG_PCT (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
+            heading {
+                heading: Napi átlag (%)
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        reportLayout {
+            numberOfRows: 10
+        }
+        download {
+            csvExportEnabled: true
+            filename: kesesfigyelo_riasztasok
+        }
+        headerAndFooter {
+            footerText: A rendszer óránként összeveti minden vonal pontosságát a saját napi átlagával - ha egy órában szokatlanul sokat késnek a járatok (+20 pontnál nagyobb eltérés), itt jelenik meg a jelzés. Üres lista = minden vonal a megszokottan megy. Push-értesítés a fejléc harang ikonjával kapcsolható.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region ai-fab (
+        name: AI asszisztens gomb
+        type: staticContent
+        source {
+            htmlCode: <button id="kfg-ai-fab" aria-label="AI asszisztens" title="AI asszisztens - kérdezz a késésekről!" type="button" class="kfg-ai-fab" style="position:fixed;right:24px;bottom:84px;z-index:1200;width:58px;height:58px;border-radius:50%;border:none;background:#0f766e;color:#ffffff;font-size:26px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);line-height:1">🤖</button><script>setInterval(function(){apex.jQuery(document).trigger("kfg-refresh");},60000);</script>
+        }
+        layout {
+            sequence: 70
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--noUI
+            ]
+        }
+    )
+
+    dynamicAction ai-fab-klikk (
+        name: AI asszisztens megnyitása
+        execution {
+            sequence: 40
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: .kfg-ai-fab
+        }
+        action ai-megnyit (
+            action: showAiAssistant
+            genAI {
+                agent: @kfg-asszisztens
+            }
+            appearance {
+                displayAs: dialog
+                title: Késésfigyelő AI asszisztens
+            }
+            quickActions {
+                message1: Melyik vonal a legpontosabb ma?
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+    )
+
+
+    dynamicAction kfg-refresh-kezelo (
+        name: KFG auto-refresh kezelő
+        execution {
+            sequence: 60
+        }
+        when {
+            event: custom
+            customEvent: kfg-refresh
+            selectionType: domObject
+            domObject: document
+        }
+        action rf-kpik (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @kpik
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+        action rf-chart (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @pontszam-chart
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+        action rf-tabla (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @vonal-tablazat
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action rf-riasztas (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @riasztasok
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+    )
+
+
+
+    region halozat-gauge (
+        name: Hálózati pontszám
+        title: Mai hálózati pontszám (átlag a választott vonalakon)
+        type: chart
+        layout {
+            sequence: 25
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        chart {
+            type: statusMeterGauge
+        }
+        series halozat (
+            name: Hálózati pontszám
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select apex_lang.message('HALOZAT_') as vonal,
+                           round(avg(d.score), 1) as pontszam,
+                           100 as maxpont
+                    from kfg_agg_route_day d
+                    where d.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
+                      and d.route_id in (select route_id from kfg_chosen_route)
+                    ```
+            }
+            columnMapping {
+                label: VONAL
+                value: PONTSZAM
+                maxValue: MAXPONT
+            }
+        )
+        headerAndFooter {
+            footerText: Ez a mérő a mai nap átlagos megbízhatósági pontszáma a választott vonalakon - 100 = minden járat pontosan ment, minél lejjebb áll a mutató, annál többet kellett az utasoknak várakozniuk.
+        }
+    )
+
+    region trend-chart (
+        name: Napi trend
+        title: Hálózati pontszám alakulása (naponként)
+        type: chart
+        layout {
+            sequence: 26
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        chart {
+            type: line
+        }
+        legend {
+            show: false
+        }
+        axis x (
+            identification {
+                name: x
+                title: Nap
+            }
+        )
+        axis y (
+            identification {
+                name: y
+                title: Pontszám
+            }
+            value {
+                min: 0
+                max: 100
+            }
+        )
+        series trend (
+            name: Hálózati pontszám
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select to_char(d.nap, 'yyyy-mm-dd') as nap,
+                           round(avg(d.score), 1) as pontszam
+                    from kfg_agg_route_day d
+                    where d.route_id in (select route_id from kfg_chosen_route)
+                    group by d.nap
+                    order by d.nap
+                    ```
+            }
+            columnMapping {
+                label: NAP
+                value: PONTSZAM
+            }
+        )
+        headerAndFooter {
+            footerText: Ez a görbe a hálózat átlagos napi pontszámát mutatja napok szerint - így látható, hogy a közlekedés általános pontossága javul-e vagy romlik az idő előrehaladtával.
+        }
+    )
+
+    region pontszam-chart (
+        name: Vonali pontosság ma
+        title: Megbízhatósági pontszám vonalanként (ma)
+        type: chart
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        chart {
+            type: bar
+        }
+        legend {
+            show: false
+        }
+
+        axis x (
+            identification {
+                name: x
+                title: Vonal
+            }
+        )
+
+        axis y (
+            identification {
+                name: y
+                title: Pontszám
+            }
+            value {
+                min: 0
+                max: 100
+            }
+        )
+
+        series pontszam (
+            name: Pontszám
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select r.route_short_name as vonal,
+                           kfg_metrics.reliability_score(a.route_id, a.nap) as pontszam
+                    from kfg_agg_route_hour a
+                    join kfg_st_route r on r.route_id = a.route_id
+                    where a.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
+                      and a.route_id in (select route_id from kfg_chosen_route)
+                    group by r.route_short_name, a.route_id, a.nap
+                    order by pontszam desc
+                    ```
+            }
+            columnMapping {
+                label: VONAL
+                value: PONTSZAM
+            }
+        )
+
+    )
+
+
+    region vonal-tablazat (
+        name: Vonali adatok ma
+        title: Vonalankénti összesítés (ma)
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select r.route_short_name as VONAL,
+                       sum(a.obs_count) as MEGFIGYELESEK,
+                       sum(a.tu_count) as JARAT_MEGFIGYELESEK,
+                       round(avg(a.median_dep_delay)/60, 1) as ATLAG_MEDIAN_PERC,
+                       round(avg(a.p90_dep_delay)/60, 1) as ATLAG_P90_PERC,
+                       round(avg(a.pct_dep_gt5), 1) as PCT_GT5
+                from kfg_agg_route_hour a
+                join kfg_st_route r on r.route_id = a.route_id
+                where a.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
+                  and a.route_id in (select route_id from kfg_chosen_route)
+                group by r.route_short_name
+                order by 4 desc
+                ```
+        }
+        layout {
+            sequence: 50
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        column VONAL (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
+            heading {
+                heading: Vonal
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column MEGFIGYELESEK (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
+            heading {
+                heading: Megfigyelések (db)
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column JARAT_MEGFIGYELESEK (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
+            heading {
+                heading: Járat-megfigyelések
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column ATLAG_MEDIAN_PERC (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
+            heading {
+                heading: Átlagos medián késés (perc)
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        column ATLAG_P90_PERC (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
+            heading {
+                heading: Átlagos P90 késés (perc)
+            }
+            layout {
+                sequence: 5
+            }
+        )
+
+        column PCT_GT5 (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            accessibility {
+                valueIdentifiesRow: true
+            }
+            heading {
+                heading: >5 perc késés (%)
+            }
+            layout {
+                sequence: 6
+            }
+        )
+
+        reportLayout {
+            numberOfRows: 50
+        }
+        download {
+            csvExportEnabled: true
+            filename: kesesfigyelo_export
+        }
+        headerAndFooter {
+            footerText: A táblázat ugyanazokat a vonalakat sorolja ki számszerűen - minden szám mögött ennyi megfigyelés áll, így látható, mennyire megbízható az adat.
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+
+)

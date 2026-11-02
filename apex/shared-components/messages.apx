@@ -3820,3 +3820,17 @@ textMessage MEGFIGYELESEK_DB_ (
         language: hu
     }
 )
+
+textMessage KFG_DIGEST_FMT (
+    message {
+        text: Yesterday (%0): average median delay %1 min. Most punctual: %2 (%3 min), least: %4 (%5 min). Missing trips: %6, alerts: %7.
+        language: en
+    }
+)
+
+textMessage KFG_DIGEST_FMT (
+    message {
+        text: Tegnap (%0): átlagos medián késés %1 perc. Legpontosabb: %2 (%3 perc), legrosszabb: %4 (%5 perc). Hiányzó járatok: %6, riasztások: %7.
+        language: hu
+    }
+)
