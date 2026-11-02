@@ -1,0 +1,69 @@
+textMessage (
+    identification {
+        staticId: KFG_CARD_UPTIME_TITLE
+    }
+    message {
+        language: en
+        text: "Folyamatos rögzítés"
+    }
+)
+
+textMessage (
+    identification {
+        staticId: KFG_CARD_UPTIME_SUB
+    }
+    message {
+        language: en
+        text: "Megszakítás nélküli adatrögzítés · ezredmásodperc-pontos"
+    }
+)
+
+textMessage (
+    identification {
+        staticId: KFG_CARD_TOTAL_TITLE
+    }
+    message {
+        language: en
+        text: "Gyűjtés összesen"
+    }
+)
+
+textMessage (
+    identification {
+        staticId: KFG_CARD_TOTAL_SUB
+    }
+    message {
+        language: en
+        text: "Kezdet: %0 · a megszakadásokkal együtt"
+    }
+)
+
+textMessage (
+    identification {
+        staticId: KFG_UPTIME_FMT
+    }
+    message {
+        language: en
+        text: "%0 nap %1 óra %2 perc %3 mp %4 ezredmp"
+    }
+)
+
+textMessage (
+    identification {
+        staticId: KFG_UPTIME_FMT_NAP_NELKUL
+    }
+    message {
+        language: en
+        text: "%0 óra %1 perc %2 mp %3 ezredmp"
+    }
+)
+
+textMessage (
+    identification {
+        staticId: KFG_TOTAL_FMT
+    }
+    message {
+        language: en
+        text: "%0 nap %1 óra %2 perc"
+    }
+)

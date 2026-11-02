@@ -84,20 +84,18 @@ page 1 (
                 where observed_at > cast(sys_extract_utc(systimestamp) as timestamp) - interval '5' minute
                 union all
                 select 6,
-                       coalesce(kfg_conf.get_value('LBL_UPTIME_TITLE'), 'Folyamatos rögzítés'),
-                       case when nap > 0 then nap || ' nap ' end ||
-                       ora || ' óra ' || perc || ' perc ' ||
-                       masodperc || ' mp ' || ezredmasodperc || ' ezredmp',
-                       coalesce(kfg_conf.get_value('LBL_UPTIME_SUB'),
-                                'Megszakítás nélküli adatrögzítés · ezredmásodperc-pontos')
+                       apex_lang.message('KFG_CARD_UPTIME_TITLE'),
+                       case when nap > 0
+                            then apex_lang.message('KFG_UPTIME_FMT', nap, ora, perc, masodperc, ezredmasodperc)
+                            else apex_lang.message('KFG_UPTIME_FMT_NAP_NELKUL', ora, perc, masodperc, ezredmasodperc)
+                       end,
+                       apex_lang.message('KFG_CARD_UPTIME_SUB')
                 from kfg_vw_uptime
                 union all
                 select 7,
-                       coalesce(kfg_conf.get_value('LBL_TOTAL_TITLE'), 'Gyűjtés összesen'),
-                       osszes_szoveg,
-                       replace(coalesce(kfg_conf.get_value('LBL_TOTAL_SUB'),
-                                        'Kezdet: %0 · a megszakadásokkal együtt'),
-                               '%0', kezdet_szoveg)
+                       apex_lang.message('KFG_CARD_TOTAL_TITLE'),
+                       apex_lang.message('KFG_TOTAL_FMT', osszes_nap, osszes_ora, osszes_perc),
+                       apex_lang.message('KFG_CARD_TOTAL_SUB', kezdet_szoveg)
                 from kfg_vw_uptime
                 order by 1
                 ```
