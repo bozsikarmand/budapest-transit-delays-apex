@@ -116,7 +116,7 @@ select run_start,
        trunc(extract(second from eltelt)) as masodperc,
        round((extract(second from eltelt) - trunc(extract(second from eltelt))) * 1000) as ezredmasodperc,
        extract(day from eltelt) || ' nap ' ||
-       extract(hour from eltelt) || ' ora ' ||
+       extract(hour from eltelt) || ' óra ' ||
        extract(minute from eltelt) || ' perc ' ||
        trunc(extract(second from eltelt)) || ' mp ' ||
        round((extract(second from eltelt) - trunc(extract(second from eltelt))) * 1000) || ' ezredmp' as szoveg,
@@ -125,7 +125,7 @@ select run_start,
        extract(hour   from osszes_eltelt) as osszes_ora,
        extract(minute from osszes_eltelt) as osszes_perc,
        extract(day from osszes_eltelt) || ' nap ' ||
-       extract(hour from osszes_eltelt) || ' ora ' ||
+       extract(hour from osszes_eltelt) || ' óra ' ||
        extract(minute from osszes_eltelt) || ' perc' as osszes_szoveg,
        to_char(kezdet, 'YYYY-MM-DD') as kezdet_szoveg
 from e;
