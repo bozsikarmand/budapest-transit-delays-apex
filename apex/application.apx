@@ -13,6 +13,10 @@ app KESFIG (
             page: LOGIN
         }
     }
+    globalization {
+        translationMethod: textMessages
+        languageDerivedFrom: browserPreference
+    }
     navigationMenu {
         listTemplate: @/side-navigation-menu
         templateOptions: [
