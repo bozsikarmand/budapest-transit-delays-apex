@@ -56,30 +56,30 @@ page 1 (
                     from agg a join kfg_st_route r on r.route_id = a.route_id
                     group by r.route_short_name
                 )
-                select 1 as sorszam, 'Átlagos medián késés ma' as cim,
+                select 1 as sorszam, apex_lang.message('ATLAGOS_MEDIAN_KESES_MA_') as cim,
                        med_perc || ' perc' as ertek,
-                       'Átlagos medián késés ma · ' || obs || ' megfigyelés' as felirat
+                       apex_lang.message('ATLAGOS_MEDIAN_KESES_MA2_') || obs || apex_lang.message('MEGFIGYELES_') as felirat
                 from ossz
                 union all
                 select 2, 'Legrosszabb vonal ma',
                        vonal || ' · ' || med_perc || ' perc',
-                       'Legrosszabb vonal ma · ' || pct5 || '% járat >5 perc késés'
+                       'Legrosszabb vonal ma · ' || pct5 || apex_lang.message('JARAT_5_PERC_KESES_')
                 from (select * from rang order by med_perc desc fetch first 1 rows only)
                 union all
                 select 3, 'Legjobb vonal ma',
                        vonal || ' · ' || med_perc || ' perc',
-                       'Legjobb vonal ma · ' || pct5 || '% járat >5 perc késés'
+                       'Legjobb vonal ma · ' || pct5 || apex_lang.message('JARAT_5_PERC_KESES_')
                 from (select * from rang order by med_perc asc fetch first 1 rows only)
                 union all
-                select 4, 'Adatgyűjtés állapota',
+                select 4, apex_lang.message('ADATGYUJTES_ALLAPOTA_'),
                        sum(percek_lefedve) || ' perc',
-                       'Adatgyűjtés állapota · sikeres lekérdezés az elmúlt órában'
+                       apex_lang.message('ADATGYUJTES_ALLAPOTA_SIKERES_LEKERDEZES_AZ_E_')
                 from kfg_vw_quality_hourly
                 where ora > cast(sys_extract_utc(systimestamp) as timestamp) - interval '1' hour
                 union all
-                select 5, 'Aktív járművek',
-                       count(distinct vehicle_id) || ' jármű',
-                       'Aktív járművek · a választott vonalakon, elmúlt 5 perc'
+                select 5, apex_lang.message('AKTIV_JARMUVEK_'),
+                       count(distinct vehicle_id) || apex_lang.message('JARMU_'),
+                       apex_lang.message('AKTIV_JARMUVEK_A_VALASZTOTT_VONALAKON_ELMULT_')
                 from kfg_rt_vehicle_position
                 where observed_at > cast(sys_extract_utc(systimestamp) as timestamp) - interval '5' minute
                 union all
@@ -420,7 +420,7 @@ page 1 (
                 type: sqlQuery
                 sqlQuery:
                     ```sql
-                    select 'Hálózat' as vonal,
+                    select apex_lang.message('HALOZAT_') as vonal,
                            round(avg(d.score), 1) as pontszam,
                            100 as maxpont
                     from kfg_agg_route_day d

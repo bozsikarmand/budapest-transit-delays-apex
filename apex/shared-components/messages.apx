@@ -2658,3 +2658,1165 @@ textMessage ÖSSZEHASONLÍTÁS (
     }
 )
 
+
+textMessage ATLAGOS_MEDIAN_KESES_MA_ (
+    message {
+        text: Average median delay today
+        language: en
+    }
+)
+
+textMessage ATLAGOS_MEDIAN_KESES_MA_ (
+    message {
+        text: Átlagos medián késés ma
+        language: hu
+    }
+)
+
+textMessage ATLAGOS_MEDIAN_KESES_MA2_ (
+    message {
+        text: Average median delay today · 
+        language: en
+    }
+)
+
+textMessage ATLAGOS_MEDIAN_KESES_MA2_ (
+    message {
+        text: Átlagos medián késés ma · 
+        language: hu
+    }
+)
+
+textMessage MEGFIGYELES_ (
+    message {
+        text:  observations
+        language: en
+    }
+)
+
+textMessage MEGFIGYELES_ (
+    message {
+        text:  megfigyelés
+        language: hu
+    }
+)
+
+textMessage JARAT_5_PERC_KESES_ (
+    message {
+        text: % of trips >5 min delay
+        language: en
+    }
+)
+
+textMessage JARAT_5_PERC_KESES_ (
+    message {
+        text: % járat >5 perc késés
+        language: hu
+    }
+)
+
+textMessage ADATGYUJTES_ALLAPOTA_ (
+    message {
+        text: Collection status
+        language: en
+    }
+)
+
+textMessage ADATGYUJTES_ALLAPOTA_ (
+    message {
+        text: Adatgyűjtés állapota
+        language: hu
+    }
+)
+
+textMessage ADATGYUJTES_ALLAPOTA_SIKERES_LEKERDEZES_AZ_E_ (
+    message {
+        text: Collection status · successful fetches in the last hour
+        language: en
+    }
+)
+
+textMessage ADATGYUJTES_ALLAPOTA_SIKERES_LEKERDEZES_AZ_E_ (
+    message {
+        text: Adatgyűjtés állapota · sikeres lekérdezés az elmúlt órában
+        language: hu
+    }
+)
+
+textMessage AKTIV_JARMUVEK_ (
+    message {
+        text: Active vehicles
+        language: en
+    }
+)
+
+textMessage AKTIV_JARMUVEK_ (
+    message {
+        text: Aktív járművek
+        language: hu
+    }
+)
+
+textMessage JARMU_ (
+    message {
+        text:  vehicles
+        language: en
+    }
+)
+
+textMessage JARMU_ (
+    message {
+        text:  jármű
+        language: hu
+    }
+)
+
+textMessage AKTIV_JARMUVEK_A_VALASZTOTT_VONALAKON_ELMULT_ (
+    message {
+        text: Active vehicles · on the selected lines, last 5 minutes
+        language: en
+    }
+)
+
+textMessage AKTIV_JARMUVEK_A_VALASZTOTT_VONALAKON_ELMULT_ (
+    message {
+        text: Aktív járművek · a választott vonalakon, elmúlt 5 perc
+        language: hu
+    }
+)
+
+textMessage HALOZAT_ (
+    message {
+        text: Network
+        language: en
+    }
+)
+
+textMessage HALOZAT_ (
+    message {
+        text: Hálózat
+        language: hu
+    }
+)
+
+textMessage ORA_ (
+    message {
+        text:  hours 
+        language: en
+    }
+)
+
+textMessage ORA_ (
+    message {
+        text:  óra 
+        language: hu
+    }
+)
+
+textMessage EZREDMASODPERC_ (
+    message {
+        text:  milliseconds
+        language: en
+    }
+)
+
+textMessage EZREDMASODPERC_ (
+    message {
+        text:  ezredmásodperc
+        language: hu
+    }
+)
+
+textMessage BKK_GTFS_RT_GYUJTO_ (
+    message {
+        text: BKK GTFS-RT collector
+        language: en
+    }
+)
+
+textMessage BKK_GTFS_RT_GYUJTO_ (
+    message {
+        text: BKK GTFS-RT gyűjtő
+        language: hu
+    }
+)
+
+textMessage MUKODIK_ (
+    message {
+        text: ✓ working
+        language: en
+    }
+)
+
+textMessage MUKODIK_ (
+    message {
+        text: ✓ működik
+        language: hu
+    }
+)
+
+textMessage RESZLEGES_HIBA_ (
+    message {
+        text: ⚠ partial failure
+        language: en
+    }
+)
+
+textMessage RESZLEGES_HIBA_ (
+    message {
+        text: ⚠ részleges hiba
+        language: hu
+    }
+)
+
+textMessage HIBAS_HIVAS_AZ_ELMULT_24_ORABAN_ (
+    message {
+        text:  failed calls in the last 24 hours
+        language: en
+    }
+)
+
+textMessage HIBAS_HIVAS_AZ_ELMULT_24_ORABAN_ (
+    message {
+        text:  hibás hívás az elmúlt 24 órában
+        language: hu
+    }
+)
+
+textMessage REGI_ (
+    message {
+        text: ⚠ stale
+        language: en
+    }
+)
+
+textMessage REGI_ (
+    message {
+        text: ⚠ régi
+        language: hu
+    }
+)
+
+textMessage UTOLSO_SIKERES_LETOLTES_ (
+    message {
+        text:  · last successful download: 
+        language: en
+    }
+)
+
+textMessage UTOLSO_SIKERES_LETOLTES_ (
+    message {
+        text:  · utolsó sikeres letöltés: 
+        language: hu
+    }
+)
+
+textMessage SIKERTELEN_PROBA_UTOLSO_ (
+    message {
+        text:  failed probes · last: 
+        language: en
+    }
+)
+
+textMessage SIKERTELEN_PROBA_UTOLSO_ (
+    message {
+        text:  sikertelen próba · utolsó: 
+        language: hu
+    }
+)
+
+textMessage NTFY_SH_PUSH_ERTESITES_ (
+    message {
+        text: ntfy.sh (push notifications)
+        language: en
+    }
+)
+
+textMessage NTFY_SH_PUSH_ERTESITES_ (
+    message {
+        text: ntfy.sh (push-értesítés)
+        language: hu
+    }
+)
+
+textMessage OPEN_METEO_IDOJARAS_ (
+    message {
+        text: open-meteo (weather)
+        language: en
+    }
+)
+
+textMessage OPEN_METEO_IDOJARAS_ (
+    message {
+        text: open-meteo (időjárás)
+        language: hu
+    }
+)
+
+textMessage CSAPADEKOS_1_MM_FELETT_ (
+    message {
+        text: rainy (over 1 mm)
+        language: en
+    }
+)
+
+textMessage CSAPADEKOS_1_MM_FELETT_ (
+    message {
+        text: csapadékos (1 mm felett)
+        language: hu
+    }
+)
+
+textMessage ZAVAR_NELKULI_ORA_ (
+    message {
+        text: hour without alerts
+        language: en
+    }
+)
+
+textMessage ZAVAR_NELKULI_ORA_ (
+    message {
+        text: zavar nélküli óra
+        language: hu
+    }
+)
+
+textMessage ZAVAROS_ORA_ (
+    message {
+        text: hour with alerts
+        language: en
+    }
+)
+
+textMessage ZAVAROS_ORA_ (
+    message {
+        text: zavaros óra
+        language: hu
+    }
+)
+
+textMessage ELOZO_NAP_ (
+    message {
+        text:  (previous day)
+        language: en
+    }
+)
+
+textMessage ELOZO_NAP_ (
+    message {
+        text:  (előző nap)
+        language: hu
+    }
+)
+
+textMessage ATLAGOS_KESES_MA_ (
+    message {
+        text:  – average delay today: 
+        language: en
+    }
+)
+
+textMessage ATLAGOS_KESES_MA_ (
+    message {
+        text:  – átlagos késés ma: 
+        language: hu
+    }
+)
+
+textMessage PERCENKENTI_GTFS_RT_GYUJTO_TRIPUPDATES_VEHIC_ (
+    message {
+        text: Per-minute GTFS-RT collector (TripUpdates, VehiclePositions, Alerts)
+        language: en
+    }
+)
+
+textMessage PERCENKENTI_GTFS_RT_GYUJTO_TRIPUPDATES_VEHIC_ (
+    message {
+        text: Percenkénti GTFS-RT gyűjtő (TripUpdates, VehiclePositions, Alerts)
+        language: hu
+    }
+)
+
+textMessage KESZ_ (
+    message {
+        text: ✓ done
+        language: en
+    }
+)
+
+textMessage KESZ_ (
+    message {
+        text: ✓ kész
+        language: hu
+    }
+)
+
+textMessage DEDUPLIKALVA_HIBATURO_EGY_KIESES_NEM_ALLITJA_ (
+    message {
+        text: deduplicated, fault-tolerant (a single failure doesn’t stop it), every call logged
+        language: en
+    }
+)
+
+textMessage DEDUPLIKALVA_HIBATURO_EGY_KIESES_NEM_ALLITJA_ (
+    message {
+        text: deduplikálva, hibatűrő (egy kiesés nem állítja le), minden hívás naplózva
+        language: hu
+    }
+)
+
+textMessage STATIKUS_MENETREND_GTFS_ZIP_NAPI_FRISSITESSE_ (
+    message {
+        text: Static schedule (GTFS zip) refreshed daily
+        language: en
+    }
+)
+
+textMessage STATIKUS_MENETREND_GTFS_ZIP_NAPI_FRISSITESSE_ (
+    message {
+        text: Statikus menetrend (GTFS zip) napi frissítéssel
+        language: hu
+    }
+)
+
+textMessage A_MENETREND_VALTOZASAIT_KOVETI_A_TRIP_LEKEPE_ (
+    message {
+        text: follows schedule changes, basis of the trip mapping
+        language: en
+    }
+)
+
+textMessage A_MENETREND_VALTOZASAIT_KOVETI_A_TRIP_LEKEPE_ (
+    message {
+        text: a menetrend változásait követi, a trip-leképezés alapja
+        language: hu
+    }
+)
+
+textMessage ADATMINOSEG_NEZET_ (
+    message {
+        text: Data quality view
+        language: en
+    }
+)
+
+textMessage ADATMINOSEG_NEZET_ (
+    message {
+        text: Adatminőség-nézet
+        language: hu
+    }
+)
+
+textMessage ORANKENTI_SIKERES_LEKERDEZESEK_LATOTT_JARMUV_ (
+    message {
+        text: hourly successful fetches, vehicles/trips seen, gaps (empty = flawless run)
+        language: en
+    }
+)
+
+textMessage ORANKENTI_SIKERES_LEKERDEZESEK_LATOTT_JARMUV_ (
+    message {
+        text: óránkénti sikeres lekérdezések, látott járművek/járatok, lyukak (ürün = hibátlan futás)
+        language: hu
+    }
+)
+
+textMessage MEGBIZHATOSAGI_MUTATOK_MODSZERTANI_INDOKLASS_ (
+    message {
+        text: Reliability metrics with methodological rationale
+        language: en
+    }
+)
+
+textMessage MEGBIZHATOSAGI_MUTATOK_MODSZERTANI_INDOKLASS_ (
+    message {
+        text: Megbízhatósági mutatók módszertani indoklással
+        language: hu
+    }
+)
+
+textMessage MEDIAN_P90_5_PERC_ARANY_A_HANY_PERC_KESES_NE_ (
+    message {
+        text: median + P90 + >5 min share; more than “how many minutes of delay” – see MODSZERTAN.md
+        language: en
+    }
+)
+
+textMessage MEDIAN_P90_5_PERC_ARANY_A_HANY_PERC_KESES_NE_ (
+    message {
+        text: medián + P90 + >5 perc arány; a „hány perc késés"-nél több – lásd MODSZERTAN.md
+        language: hu
+    }
+)
+
+textMessage ELEMZESEK_ADATOKKAL_ (
+    message {
+        text: Data-backed analyses
+        language: en
+    }
+)
+
+textMessage ELEMZESEK_ADATOKKAL_ (
+    message {
+        text: Elemzések adatokkal
+        language: hu
+    }
+)
+
+textMessage RANGSOR_NAPSZAKI_ALAKULAS_KESESHALMOZODAS_KO_ (
+    message {
+        text: ranking, day-night pattern, delay accumulation, headway irregularity, missing trips
+        language: en
+    }
+)
+
+textMessage RANGSOR_NAPSZAKI_ALAKULAS_KESESHALMOZODAS_KO_ (
+    message {
+        text: rangsor, napszaki alakulás, késéshalmozódás, követési szabálytalanság, hiányzó járatok
+        language: hu
+    }
+)
+
+textMessage SAJAT_KERDES_MENNYIRE_PONTOS_A_FUTAR_KESESBE_ (
+    message {
+        text: Custom question: how accurate is the FUTÁR delay estimate?
+        language: en
+    }
+)
+
+textMessage SAJAT_KERDES_MENNYIRE_PONTOS_A_FUTAR_KESESBE_ (
+    message {
+        text: Saját kérdés: mennyire pontos a FUTÁR késésbecslése?
+        language: hu
+    }
+)
+
+textMessage BECSULT_VS_TENYLEGES_INDULAS_OSSZEPAROSITVA__ (
+    message {
+        text: estimated vs. actual departure paired, per-line accuracy
+        language: en
+    }
+)
+
+textMessage BECSULT_VS_TENYLEGES_INDULAS_OSSZEPAROSITVA__ (
+    message {
+        text: becsült vs. tényleges indulás összepárosítva, vonalankénti pontosság
+        language: hu
+    }
+)
+
+textMessage LAIKUSBARAT_WEBES_FELULET_ (
+    message {
+        text: Layman-friendly web UI
+        language: en
+    }
+)
+
+textMessage LAIKUSBARAT_WEBES_FELULET_ (
+    message {
+        text: Laikusbarát webes felület
+        language: hu
+    }
+)
+
+textMessage MINDEN_GRAFIKONHOZ_EGY_MONDATOS_MAGYARAZAT_B_ (
+    message {
+        text: one-sentence explanation for every chart; publicly accessible without login
+        language: en
+    }
+)
+
+textMessage MINDEN_GRAFIKONHOZ_EGY_MONDATOS_MAGYARAZAT_B_ (
+    message {
+        text: minden grafikonhoz egy mondatos magyarázat; bejelentkezés nélkül, nyilvánosan elérhető
+        language: hu
+    }
+)
+
+textMessage S3_NAP_FELUGYELET_NELKULI_MEGSZAKITAS_NELKUL_ (
+    message {
+        text: 3 days of unattended, uninterrupted operation
+        language: en
+    }
+)
+
+textMessage S3_NAP_FELUGYELET_NELKULI_MEGSZAKITAS_NELKUL_ (
+    message {
+        text: 3 nap felügyelet nélküli, megszakítás nélküli futás
+        language: hu
+    }
+)
+
+textMessage MS_PONTOS_FOLYAMATOSSAGI_SZAMLALO_ES_LYUK_KI_ (
+    message {
+        text: millisecond-precise continuity counter and gap report on the Data Quality page
+        language: en
+    }
+)
+
+textMessage MS_PONTOS_FOLYAMATOSSAGI_SZAMLALO_ES_LYUK_KI_ (
+    message {
+        text: ms-pontos folyamatossági számláló és lyuk-kimutatás az Adatminőség oldalon
+        language: hu
+    }
+)
+
+textMessage UJRAFUTTATHATOSAG_ES_REPRODUKALHATOSAG_ (
+    message {
+        text: Re-runnability and reproducibility
+        language: en
+    }
+)
+
+textMessage UJRAFUTTATHATOSAG_ES_REPRODUKALHATOSAG_ (
+    message {
+        text: Újrafuttathatóság és reprodukálhatóság
+        language: hu
+    }
+)
+
+textMessage NYERS_FELDOLGOZOTT_SZETVALASZTAS_64_AUTOMATI_ (
+    message {
+        text: raw/processed separation, 64 automated tests, clean-schema install proven
+        language: en
+    }
+)
+
+textMessage NYERS_FELDOLGOZOTT_SZETVALASZTAS_64_AUTOMATI_ (
+    message {
+        text: nyers/feldolgozott szétválasztás, 64 automatizált teszt, tiszta-sémára telepítés bizonyítva
+        language: hu
+    }
+)
+
+textMessage ELO_TERKEP_JARMUVEK_HELYZETE_MEGALLONKENTI_K_ (
+    message {
+        text: Live map: vehicle positions + per-stop delay
+        language: en
+    }
+)
+
+textMessage ELO_TERKEP_JARMUVEK_HELYZETE_MEGALLONKENTI_K_ (
+    message {
+        text: Élő térkép: járművek helyzete + megállónkénti késés
+        language: hu
+    }
+)
+
+textMessage KESZ_100_ (
+    message {
+        text: ✓ done (100%)
+        language: en
+    }
+)
+
+textMessage KESZ_100_ (
+    message {
+        text: ✓ kész (100%)
+        language: hu
+    }
+)
+
+textMessage MAPLIBRE_ALAPU_RETEGEKKEL_KAPCSOLHATO_ (
+    message {
+        text: MapLibre-based, toggleable layers
+        language: en
+    }
+)
+
+textMessage MAPLIBRE_ALAPU_RETEGEKKEL_KAPCSOLHATO_ (
+    message {
+        text: MapLibre alapú, rétegekkel kapcsolható
+        language: hu
+    }
+)
+
+textMessage GROQ_LLM_4_SAJAT_ADATESZKOZZEL_NAPI_KESES_KO_ (
+    message {
+        text: Groq LLM with 4 custom data tools: daily delay, headway irregularity, missing trips, weather impact
+        language: en
+    }
+)
+
+textMessage GROQ_LLM_4_SAJAT_ADATESZKOZZEL_NAPI_KESES_KO_ (
+    message {
+        text: Groq LLM, 4 saját adateszközzel: napi késés, követési szabálytalanság, hiányzó járatok, időjárás-hatás
+        language: hu
+    }
+)
+
+textMessage VONAL_OSSZEHASONLITO_OLDAL_ (
+    message {
+        text: Line comparison page
+        language: en
+    }
+)
+
+textMessage VONAL_OSSZEHASONLITO_OLDAL_ (
+    message {
+        text: Vonal-összehasonlító oldal
+        language: hu
+    }
+)
+
+textMessage KET_TETSZOLEGES_VONAL_ORANKENTI_KESES_GRAFIK_ (
+    message {
+        text: any two lines: hourly delay chart, daily metrics and headway side by side
+        language: en
+    }
+)
+
+textMessage KET_TETSZOLEGES_VONAL_ORANKENTI_KESES_GRAFIK_ (
+    message {
+        text: két tetszőleges vonal: óránkénti késés-grafikon, napi mutatók és headway egymás mellett
+        language: hu
+    }
+)
+
+textMessage NAPI_AUTOMATIKUS_OSSZEFOGLALO_ (
+    message {
+        text: Daily automatic summary
+        language: en
+    }
+)
+
+textMessage NAPI_AUTOMATIKUS_OSSZEFOGLALO_ (
+    message {
+        text: Napi automatikus összefoglaló
+        language: hu
+    }
+)
+
+textMessage REGGELENTE_KESZUL_A_TEGNAPI_NAP_ELEMZESE_KEZ_ (
+    message {
+        text: generated every morning: analysis of yesterday on a home-page card + ntfy push notification
+        language: en
+    }
+)
+
+textMessage REGGELENTE_KESZUL_A_TEGNAPI_NAP_ELEMZESE_KEZ_ (
+    message {
+        text: reggelente készül: a tegnapi nap elemzése kezdőlap-kártyán + ntfy push-értesítésben
+        language: hu
+    }
+)
+
+textMessage VILAGOS_SOTET_TEMA_ (
+    message {
+        text: Light / dark theme
+        language: en
+    }
+)
+
+textMessage VILAGOS_SOTET_TEMA_ (
+    message {
+        text: Világos / sötét téma
+        language: hu
+    }
+)
+
+textMessage A_VALTO_LATOGATONKENT_MUKODIK_ES_MEGMARAD_A__ (
+    message {
+        text: the toggle works per visitor and persists; charts inherit theme CSS variables, the map dims in dark mode
+        language: en
+    }
+)
+
+textMessage A_VALTO_LATOGATONKENT_MUKODIK_ES_MEGMARAD_A__ (
+    message {
+        text: a váltó látogatónként működik és megmarad; a diagramok a téma CSS-változóit veszik át, a térkép sötétben halványul
+        language: hu
+    }
+)
+
+textMessage RIASZTASOK_PUSH_ERTESITESSEL_ (
+    message {
+        text: Alerts with push notifications
+        language: en
+    }
+)
+
+textMessage RIASZTASOK_PUSH_ERTESITESSEL_ (
+    message {
+        text: Riasztások push-értesítéssel
+        language: hu
+    }
+)
+
+textMessage SZOKATLANUL_ROSSZ_TELJESITMENY_ESZLELESE_AZO_ (
+    message {
+        text: detecting unusually poor performance + instant push via ntfy.sh
+        language: en
+    }
+)
+
+textMessage SZOKATLANUL_ROSSZ_TELJESITMENY_ESZLELESE_AZO_ (
+    message {
+        text: szokatlanul rossz teljesítmény észlelése + azonnali push az ntfy.sh-n keresztül
+        language: hu
+    }
+)
+
+textMessage FOLYAMATOSSAGI_BIZONYITEK_ (
+    message {
+        text: Continuity proof
+        language: en
+    }
+)
+
+textMessage FOLYAMATOSSAGI_BIZONYITEK_ (
+    message {
+        text: Folyamatossági bizonyíték
+        language: hu
+    }
+)
+
+textMessage A_MEGSZAKITAS_NELKULI_ROGZITES_IDEJE_EZREDMA_ (
+    message {
+        text: the uninterrupted recording time, precise to the millisecond
+        language: en
+    }
+)
+
+textMessage A_MEGSZAKITAS_NELKULI_ROGZITES_IDEJE_EZREDMA_ (
+    message {
+        text: a megszakítás nélküli rögzítés ideje ezredmásodperc-pontosan
+        language: hu
+    }
+)
+
+textMessage KULSO_API_K_EGESZSEGUGYI_KIJELZOJE_ (
+    message {
+        text: Health monitor of external APIs
+        language: en
+    }
+)
+
+textMessage KULSO_API_K_EGESZSEGUGYI_KIJELZOJE_ (
+    message {
+        text: Külső API-k egészségügyi kijelzője
+        language: hu
+    }
+)
+
+textMessage GROQ_NTFY_OPEN_METEO_15_PERCENKENTI_PROBAKKA_ (
+    message {
+        text: Groq / ntfy / open-meteo probed every 15 minutes, with latency measurement
+        language: en
+    }
+)
+
+textMessage GROQ_NTFY_OPEN_METEO_15_PERCENKENTI_PROBAKKA_ (
+    message {
+        text: Groq / ntfy / open-meteo 15 percenkénti próbákkal, késleltetés-méréssel
+        language: hu
+    }
+)
+
+textMessage IDOJARAS_ES_ZAVAR_KORRELACIO_ (
+    message {
+        text: Weather and alert correlation
+        language: en
+    }
+)
+
+textMessage IDOJARAS_ES_ZAVAR_KORRELACIO_ (
+    message {
+        text: Időjárás- és zavar-korreláció
+        language: hu
+    }
+)
+
+textMessage CSAPADEK_VS_KESES_BKK_ALERTS_VS_KESES_AZ_ELE_ (
+    message {
+        text: precipitation vs. delay, BKK Alerts vs. delay – on the Analysis page
+        language: en
+    }
+)
+
+textMessage CSAPADEK_VS_KESES_BKK_ALERTS_VS_KESES_AZ_ELE_ (
+    message {
+        text: csapadék vs. késés, BKK Alerts vs. késés – az Elemzés oldalon
+        language: hu
+    }
+)
+
+textMessage KOVETKEZO_ORA_PONTSZAM_ELOREJELZESE_ (
+    message {
+        text: Next-hour score forecast
+        language: en
+    }
+)
+
+textMessage KOVETKEZO_ORA_PONTSZAM_ELOREJELZESE_ (
+    message {
+        text: Következő óra pontszám-előrejelzése
+        language: hu
+    }
+)
+
+textMessage SULYOZOTT_NAPI_ATLAG_MODELL_KFG_PRED_NEXT_ (
+    message {
+        text: weighted daily average model (kfg_pred_next)
+        language: en
+    }
+)
+
+textMessage SULYOZOTT_NAPI_ATLAG_MODELL_KFG_PRED_NEXT_ (
+    message {
+        text: súlyozott napi átlag-modell (kfg_pred_next)
+        language: hu
+    }
+)
+
+textMessage PWA_TELEPITHETO_ALKALMAZAS_ (
+    message {
+        text: PWA (installable app)
+        language: en
+    }
+)
+
+textMessage PWA_TELEPITHETO_ALKALMAZAS_ (
+    message {
+        text: PWA (telepíthető alkalmazás)
+        language: hu
+    }
+)
+
+textMessage ONALLO_ABLAK_SAJAT_IKON_TELEFONRA_IS_INSTALL_ (
+    message {
+        text: standalone window, own icon, installable on phones
+        language: en
+    }
+)
+
+textMessage ONALLO_ABLAK_SAJAT_IKON_TELEFONRA_IS_INSTALL_ (
+    message {
+        text: önálló ablak, saját ikon, telefonra is installálható
+        language: hu
+    }
+)
+
+textMessage NAPTAR_NEZET_VONALANKENTI_NAPI_PONTSZAMMAL_ (
+    message {
+        text: Calendar view with daily score by line
+        language: en
+    }
+)
+
+textMessage NAPTAR_NEZET_VONALANKENTI_NAPI_PONTSZAMMAL_ (
+    message {
+        text: Naptár-nézet vonalankénti napi pontszámmal
+        language: hu
+    }
+)
+
+textMessage SZINKODOLT_NAPOK_KATTINTASRA_RESZLETEK_ (
+    message {
+        text: color-coded days, details on click
+        language: en
+    }
+)
+
+textMessage SZINKODOLT_NAPOK_KATTINTASRA_RESZLETEK_ (
+    message {
+        text: színkódolt napok, kattintásra részletek
+        language: hu
+    }
+)
+
+textMessage CSV_EXPORT_MINDEN_TABLAZATHOZ_ (
+    message {
+        text: CSV export for every table
+        language: en
+    }
+)
+
+textMessage CSV_EXPORT_MINDEN_TABLAZATHOZ_ (
+    message {
+        text: CSV-export minden táblázathoz
+        language: hu
+    }
+)
+
+textMessage RIASZTASOK_MEGALLOK_RANGSOR_HIANYZO_JARATOK__ (
+    message {
+        text: alerts, stops, ranking, missing trips, forecast
+        language: en
+    }
+)
+
+textMessage RIASZTASOK_MEGALLOK_RANGSOR_HIANYZO_JARATOK__ (
+    message {
+        text: riasztások, megállók, rangsor, hiányzó járatok, forecast
+        language: hu
+    }
+)
+
+textMessage PROMOVIDEO_AI_B_ROLL_LAL_ES_MAGYAR_NARRACIOV_ (
+    message {
+        text: Promo video with AI b-roll and Hungarian narration
+        language: en
+    }
+)
+
+textMessage PROMOVIDEO_AI_B_ROLL_LAL_ES_MAGYAR_NARRACIOV_ (
+    message {
+        text: Promóvideó AI b-roll-lal és magyar narrációval
+        language: hu
+    }
+)
+
+textMessage REPRODUKALHATO_PIPELINE_A_REPOBAN_REPLICATE__ (
+    message {
+        text: reproducible pipeline in the repo (Replicate + edge-tts + ffmpeg)
+        language: en
+    }
+)
+
+textMessage REPRODUKALHATO_PIPELINE_A_REPOBAN_REPLICATE__ (
+    message {
+        text: reprodukálható pipeline a repóban (Replicate + edge-tts + ffmpeg)
+        language: hu
+    }
+)
+
+textMessage NATIV_WEB_PUSH_VAPID_ (
+    message {
+        text: Native Web Push (VAPID)
+        language: en
+    }
+)
+
+textMessage NATIV_WEB_PUSH_VAPID_ (
+    message {
+        text: Natív Web Push (VAPID)
+        language: hu
+    }
+)
+
+textMessage AZ_NTFY_S_KULCSNELKULI_PUSH_EDDIG_IS_MUKODIK_ (
+    message {
+        text: keyless push via ntfy already works – see FEJLESZTÉSI-IRÁNYOK.md
+        language: en
+    }
+)
+
+textMessage AZ_NTFY_S_KULCSNELKULI_PUSH_EDDIG_IS_MUKODIK_ (
+    message {
+        text: az ntfy-s kulcsnélküli push eddig is működik – lásd FEJLESZTÉSI-IRÁNYOK.md
+        language: hu
+    }
+)
+
+textMessage OCI_E_MAIL_ERTESITES_ (
+    message {
+        text: OCI e-mail notification
+        language: en
+    }
+)
+
+textMessage OCI_E_MAIL_ERTESITES_ (
+    message {
+        text: OCI e-mail-értesítés
+        language: hu
+    }
+)
+
+textMessage ALWAYS_FREE_KERETBEN_TERVEZETT_BOVITES_AZ_NT_ (
+    message {
+        text: planned within the Always Free tier – ntfy stays instant in the meantime
+        language: en
+    }
+)
+
+textMessage ALWAYS_FREE_KERETBEN_TERVEZETT_BOVITES_AZ_NT_ (
+    message {
+        text: Always Free keretben tervezett bővítés – az ntfy addig is azonnali
+        language: hu
+    }
+)
+
+textMessage ATLAGOS_MEDIAN_KESES_PERC_ (
+    message {
+        text: Average median delay (min)
+        language: en
+    }
+)
+
+textMessage ATLAGOS_MEDIAN_KESES_PERC_ (
+    message {
+        text: Átlagos medián késés (perc)
+        language: hu
+    }
+)
+
+textMessage P90_KESES_PERC_ (
+    message {
+        text: P90 delay (min)
+        language: en
+    }
+)
+
+textMessage P90_KESES_PERC_ (
+    message {
+        text: P90 késés (perc)
+        language: hu
+    }
+)
+
+textMessage S5_PERC_KESES_ARANYA_ (
+    message {
+        text: >5 min delay share (%)
+        language: en
+    }
+)
+
+textMessage S5_PERC_KESES_ARANYA_ (
+    message {
+        text: >5 perc késés aránya (%)
+        language: hu
+    }
+)
+
+textMessage MEGBIZHATOSAGI_PONTSZAM_ (
+    message {
+        text: Reliability score
+        language: en
+    }
+)
+
+textMessage MEGBIZHATOSAGI_PONTSZAM_ (
+    message {
+        text: Megbízhatósági pontszám
+        language: hu
+    }
+)
+
+textMessage HIANYZO_JARATOK_DB_ (
+    message {
+        text: Missing trips (count)
+        language: en
+    }
+)
+
+textMessage HIANYZO_JARATOK_DB_ (
+    message {
+        text: Hiányzó járatok (db)
+        language: hu
+    }
+)
+
+textMessage MEGFIGYELESEK_DB_ (
+    message {
+        text: Observations (count)
+        language: en
+    }
+)
+
+textMessage MEGFIGYELESEK_DB_ (
+    message {
+        text: Megfigyelések (db)
+        language: hu
+    }
+)

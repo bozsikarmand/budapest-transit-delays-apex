@@ -38,32 +38,32 @@ page 7 (
                 ```sql
                 select rownum as sorszam, x.funkcio, x.statusz, x.megjegyzes
                 from (
-                  select 'Percenkénti GTFS-RT gyűjtő (TripUpdates, VehiclePositions, Alerts)' as funkcio,
-                         '✓ kész' as statusz, 'deduplikálva, hibatűrő (egy kiesés nem állítja le), minden hívás naplózva' as megjegyzes from dual
+                  select apex_lang.message('PERCENKENTI_GTFS_RT_GYUJTO_TRIPUPDATES_VEHIC_') as funkcio,
+                         apex_lang.message('KESZ_') as statusz, apex_lang.message('DEDUPLIKALVA_HIBATURO_EGY_KIESES_NEM_ALLITJA_') as megjegyzes from dual
                   union all
-                  select 'Statikus menetrend (GTFS zip) napi frissítéssel', '✓ kész',
-                         'a menetrend változásait követi, a trip-leképezés alapja' from dual
+                  select apex_lang.message('STATIKUS_MENETREND_GTFS_ZIP_NAPI_FRISSITESSE_'), apex_lang.message('KESZ_'),
+                         apex_lang.message('A_MENETREND_VALTOZASAIT_KOVETI_A_TRIP_LEKEPE_') from dual
                   union all
-                  select 'Adatminőség-nézet', '✓ kész',
-                         'óránkénti sikeres lekérdezések, látott járművek/járatok, lyukak (ürün = hibátlan futás)' from dual
+                  select apex_lang.message('ADATMINOSEG_NEZET_'), apex_lang.message('KESZ_'),
+                         apex_lang.message('ORANKENTI_SIKERES_LEKERDEZESEK_LATOTT_JARMUV_') from dual
                   union all
-                  select 'Megbízhatósági mutatók módszertani indoklással', '✓ kész',
-                         'medián + P90 + >5 perc arány; a „hány perc késés"-nél több – lásd MODSZERTAN.md' from dual
+                  select apex_lang.message('MEGBIZHATOSAGI_MUTATOK_MODSZERTANI_INDOKLASS_'), apex_lang.message('KESZ_'),
+                         apex_lang.message('MEDIAN_P90_5_PERC_ARANY_A_HANY_PERC_KESES_NE_') from dual
                   union all
-                  select 'Elemzések adatokkal', '✓ kész',
-                         'rangsor, napszaki alakulás, késéshalmozódás, követési szabálytalanság, hiányzó járatok' from dual
+                  select apex_lang.message('ELEMZESEK_ADATOKKAL_'), apex_lang.message('KESZ_'),
+                         apex_lang.message('RANGSOR_NAPSZAKI_ALAKULAS_KESESHALMOZODAS_KO_') from dual
                   union all
-                  select 'Saját kérdés: mennyire pontos a FUTÁR késésbecslése?', '✓ kész',
-                         'becsült vs. tényleges indulás összepárosítva, vonalankénti pontosság' from dual
+                  select apex_lang.message('SAJAT_KERDES_MENNYIRE_PONTOS_A_FUTAR_KESESBE_'), apex_lang.message('KESZ_'),
+                         apex_lang.message('BECSULT_VS_TENYLEGES_INDULAS_OSSZEPAROSITVA__') from dual
                   union all
-                  select 'Laikusbarát webes felület', '✓ kész',
-                         'minden grafikonhoz egy mondatos magyarázat; bejelentkezés nélkül, nyilvánosan elérhető' from dual
+                  select apex_lang.message('LAIKUSBARAT_WEBES_FELULET_'), apex_lang.message('KESZ_'),
+                         apex_lang.message('MINDEN_GRAFIKONHOZ_EGY_MONDATOS_MAGYARAZAT_B_') from dual
                   union all
-                  select '3 nap felügyelet nélküli, megszakítás nélküli futás', '✓ kész',
-                         'ms-pontos folyamatossági számláló és lyuk-kimutatás az Adatminőség oldalon' from dual
+                  select apex_lang.message('S3_NAP_FELUGYELET_NELKULI_MEGSZAKITAS_NELKUL_'), apex_lang.message('KESZ_'),
+                         apex_lang.message('MS_PONTOS_FOLYAMATOSSAGI_SZAMLALO_ES_LYUK_KI_') from dual
                   union all
-                  select 'Újrafuttathatóság és reprodukálhatóság', '✓ kész',
-                         'nyers/feldolgozott szétválasztás, 64 automatizált teszt, tiszta-sémára telepítés bizonyítva' from dual
+                  select apex_lang.message('UJRAFUTTATHATOSAG_ES_REPRODUKALHATOSAG_'), apex_lang.message('KESZ_'),
+                         apex_lang.message('NYERS_FELDOLGOZOTT_SZETVALASZTAS_64_AUTOMATI_') from dual
                 ) x
                 order by 1
                 ```
@@ -135,53 +135,53 @@ page 7 (
                 ```sql
                 select rownum as sorszam, x.extra, x.keszultseg, x.megjegyzes
                 from (
-                  select 'Élő térkép: járművek helyzete + megállónkénti késés' as extra,
-                         '✓ kész (100%)' as keszultseg, 'MapLibre alapú, rétegekkel kapcsolható' as megjegyzes from dual
+                  select apex_lang.message('ELO_TERKEP_JARMUVEK_HELYZETE_MEGALLONKENTI_K_') as extra,
+                         apex_lang.message('KESZ_100_') as keszultseg, apex_lang.message('MAPLIBRE_ALAPU_RETEGEKKEL_KAPCSOLHATO_') as megjegyzes from dual
                   union all
-                  select 'AI-asszisztens magyarul (Select AI)', '✓ kész (100%)',
-                         'Groq LLM, 4 saját adateszközzel: napi késés, követési szabálytalanság, hiányzó járatok, időjárás-hatás' from dual
+                  select 'AI-asszisztens magyarul (Select AI)', apex_lang.message('KESZ_100_'),
+                         apex_lang.message('GROQ_LLM_4_SAJAT_ADATESZKOZZEL_NAPI_KESES_KO_') from dual
                   union all
-                  select 'Vonal-összehasonlító oldal', '✓ kész (100%)',
-                         'két tetszőleges vonal: óránkénti késés-grafikon, napi mutatók és headway egymás mellett' from dual
+                  select apex_lang.message('VONAL_OSSZEHASONLITO_OLDAL_'), apex_lang.message('KESZ_100_'),
+                         apex_lang.message('KET_TETSZOLEGES_VONAL_ORANKENTI_KESES_GRAFIK_') from dual
                   union all
-                  select 'Napi automatikus összefoglaló', '✓ kész (100%)',
-                         'reggelente készül: a tegnapi nap elemzése kezdőlap-kártyán + ntfy push-értesítésben' from dual
+                  select apex_lang.message('NAPI_AUTOMATIKUS_OSSZEFOGLALO_'), apex_lang.message('KESZ_100_'),
+                         apex_lang.message('REGGELENTE_KESZUL_A_TEGNAPI_NAP_ELEMZESE_KEZ_') from dual
                   union all
-                  select 'Világos / sötét téma', '✓ kész (100%)',
-                         'a váltó látogatónként működik és megmarad; a diagramok a téma CSS-változóit veszik át, a térkép sötétben halványul' from dual
+                  select apex_lang.message('VILAGOS_SOTET_TEMA_'), apex_lang.message('KESZ_100_'),
+                         apex_lang.message('A_VALTO_LATOGATONKENT_MUKODIK_ES_MEGMARAD_A__') from dual
                   union all
-                  select 'Riasztások push-értesítéssel', '✓ kész (100%)',
-                         'szokatlanul rossz teljesítmény észlelése + azonnali push az ntfy.sh-n keresztül' from dual
+                  select apex_lang.message('RIASZTASOK_PUSH_ERTESITESSEL_'), apex_lang.message('KESZ_100_'),
+                         apex_lang.message('SZOKATLANUL_ROSSZ_TELJESITMENY_ESZLELESE_AZO_') from dual
                   union all
-                  select 'Folyamatossági bizonyíték', '✓ kész (100%)',
-                         'a megszakítás nélküli rögzítés ideje ezredmásodperc-pontosan' from dual
+                  select apex_lang.message('FOLYAMATOSSAGI_BIZONYITEK_'), apex_lang.message('KESZ_100_'),
+                         apex_lang.message('A_MEGSZAKITAS_NELKULI_ROGZITES_IDEJE_EZREDMA_') from dual
                   union all
-                  select 'Külső API-k egészségügyi kijelzője', '✓ kész (100%)',
-                         'Groq / ntfy / open-meteo 15 percenkénti próbákkal, késleltetés-méréssel' from dual
+                  select apex_lang.message('KULSO_API_K_EGESZSEGUGYI_KIJELZOJE_'), apex_lang.message('KESZ_100_'),
+                         apex_lang.message('GROQ_NTFY_OPEN_METEO_15_PERCENKENTI_PROBAKKA_') from dual
                   union all
-                  select 'Időjárás- és zavar-korreláció', '✓ kész (100%)',
-                         'csapadék vs. késés, BKK Alerts vs. késés – az Elemzés oldalon' from dual
+                  select apex_lang.message('IDOJARAS_ES_ZAVAR_KORRELACIO_'), apex_lang.message('KESZ_100_'),
+                         apex_lang.message('CSAPADEK_VS_KESES_BKK_ALERTS_VS_KESES_AZ_ELE_') from dual
                   union all
-                  select 'Következő óra pontszám-előrejelzése', '✓ kész (100%)',
-                         'súlyozott napi átlag-modell (kfg_pred_next)' from dual
+                  select apex_lang.message('KOVETKEZO_ORA_PONTSZAM_ELOREJELZESE_'), apex_lang.message('KESZ_100_'),
+                         apex_lang.message('SULYOZOTT_NAPI_ATLAG_MODELL_KFG_PRED_NEXT_') from dual
                   union all
-                  select 'PWA (telepíthető alkalmazás)', '✓ kész (100%)',
-                         'önálló ablak, saját ikon, telefonra is installálható' from dual
+                  select apex_lang.message('PWA_TELEPITHETO_ALKALMAZAS_'), apex_lang.message('KESZ_100_'),
+                         apex_lang.message('ONALLO_ABLAK_SAJAT_IKON_TELEFONRA_IS_INSTALL_') from dual
                   union all
-                  select 'Naptár-nézet vonalankénti napi pontszámmal', '✓ kész (100%)',
-                         'színkódolt napok, kattintásra részletek' from dual
+                  select apex_lang.message('NAPTAR_NEZET_VONALANKENTI_NAPI_PONTSZAMMAL_'), apex_lang.message('KESZ_100_'),
+                         apex_lang.message('SZINKODOLT_NAPOK_KATTINTASRA_RESZLETEK_') from dual
                   union all
-                  select 'CSV-export minden táblázathoz', '✓ kész (100%)',
-                         'riasztások, megállók, rangsor, hiányzó járatok, forecast' from dual
+                  select apex_lang.message('CSV_EXPORT_MINDEN_TABLAZATHOZ_'), apex_lang.message('KESZ_100_'),
+                         apex_lang.message('RIASZTASOK_MEGALLOK_RANGSOR_HIANYZO_JARATOK__') from dual
                   union all
-                  select 'Promóvideó AI b-roll-lal és magyar narrációval', '✓ kész (100%)',
-                         'reprodukálható pipeline a repóban (Replicate + edge-tts + ffmpeg)' from dual
+                  select apex_lang.message('PROMOVIDEO_AI_B_ROLL_LAL_ES_MAGYAR_NARRACIOV_'), apex_lang.message('KESZ_100_'),
+                         apex_lang.message('REPRODUKALHATO_PIPELINE_A_REPOBAN_REPLICATE__') from dual
                   union all
-                  select 'Natív Web Push (VAPID)', '○ tervben (0%)',
-                         'az ntfy-s kulcsnélküli push eddig is működik – lásd FEJLESZTÉSI-IRÁNYOK.md' from dual
+                  select apex_lang.message('NATIV_WEB_PUSH_VAPID_'), '○ tervben (0%)',
+                         apex_lang.message('AZ_NTFY_S_KULCSNELKULI_PUSH_EDDIG_IS_MUKODIK_') from dual
                   union all
-                  select 'OCI e-mail-értesítés', '○ tervben (0%)',
-                         'Always Free keretben tervezett bővítés – az ntfy addig is azonnali' from dual
+                  select apex_lang.message('OCI_E_MAIL_ERTESITES_'), '○ tervben (0%)',
+                         apex_lang.message('ALWAYS_FREE_KERETBEN_TERVEZETT_BOVITES_AZ_NT_') from dual
                 ) x
                 order by 1
                 ```

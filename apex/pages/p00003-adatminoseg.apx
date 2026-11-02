@@ -36,11 +36,11 @@ page 3 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select nap || ' nap ' || ora || ' óra ' || perc || ' perc ' ||
-                       masodperc || ' mp ' || ezredmasodperc || ' ezredmásodperc' as ELTELT_MEGSZAKITAS_NELKUL,
+                select nap || ' nap ' || ora || apex_lang.message('ORA_') || perc || ' perc ' ||
+                       masodperc || ' mp ' || ezredmasodperc || apex_lang.message('EZREDMASODPERC_') as ELTELT_MEGSZAKITAS_NELKUL,
                        to_char(from_tz(run_start, 'UTC') at time zone 'Europe/Budapest',
                                'yyyy-mm-dd hh24:mi:ss') as KEZDETE_BUDAPESTI_IDO,
-                       masodperc || ' mp ' || ezredmasodperc || ' ezredmásodperc' as RESZLETEZVE
+                       masodperc || ' mp ' || ezredmasodperc || apex_lang.message('EZREDMASODPERC_') as RESZLETEZVE
                 from kfg_vw_uptime
                 ```
         }
@@ -108,13 +108,13 @@ page 3 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select 1 as sorszam, 'BKK GTFS-RT gyűjtő' as cim,
-                       case when bad_n = 0 and ok_n > 0 then '✓ működik'
-                            when ok_n > 0 then '⚠ részleges hiba'
+                select 1 as sorszam, apex_lang.message('BKK_GTFS_RT_GYUJTO_') as cim,
+                       case when bad_n = 0 and ok_n > 0 then apex_lang.message('MUKODIK_')
+                            when ok_n > 0 then apex_lang.message('RESZLEGES_HIBA_')
                             else '✗ hiba' end as ertek,
-                       case when bad_n = 0 and ok_n > 0 then '✓ működik'
-                            when ok_n > 0 then '⚠ részleges hiba' else '✗ hiba' end
-                       || ' · ' || ok_n || ' sikeres / ' || bad_n || ' hibás hívás az elmúlt 24 órában' as felirat
+                       case when bad_n = 0 and ok_n > 0 then apex_lang.message('MUKODIK_')
+                            when ok_n > 0 then apex_lang.message('RESZLEGES_HIBA_') else '✗ hiba' end
+                       || ' · ' || ok_n || ' sikeres / ' || bad_n || apex_lang.message('HIBAS_HIVAS_AZ_ELMULT_24_ORABAN_') as felirat
                 from (
                   select sum(case when http_status = 200 then 1 else 0 end) as ok_n,
                          sum(case when http_status <> 200 then 1 else 0 end) as bad_n
@@ -125,27 +125,27 @@ page 3 (
                 union all
                 select 2, 'BKK statikus menetrend (GTFS zip)',
                        case when max(fetched_at) > cast(sys_extract_utc(systimestamp) as timestamp) - interval '36' hour
-                            then '✓ működik' else '⚠ régi' end,
+                            then apex_lang.message('MUKODIK_') else apex_lang.message('REGI_') end,
                        case when max(fetched_at) > cast(sys_extract_utc(systimestamp) as timestamp) - interval '36' hour
-                            then '✓ működik' else '⚠ régi' end
-                       || ' · utolsó sikeres letöltés: ' || to_char(from_tz(cast(max(fetched_at) as timestamp), 'UTC') at time zone 'Europe/Budapest', 'mm-dd hh24:mi')
+                            then apex_lang.message('MUKODIK_') else apex_lang.message('REGI_') end
+                       || apex_lang.message('UTOLSO_SIKERES_LETOLTES_') || to_char(from_tz(cast(max(fetched_at) as timestamp), 'UTC') at time zone 'Europe/Budapest', 'mm-dd hh24:mi')
                 from kfg_rt_raw
                 where feed_type = 'GTFS_ZIP' and http_status = 200
                 union all
                 select p.sorszam, p.cim,
-                       case when p.ok_n > 0 and p.bad_n = 0 then '✓ működik'
-                            when p.ok_n > 0 then '⚠ részleges hiba'
+                       case when p.ok_n > 0 and p.bad_n = 0 then apex_lang.message('MUKODIK_')
+                            when p.ok_n > 0 then apex_lang.message('RESZLEGES_HIBA_')
                             else '✗ hiba' end,
-                       case when p.ok_n > 0 and p.bad_n = 0 then '✓ működik'
-                            when p.ok_n > 0 then '⚠ részleges hiba' else '✗ hiba' end
-                       || ' · ' || p.ok_n || ' sikeres / ' || p.bad_n || ' sikertelen próba · utolsó: '
+                       case when p.ok_n > 0 and p.bad_n = 0 then apex_lang.message('MUKODIK_')
+                            when p.ok_n > 0 then apex_lang.message('RESZLEGES_HIBA_') else '✗ hiba' end
+                       || ' · ' || p.ok_n || ' sikeres / ' || p.bad_n || apex_lang.message('SIKERTELEN_PROBA_UTOLSO_')
                        || to_char(from_tz(p.last_ok, 'UTC') at time zone 'Europe/Budapest', 'hh24:mi')
                        || ' · ' || p.latency || ' ms'
                 from (
                   select case service when 'GROQ' then 3 when 'NTFY' then 4 else 5 end as sorszam,
                          case service when 'GROQ' then 'Groq (AI-asszisztens)'
-                                      when 'NTFY' then 'ntfy.sh (push-értesítés)'
-                                      else 'open-meteo (időjárás)' end as cim,
+                                      when 'NTFY' then apex_lang.message('NTFY_SH_PUSH_ERTESITES_')
+                                      else apex_lang.message('OPEN_METEO_IDOJARAS_') end as cim,
                          sum(case when ok_flag = 1 then 1 else 0 end) as ok_n,
                          sum(case when ok_flag = 0 then 1 else 0 end) as bad_n,
                          max(case when ok_flag = 1 then checked_at end) as last_ok,

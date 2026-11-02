@@ -532,7 +532,7 @@ page 4 (
                 ```sql
                 select case when w.precip_mm = 0 then 'nem esett'
                             when w.precip_mm < 1 then 'gyenge (0-1 mm)'
-                            else 'csapadékos (1 mm felett)' end as CSAPADEK,
+                            else apex_lang.message('CSAPADEKOS_1_MM_FELETT_') end as CSAPADEK,
                        round(avg(a.pct_dep_gt5), 1) as ATLAG_GT5_PCT,
                        count(*) as ORA_MEGFIGYELESEK
                 from kfg_agg_route_hour a
@@ -540,7 +540,7 @@ page 4 (
                 where a.route_id in (select route_id from kfg_chosen_route)
                 group by case when w.precip_mm = 0 then 'nem esett'
                               when w.precip_mm < 1 then 'gyenge (0-1 mm)'
-                              else 'csapadékos (1 mm felett)' end
+                              else apex_lang.message('CSAPADEKOS_1_MM_FELETT_') end
                 order by 1
                 ```
         }
@@ -630,13 +630,13 @@ page 4 (
                   join kfg_rt_alert al on al.alert_row_id = ae.alert_row_id
                   where ae.affects_chosen = 1
                 )
-                select case when z.nap is null then 'zavar nélküli óra' else 'zavaros óra' end as ALLAPOT,
+                select case when z.nap is null then apex_lang.message('ZAVAR_NELKULI_ORA_') else apex_lang.message('ZAVAROS_ORA_') end as ALLAPOT,
                        round(avg(a.pct_dep_gt5), 1) as ATLAG_GT5_PCT,
                        count(*) as ORA_MEGFIGYELESEK
                 from kfg_agg_route_hour a
                 left join zavar_orak z on z.nap = a.nap and z.ora = a.ora
                 where a.route_id in (select route_id from kfg_chosen_route)
-                group by case when z.nap is null then 'zavar nélküli óra' else 'zavaros óra' end
+                group by case when z.nap is null then apex_lang.message('ZAVAR_NELKULI_ORA_') else apex_lang.message('ZAVAROS_ORA_') end
                 order by 1
                 ```
         }
@@ -882,7 +882,7 @@ page 4 (
                 type: sqlQuery
                 sqlQuery:
                     ```sql
-                    select r.route_short_name || case when d.nap < trunc(sysdate) then ' (előző nap)' end as vonal,
+                    select r.route_short_name || case when d.nap < trunc(sysdate) then apex_lang.message('ELOZO_NAP_') end as vonal,
                            d.score as pontszam
                     from kfg_agg_route_day d
                     join kfg_st_route r on r.route_id = d.route_id

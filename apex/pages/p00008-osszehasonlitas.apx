@@ -229,27 +229,27 @@ page 8 (
                 b as (select * from kfg_agg_route_day d join ma on trunc(d.nap) = ma.nap where d.route_id = :P8_VONAL_B),
                 am as (select coalesce(sum(missing_trips),0) as h from kfg_agg_missing m join ma on trunc(m.nap)=ma.nap where m.route_id = :P8_VONAL_A),
                 bm as (select coalesce(sum(missing_trips),0) as h from kfg_agg_missing m join ma on trunc(m.nap)=ma.nap where m.route_id = :P8_VONAL_B)
-                select 1 as sorszam, 'Átlagos medián késés (perc)' as metrika,
+                select 1 as sorszam, apex_lang.message('ATLAGOS_MEDIAN_KESES_PERC_') as metrika,
                        to_char((select round(avg(median_delay_s)/60,1) from a)) as a_ertek,
                        to_char((select round(avg(median_delay_s)/60,1) from b)) as b_ertek from dual
                 union all
-                select 2, 'P90 késés (perc)',
+                select 2, apex_lang.message('P90_KESES_PERC_'),
                        to_char((select round(avg(p90_delay_s)/60,1) from a)),
                        to_char((select round(avg(p90_delay_s)/60,1) from b)) from dual
                 union all
-                select 3, '>5 perc késés aránya (%)',
+                select 3, apex_lang.message('S5_PERC_KESES_ARANYA_'),
                        to_char((select round(avg(pct_gt5),1) from a)),
                        to_char((select round(avg(pct_gt5),1) from b)) from dual
                 union all
-                select 4, 'Megbízhatósági pontszám',
+                select 4, apex_lang.message('MEGBIZHATOSAGI_PONTSZAM_'),
                        to_char((select round(avg(score),1) from a)),
                        to_char((select round(avg(score),1) from b)) from dual
                 union all
-                select 5, 'Hiányzó járatok (db)',
+                select 5, apex_lang.message('HIANYZO_JARATOK_DB_'),
                        to_char((select h from am)),
                        to_char((select h from bm)) from dual
                 union all
-                select 6, 'Megfigyelések (db)',
+                select 6, apex_lang.message('MEGFIGYELESEK_DB_'),
                        to_char((select sum(obs_count) from a)),
                        to_char((select sum(obs_count) from b)) from dual
                 order by 1
