@@ -89,6 +89,11 @@ page 1 (
                        masodperc || ' mp ' || ezredmasodperc || ' ezredmp',
                        'Megszakítás nélküli adatrögzítés · ezredmásodperc-pontos'
                 from kfg_vw_uptime
+                union all
+                select 7, 'Gyűjtés összesen',
+                       osszes_szoveg,
+                       'Kezdet: ' || kezdet_szoveg || ' · a megszakadásokkal együtt'
+                from kfg_vw_uptime
                 order by 1
                 ```
         }
