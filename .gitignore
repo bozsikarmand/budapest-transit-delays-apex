@@ -26,3 +26,4 @@ apex/install*.sql
 .DS_Store
 Thumbs.db
 media/
+build/
