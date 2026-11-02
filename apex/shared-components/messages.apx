@@ -4,6 +4,16 @@ textMessage (
     }
     message {
         language: en
+        text: "Continuous recording"
+    }
+)
+
+textMessage (
+    identification {
+        staticId: KFG_CARD_UPTIME_TITLE
+    }
+    message {
+        language: hu
         text: "Folyamatos rögzítés"
     }
 )
@@ -14,6 +24,16 @@ textMessage (
     }
     message {
         language: en
+        text: "Uninterrupted data collection · millisecond-precise"
+    }
+)
+
+textMessage (
+    identification {
+        staticId: KFG_CARD_UPTIME_SUB
+    }
+    message {
+        language: hu
         text: "Megszakítás nélküli adatrögzítés · ezredmásodperc-pontos"
     }
 )
@@ -24,6 +44,16 @@ textMessage (
     }
     message {
         language: en
+        text: "Collection total"
+    }
+)
+
+textMessage (
+    identification {
+        staticId: KFG_CARD_TOTAL_TITLE
+    }
+    message {
+        language: hu
         text: "Gyűjtés összesen"
     }
 )
@@ -34,6 +64,16 @@ textMessage (
     }
     message {
         language: en
+        text: "Since: %0 · including the interruptions"
+    }
+)
+
+textMessage (
+    identification {
+        staticId: KFG_CARD_TOTAL_SUB
+    }
+    message {
+        language: hu
         text: "Kezdet: %0 · a megszakadásokkal együtt"
     }
 )
@@ -44,6 +84,16 @@ textMessage (
     }
     message {
         language: en
+        text: "%0 days %1 hours %2 minutes %3 s %4 ms"
+    }
+)
+
+textMessage (
+    identification {
+        staticId: KFG_UPTIME_FMT
+    }
+    message {
+        language: hu
         text: "%0 nap %1 óra %2 perc %3 mp %4 ezredmp"
     }
 )
@@ -54,6 +104,16 @@ textMessage (
     }
     message {
         language: en
+        text: "%0 hours %1 minutes %2 s %3 ms"
+    }
+)
+
+textMessage (
+    identification {
+        staticId: KFG_UPTIME_FMT_NAP_NELKUL
+    }
+    message {
+        language: hu
         text: "%0 óra %1 perc %2 mp %3 ezredmp"
     }
 )
@@ -64,6 +124,16 @@ textMessage (
     }
     message {
         language: en
+        text: "%0 days %1 hours %2 minutes"
+    }
+)
+
+textMessage (
+    identification {
+        staticId: KFG_TOTAL_FMT
+    }
+    message {
+        language: hu
         text: "%0 nap %1 óra %2 perc"
     }
 )
