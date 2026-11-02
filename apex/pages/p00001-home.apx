@@ -83,16 +83,21 @@ page 1 (
                 from kfg_rt_vehicle_position
                 where observed_at > cast(sys_extract_utc(systimestamp) as timestamp) - interval '5' minute
                 union all
-                select 6, 'Folyamatos rögzítés',
+                select 6,
+                       coalesce(kfg_conf.get_value('LBL_UPTIME_TITLE'), 'Folyamatos rögzítés'),
                        case when nap > 0 then nap || ' nap ' end ||
                        ora || ' óra ' || perc || ' perc ' ||
                        masodperc || ' mp ' || ezredmasodperc || ' ezredmp',
-                       'Megszakítás nélküli adatrögzítés · ezredmásodperc-pontos'
+                       coalesce(kfg_conf.get_value('LBL_UPTIME_SUB'),
+                                'Megszakítás nélküli adatrögzítés · ezredmásodperc-pontos')
                 from kfg_vw_uptime
                 union all
-                select 7, 'Gyűjtés összesen',
+                select 7,
+                       coalesce(kfg_conf.get_value('LBL_TOTAL_TITLE'), 'Gyűjtés összesen'),
                        osszes_szoveg,
-                       'Kezdet: ' || kezdet_szoveg || ' · a megszakadásokkal együtt'
+                       replace(coalesce(kfg_conf.get_value('LBL_TOTAL_SUB'),
+                                        'Kezdet: %0 · a megszakadásokkal együtt'),
+                               '%0', kezdet_szoveg)
                 from kfg_vw_uptime
                 order by 1
                 ```
