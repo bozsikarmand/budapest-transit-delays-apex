@@ -1,7 +1,7 @@
 page 5 (
     name: Térkép
     alias: TERKEP
-    title: Hol késnek a járatok? - térkép
+    title: "&{HOL_KESNEK_A_JARATOK_TERKEP_1}."
     appearance {
         pageTemplate: @/standard
         templateOptions: #DEFAULT#
@@ -13,9 +13,10 @@ page 5 (
 
     region bevezeto (
         name: Térkép bevezető
+        title: "&{TERKEP_BEVEZETO_1}."
         type: staticContent
         source {
-            htmlCode: A térkép két dolgot mutat egyszerre: a <b>járművek élő helyzetét</b> az elmúlt 3 percben (pontok) és azt, hogy <b>melyik megállóban mennyit késnek</b> ma a járatok (a pirosabb nagyobb késést jelent). Így látható, hogy hol keletkezik a késés.
+            htmlCode: "&{PLUG_SOURCE_11}!RAW."
         }
         layout {
             sequence: 10
@@ -29,7 +30,7 @@ page 5 (
 
     region terkep (
         name: Késéstérkép
-        title: Járművek élőben (elmúlt 3 perc) és a megállók mai késése
+        title: "&{TITLE_11}."
         type: map
         source {
             location: localDatabase
@@ -54,11 +55,6 @@ page 5 (
         }
         map {
             background: builtIn
-            height: 640
-        }
-        controls {
-            navigationBar: zoomAndCompass
-            navigationBarPosition: end
         }
         initialPositionAndZoom {
             type: staticValues
@@ -67,51 +63,15 @@ page 5 (
             zoomLevel: 12
         }
 
-        layer megallok (
-            identification {
-                name: Megállók mai késéssel
-                layerType: points
-            }
-            source {
-                location: localDatabase
-                type: sqlQuery
-                sqlQuery:
-                    ```sql
-                    select st.stop_id as id,
-                           st.stop_name as name,
-                           st.stop_name || apex_lang.message('ATLAGOS_KESES_MA_') || round(a.avg_keses_s/60, 1) || ' perc' as tooltip,
-                           round(a.avg_keses_s/60, 1) as keses_perc,
-                           sdo_geometry(2001, 4326, sdo_point_type(st.stop_lon, st.stop_lat, null), null, null) as geometry
-                    from kfg_agg_stop_day a
-                    join kfg_st_stop st on st.stop_id = a.stop_id
-                    where a.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
-                      and st.stop_lat is not null and st.stop_lon is not null
-                      and a.route_id in (select route_id from kfg_chosen_route)
-                      and a.obs_count >= 10
-                    ```
+        layer jarmuvek (
+            name: Járművek (élő)
+            label {
+                label: "&{JARMUVEK_ELO_1}."
             }
             layout {
-                sequence: 10
-            }
-            columnMapping {
-                primaryKeyColumn: ID
-                geometryColumnDataType: sdoGeometry
-                geometryColumn: GEOMETRY
-            }
-            pointObjects {
-                style: icon
-                iconSource: iconClass
-                iconCssClasses: fa-map-marker
-            }
-        )
-
-        layer jarmuvek (
-            identification {
-                name: Járművek (élő)
-                layerType: points
+                sequence: 20
             }
             source {
-                location: localDatabase
                 type: sqlQuery
                 sqlQuery:
                     ```sql
@@ -126,13 +86,9 @@ page 5 (
                       and v.latitude between 47 and 48 and v.longitude between 18 and 20
                     ```
             }
-            layout {
-                sequence: 20
-            }
             columnMapping {
-                primaryKeyColumn: ID
-                geometryColumnDataType: sdoGeometry
                 geometryColumn: GEOMETRY
+                primaryKeyColumn: ID
             }
             pointObjects {
                 style: icon
@@ -141,6 +97,43 @@ page 5 (
             }
         )
 
+        layer megallok (
+            name: Megállók mai késéssel
+            label {
+                label: "&{MEGALLOK_MAI_KESESSEL_1}."
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select st.stop_id as id,
+                           st.stop_name as name,
+                           st.stop_name || apex_lang.message('ATLAGOS_KESES_MA_') || round(a.avg_keses_s/60, 1) || apex_lang.message('KFG_LBL_PERC') as tooltip,
+                           round(a.avg_keses_s/60, 1) as keses_perc,
+                           sdo_geometry(2001, 4326, sdo_point_type(st.stop_lon, st.stop_lat, null), null, null) as geometry
+                    from kfg_agg_stop_day a
+                    join kfg_st_stop st on st.stop_id = a.stop_id
+                    where a.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
+                      and st.stop_lat is not null and st.stop_lon is not null
+                      and a.route_id in (select route_id from kfg_chosen_route)
+                      and a.obs_count >= 10
+                    ```
+            }
+            columnMapping {
+                geometryColumn: GEOMETRY
+                primaryKeyColumn: ID
+            }
+            pointObjects {
+                style: icon
+                iconSource: iconClass
+                iconCssClasses: fa-map-marker
+            }
+        )
+
     )
 
 )
+

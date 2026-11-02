@@ -1,7 +1,7 @@
 page 6 (
     name: Naptár
     alias: NAPTAR
-    title: Napi pontszámok naptárban
+    title: "&{NAPI_PONTSZAMOK_NAPTARBAN_1}."
     appearance {
         pageTemplate: @/standard
         templateOptions: #DEFAULT#
@@ -13,7 +13,7 @@ page 6 (
 
     region naptar (
         name: Pontszám naptár
-        title: Vonalankénti napi pontszám (kattints a napra)
+        title: "&{VONALANKENTI_NAPI_PONTSZAM_KATTINTS_A_NAPRA_1}."
         type: calendar
         source {
             location: localDatabase
@@ -45,10 +45,11 @@ page 6 (
             ]
         }
         settings {
+            displayColumn: TITLE
             startDateColumn: START_DATE
             endDateColumn: END_DATE
-            displayColumn: TITLE
         }
     )
 
 )
+

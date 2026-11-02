@@ -1,7 +1,7 @@
 page 3 (
     name: Adatminőség
     alias: MINOSEG
-    title: Adatminőség
+    title: "&{ADATMINOSEG_1}."
     appearance {
         pageTemplate: @/standard
         templateOptions: #DEFAULT#
@@ -11,97 +11,9 @@ page 3 (
         formAutoComplete: false
     }
 
-    region bevezeto (
-        name: Minőség bevezető
-        type: staticContent
-        source {
-            htmlCode: Ez az oldal azt mutatja, hogy a gyűjtő <b>tényleg folyamatosan fut</b>: a megszakítás nélküli rögzítés ideje ezredmásodperc-pontossággal, óránként hány lekérdezés sikerült, mennyi jármű és járat látszott az adatban, és hol vannak lyukak.
-        }
-        layout {
-            sequence: 10
-            slot: body
-        }
-        appearance {
-            template: @/standard
-            templateOptions: #DEFAULT#
-        }
-    )
-
-    region folyamatossag (
-        name: Folyamatossági bizonyíték
-        title: Megszakítás nélküli adatrögzítés
-        type: classicReport
-        source {
-            location: localDatabase
-            type: sqlQuery
-            sqlQuery:
-                ```sql
-                select nap || ' nap ' || ora || apex_lang.message('ORA_') || perc || ' perc ' ||
-                       masodperc || ' mp ' || ezredmasodperc || apex_lang.message('EZREDMASODPERC_') as ELTELT_MEGSZAKITAS_NELKUL,
-                       to_char(from_tz(run_start, 'UTC') at time zone 'Europe/Budapest',
-                               'yyyy-mm-dd hh24:mi:ss') as KEZDETE_BUDAPESTI_IDO,
-                       masodperc || ' mp ' || ezredmasodperc || apex_lang.message('EZREDMASODPERC_') as RESZLETEZVE
-                from kfg_vw_uptime
-                ```
-        }
-        layout {
-            sequence: 15
-            slot: body
-        }
-        appearance {
-            template: @/standard
-            templateOptions: #DEFAULT#
-        }
-        componentAppearance {
-            template: @/standard
-            templateOptions: #DEFAULT#
-        }
-        column ELTELT_MEGSZAKITAS_NELKUL (
-            reportColumnQueryId: 1
-            derivedColumn: N
-            accessibility {
-                valueIdentifiesRow: true
-            }
-            heading {
-                heading: Eltélt idő megszakítás nélkül
-            }
-            layout {
-                sequence: 1
-            }
-        )
-
-        column KEZDETE_BUDAPESTI_IDO (
-            reportColumnQueryId: 2
-            derivedColumn: N
-            heading {
-                heading: A szakasz kezdete (budapesti idő)
-            }
-            layout {
-                sequence: 2
-            }
-        )
-
-        column RESZLETEZVE (
-            reportColumnQueryId: 3
-            derivedColumn: N
-            heading {
-                heading: Másodperc + ezredmásodperc
-            }
-            layout {
-                sequence: 3
-            }
-        )
-        reportLayout {
-            numberOfRows: 5
-        }
-        headerAndFooter {
-            footerText: A mérő a TRIP_UPDATES és VEHICLE_POSITIONS feedek sikeres lekérdezései alapján számol - megszakításnak az minősül, ha 5 percnél hosszabb szünet áll be a percenkénti gyűjtésben; az eltelt idő ezredmásodperc-pontosan minden másodpercben frissül.
-        }
-    )
-
     region api-status (
         name: Külső API-k állapota
-        title: Használt külső szolgáltatások működőképessége
+        title: "&{HASZNALT_KULSO_SZOLGALTATASOK_MUKODOKEPESSEGE_1}."
         type: cards
         source {
             location: localDatabase
@@ -168,9 +80,6 @@ page 3 (
                 t-CardsRegion--styleB
             ]
         }
-        componentAppearance {
-            layout: grid
-        }
         card {
             cssClasses: a-CardView--noUI
         }
@@ -182,9 +91,26 @@ page 3 (
         }
     )
 
+    region bevezeto (
+        name: Minőség bevezető
+        title: "&{MINOSEG_BEVEZETO_1}."
+        type: staticContent
+        source {
+            htmlCode: "&{PLUG_SOURCE_9}!RAW."
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
     region fetch-ora (
         name: Lekérdezések óránként
-        title: Lekérdezések és sikeresség óránként
+        title: "&{LEKERDEZESEK_ES_SIKERESSEG_ORANKENT_1}."
         type: classicReport
         source {
             location: localDatabase
@@ -214,205 +140,196 @@ page 3 (
                 t-Region--scrollBody
             ]
         }
-        column ORA (
-            reportColumnQueryId: 1
+        reportLayout {
+            numberOfRows: 100
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        download {
+            csvExportEnabled: true
+            linkText: "&{DOWNLOAD}."
+            filename: kesesfigyelo_export
+        }
+
+        column ATLAG_MERET (
+            reportColumnQueryId: 7
             derivedColumn: N
-            accessibility {
-                valueIdentifiesRow: true
-            }
             heading {
-                heading: Óra
+                heading: "&{ATLAGOS_MERET_B_1}."
             }
             layout {
-                sequence: 1
+                sequence: 7
+            }
+            accessibility {
+                valueIdentifiesRow: true
             }
         )
 
         column FEED (
             reportColumnQueryId: 2
             derivedColumn: N
-            accessibility {
-                valueIdentifiesRow: true
-            }
             heading {
-                heading: Feed
+                heading: "&{FEED}."
             }
             layout {
                 sequence: 2
             }
-        )
-
-        column LEKERDEZESEK (
-            reportColumnQueryId: 3
-            derivedColumn: N
             accessibility {
                 valueIdentifiesRow: true
-            }
-            heading {
-                heading: Lekérdezések
-            }
-            layout {
-                sequence: 3
-            }
-        )
-
-        column SIKERES (
-            reportColumnQueryId: 4
-            derivedColumn: N
-            accessibility {
-                valueIdentifiesRow: true
-            }
-            heading {
-                heading: Sikeres
-            }
-            layout {
-                sequence: 4
             }
         )
 
         column HIBAS (
             reportColumnQueryId: 5
             derivedColumn: N
-            accessibility {
-                valueIdentifiesRow: true
-            }
             heading {
-                heading: Hibás
+                heading: "&{HIBAS_1}."
             }
             layout {
                 sequence: 5
+            }
+            accessibility {
+                valueIdentifiesRow: true
+            }
+        )
+
+        column LEKERDEZESEK (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: "&{LEKERDEZESEK_1}."
+            }
+            layout {
+                sequence: 3
+            }
+            accessibility {
+                valueIdentifiesRow: true
+            }
+        )
+
+        column ORA (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: "&{ORA_1}."
+            }
+            layout {
+                sequence: 1
+            }
+            accessibility {
+                valueIdentifiesRow: true
             }
         )
 
         column PERC_LEFEDVE (
             reportColumnQueryId: 6
             derivedColumn: N
-            accessibility {
-                valueIdentifiesRow: true
-            }
             heading {
-                heading: Perc lefedve
+                heading: "&{PERC_LEFEDVE_1}."
             }
             layout {
                 sequence: 6
             }
-        )
-
-        column ATLAG_MERET (
-            reportColumnQueryId: 7
-            derivedColumn: N
             accessibility {
                 valueIdentifiesRow: true
             }
+        )
+
+        column SIKERES (
+            reportColumnQueryId: 4
+            derivedColumn: N
             heading {
-                heading: Átlagos méret (B)
+                heading: "&{SIKERES_1}."
             }
             layout {
-                sequence: 7
+                sequence: 4
+            }
+            accessibility {
+                valueIdentifiesRow: true
             }
         )
 
-        reportLayout {
-            numberOfRows: 100
-        }
-        download {
-            csvExportEnabled: true
-            filename: kesesfigyelo_export
-        }
-        componentAppearance {
-            template: @/standard
-            templateOptions: #DEFAULT#
-        }
     )
 
-
-    region megfigyeles-ora (
-        name: Megfigyelések óránként
-        title: Látott járművek és járatok óránként
+    region folyamatossag (
+        name: Folyamatossági bizonyíték
+        title: "&{MEGSZAKITAS_NELKULI_ADATROGZITES_1}."
         type: classicReport
         source {
             location: localDatabase
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select ora_budapest as ORA,
-                       mi as TIPUS,
-                       db as DARAB
-                from kfg_vw_quality_obs_hourly
-                order by ora desc, mi
-                fetch first 100 rows only
+                select nap || ' nap ' || ora || apex_lang.message('ORA_') || perc || ' perc ' ||
+                       masodperc || ' mp ' || ezredmasodperc || apex_lang.message('EZREDMASODPERC_') as ELTELT_MEGSZAKITAS_NELKUL,
+                       to_char(from_tz(run_start, 'UTC') at time zone 'Europe/Budapest',
+                               'yyyy-mm-dd hh24:mi:ss') as KEZDETE_BUDAPESTI_IDO,
+                       masodperc || ' mp ' || ezredmasodperc || apex_lang.message('EZREDMASODPERC_') as RESZLETEZVE
+                from kfg_vw_uptime
                 ```
         }
         layout {
-            sequence: 40
+            sequence: 15
             slot: body
         }
         appearance {
             template: @/standard
-            templateOptions: [
-                #DEFAULT#
-                t-Region--scrollBody
-            ]
+            templateOptions: #DEFAULT#
         }
-        column ORA (
+        headerAndFooter {
+            footerText: "&{PLUG_FOOTER_36}."
+        }
+        reportLayout {
+            numberOfRows: 5
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+
+        column ELTELT_MEGSZAKITAS_NELKUL (
             reportColumnQueryId: 1
             derivedColumn: N
-            accessibility {
-                valueIdentifiesRow: true
-            }
             heading {
-                heading: Óra
+                heading: "&{ELTELT_IDO_MEGSZAKITAS_NELKUL_1}."
             }
             layout {
                 sequence: 1
             }
-        )
-
-        column TIPUS (
-            reportColumnQueryId: 2
-            derivedColumn: N
             accessibility {
                 valueIdentifiesRow: true
             }
+        )
+
+        column KEZDETE_BUDAPESTI_IDO (
+            reportColumnQueryId: 2
+            derivedColumn: N
             heading {
-                heading: Típus
+                heading: "&{A_SZAKASZ_KEZDETE_BUDAPESTI_IDO_1}."
             }
             layout {
                 sequence: 2
             }
         )
 
-        column DARAB (
+        column RESZLETEZVE (
             reportColumnQueryId: 3
             derivedColumn: N
-            accessibility {
-                valueIdentifiesRow: true
-            }
             heading {
-                heading: Darab
+                heading: "&{MASODPERC_EZREDMASODPERC_1}."
             }
             layout {
                 sequence: 3
             }
         )
 
-        reportLayout {
-            numberOfRows: 100
-        }
-        download {
-            csvExportEnabled: true
-            filename: kesesfigyelo_export
-        }
-        componentAppearance {
-            template: @/standard
-            templateOptions: #DEFAULT#
-        }
     )
-
 
     region lyukak (
         name: Lyukak
-        title: Gyanús órák (kevés sikeres lekérdezés)
+        title: "&{GYANUS_ORAK_KEVES_SIKERES_LEKERDEZES_1}."
         type: classicReport
         source {
             location: localDatabase
@@ -439,77 +356,164 @@ page 3 (
                 t-Region--scrollBody
             ]
         }
-        column ORA (
-            reportColumnQueryId: 1
-            derivedColumn: N
-            accessibility {
-                valueIdentifiesRow: true
-            }
-            heading {
-                heading: Óra
-            }
-            layout {
-                sequence: 1
-            }
-        )
+        headerAndFooter {
+            footerText: "&{PLUG_FOOTER_37}."
+        }
+        reportLayout {
+            numberOfRows: 50
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        download {
+            csvExportEnabled: true
+            linkText: "&{DOWNLOAD}."
+            filename: kesesfigyelo_export
+        }
 
         column FEED (
             reportColumnQueryId: 2
             derivedColumn: N
-            accessibility {
-                valueIdentifiesRow: true
-            }
             heading {
-                heading: Feed
+                heading: "&{FEED}."
             }
             layout {
                 sequence: 2
             }
-        )
-
-        column SIKERES (
-            reportColumnQueryId: 3
-            derivedColumn: N
             accessibility {
                 valueIdentifiesRow: true
             }
+        )
+
+        column ORA (
+            reportColumnQueryId: 1
+            derivedColumn: N
             heading {
-                heading: Sikeres
+                heading: "&{ORA_1}."
             }
             layout {
-                sequence: 3
+                sequence: 1
+            }
+            accessibility {
+                valueIdentifiesRow: true
             }
         )
 
         column PERC_LEFEDVE (
             reportColumnQueryId: 4
             derivedColumn: N
-            accessibility {
-                valueIdentifiesRow: true
-            }
             heading {
-                heading: Perc lefedve
+                heading: "&{PERC_LEFEDVE_1}."
             }
             layout {
                 sequence: 4
             }
+            accessibility {
+                valueIdentifiesRow: true
+            }
         )
 
+        column SIKERES (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: "&{SIKERES_1}."
+            }
+            layout {
+                sequence: 3
+            }
+            accessibility {
+                valueIdentifiesRow: true
+            }
+        )
+
+    )
+
+    region megfigyeles-ora (
+        name: Megfigyelések óránként
+        title: "&{LATOTT_JARMUVEK_ES_JARATOK_ORANKENT_1}."
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select ora_budapest as ORA,
+                       mi as TIPUS,
+                       db as DARAB
+                from kfg_vw_quality_obs_hourly
+                order by ora desc, mi
+                fetch first 100 rows only
+                ```
+        }
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
         reportLayout {
-            numberOfRows: 50
-        }
-        download {
-            csvExportEnabled: true
-            filename: kesesfigyelo_export
-        }
-        headerAndFooter {
-            footerText: Ez a lista csak a gyanús órákat gyűjti össze - üres, ha a gyűjtő hibátlanul ment végig.
+            numberOfRows: 100
         }
         componentAppearance {
             template: @/standard
             templateOptions: #DEFAULT#
         }
+        download {
+            csvExportEnabled: true
+            linkText: "&{DOWNLOAD}."
+            filename: kesesfigyelo_export
+        }
+
+        column DARAB (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: "&{DARAB_1}."
+            }
+            layout {
+                sequence: 3
+            }
+            accessibility {
+                valueIdentifiesRow: true
+            }
+        )
+
+        column ORA (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: "&{ORA_1}."
+            }
+            layout {
+                sequence: 1
+            }
+            accessibility {
+                valueIdentifiesRow: true
+            }
+        )
+
+        column TIPUS (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: "&{TIPUS_1}."
+            }
+            layout {
+                sequence: 2
+            }
+            accessibility {
+                valueIdentifiesRow: true
+            }
+        )
+
     )
 
-
 )
+

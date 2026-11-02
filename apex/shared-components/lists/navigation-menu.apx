@@ -2,7 +2,7 @@ list navigation-menu (
     name: Navigation Menu
 
     entry attekinto (
-        label: Áttekintő
+        label: "&{ATTEKINTO_1}."
         icon {
             imageIconCssClasses: fa-dashboard
         }
@@ -16,53 +16,8 @@ list navigation-menu (
         }
     )
 
-    entry vonal (
-        label: Vonal részletesen
-        icon {
-            imageIconCssClasses: fa-bus
-        }
-        layout {
-            sequence: 20
-        }
-        link {
-            target: {
-                page: 2
-            }
-        }
-    )
-
-    entry terkep (
-        label: Térkép
-        icon {
-            imageIconCssClasses: fa-map
-        }
-        layout {
-            sequence: 25
-        }
-        link {
-            target: {
-                page: 5
-            }
-        }
-    )
-
-    entry naptar (
-        label: Naptár
-        icon {
-            imageIconCssClasses: fa-calendar
-        }
-        layout {
-            sequence: 27
-        }
-        link {
-            target: {
-                page: 6
-            }
-        }
-    )
-
     entry elemzes (
-        label: Elemzés
+        label: "&{ELEMZES_1}."
         icon {
             imageIconCssClasses: fa-chart-line
         }
@@ -76,23 +31,8 @@ list navigation-menu (
         }
     )
 
-    entry minoseg (
-        label: Adatminőség
-        icon {
-            imageIconCssClasses: fa-heartbeat
-        }
-        layout {
-            sequence: 40
-        }
-        link {
-            target: {
-                page: 3
-            }
-        }
-    )
-
     entry funkciok (
-        label: Funkciók
+        label: "&{FUNKCIOK_1}."
         icon {
             imageIconCssClasses: fa-list-ul
         }
@@ -106,23 +46,8 @@ list navigation-menu (
         }
     )
 
-    entry osszehasonlitas (
-        label: Összehasonlítás
-        icon {
-            imageIconCssClasses: fa-balance-scale
-        }
-        layout {
-            sequence: 25
-        }
-        link {
-            target: {
-                page: 8
-            }
-        }
-    )
-
     entry haromnap (
-        label: 3 nap egyben
+        label: "&{3_NAP_EGYBEN_1}."
         icon {
             imageIconCssClasses: fa-calendar-check
         }
@@ -136,4 +61,78 @@ list navigation-menu (
         }
     )
 
+    entry minoseg (
+        label: "&{ADATMINOSEG_1}."
+        icon {
+            imageIconCssClasses: fa-heartbeat
+        }
+        layout {
+            sequence: 40
+        }
+        link {
+            target: {
+                page: 3
+            }
+        }
+    )
+
+    entry naptar (
+        label: "&{NAPTAR_1}."
+        icon {
+            imageIconCssClasses: fa-calendar
+        }
+        layout {
+            sequence: 27
+        }
+        link {
+            target: {
+                page: 6
+            }
+        }
+    )
+
+    entry osszehasonlitas (
+        label: "&{OSSZEHASONLITAS_1}."
+        icon {
+            imageIconCssClasses: fa-balance-scale
+        }
+        layout {
+            sequence: 25
+        }
+        link {
+            target: {
+                page: 8
+            }
+        }
+    )
+
+    entry terkep (
+        label: "&{TERKEP_1}."
+        icon {
+            imageIconCssClasses: fa-map
+        }
+        layout {
+            sequence: 25
+        }
+        link {
+            target: {
+                page: 5
+            }
+        }
+    )
+
+    entry vonal (
+        label: "&{VONAL_RESZLETESEN_1}."
+        icon {
+            imageIconCssClasses: fa-bus
+        }
+        layout {
+            sequence: 20
+        }
+        link {
+            target: {
+                page: 2
+            }
+        }
+    )
 )

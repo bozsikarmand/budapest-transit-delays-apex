@@ -1,7 +1,7 @@
 page 7 (
     name: Funkciók
     alias: FUNKCIOK
-    title: Funkciók és készültség
+    title: "&{FUNKCIOK_ES_KESZULTSEG_1}."
     appearance {
         pageTemplate: @/standard
         templateOptions: #DEFAULT#
@@ -11,25 +11,9 @@ page 7 (
         formAutoComplete: false
     }
 
-    region bevezeto (
-        name: Funkciók bevezető
-        type: staticContent
-        source {
-            htmlCode: Ez az oldal összegzi, <b>mit tud a rendszer</b>: az alapfunkciókat és az extrákat a készültségi fokukkal. A lista a repó README-jével és a FEJLESZTÉSI-IRÁNYOK.md fájllal együtt értendő - ami „tervben" áll, ott az ntfy-s vagy más megoldás már most is működik.
-        }
-        layout {
-            sequence: 10
-            slot: body
-        }
-        appearance {
-            template: @/standard
-            templateOptions: #DEFAULT#
-        }
-    )
-
     region alapok (
         name: Alapvető funkciók
-        title: Alapfunkciók
+        title: "&{ALAPFUNKCIOK_1}."
         type: classicReport
         source {
             location: localDatabase
@@ -76,32 +60,28 @@ page 7 (
             template: @/standard
             templateOptions: #DEFAULT#
         }
+        headerAndFooter {
+            footerText: "&{PLUG_FOOTER_25}."
+        }
+        reportLayout {
+            numberOfRows: 20
+        }
         componentAppearance {
             template: @/standard
             templateOptions: #DEFAULT#
         }
+
         column FUNKCIO (
             reportColumnQueryId: 2
             derivedColumn: N
-            accessibility {
-                valueIdentifiesRow: true
-            }
             heading {
-                heading: Funkció
+                heading: "&{FUNKCIO_1}."
             }
             layout {
                 sequence: 2
             }
-        )
-
-        column STATUSZ (
-            reportColumnQueryId: 3
-            derivedColumn: N
-            heading {
-                heading: Státusz
-            }
-            layout {
-                sequence: 3
+            accessibility {
+                valueIdentifiesRow: true
             }
         )
 
@@ -109,24 +89,46 @@ page 7 (
             reportColumnQueryId: 4
             derivedColumn: N
             heading {
-                heading: Megjegyzés
+                heading: "&{MEGJEGYZES_1}."
             }
             layout {
                 sequence: 4
             }
         )
 
-        reportLayout {
-            numberOfRows: 20
+        column STATUSZ (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: "&{STATUSZ_1}."
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+    )
+
+    region bevezeto (
+        name: Funkciók bevezető
+        title: "&{FUNKCIOK_BEVEZETO_1}."
+        type: staticContent
+        source {
+            htmlCode: "&{PLUG_SOURCE_12}!RAW."
         }
-        headerAndFooter {
-            footerText: Az alapfunkciók mindegyike elkészült és élő adatokkal működik - az állítások mögött a repóban (README, MODSZERTAN) és az Adatminőség oldalon megnézhető a bizonyíték.
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
         }
     )
 
     region extrak (
         name: Extrák
-        title: Extrák és bővítések készültséggel
+        title: "&{EXTRAK_ES_BOVITESEK_KESZULTSEGGEL_1}."
         type: classicReport
         source {
             location: localDatabase
@@ -194,21 +196,28 @@ page 7 (
             template: @/standard
             templateOptions: #DEFAULT#
         }
+        headerAndFooter {
+            footerText: "&{PLUG_FOOTER_26}."
+        }
+        reportLayout {
+            numberOfRows: 20
+        }
         componentAppearance {
             template: @/standard
             templateOptions: #DEFAULT#
         }
+
         column EXTRA (
             reportColumnQueryId: 2
             derivedColumn: N
-            accessibility {
-                valueIdentifiesRow: true
-            }
             heading {
-                heading: Extrák
+                heading: "&{EXTRAK_1}."
             }
             layout {
                 sequence: 2
+            }
+            accessibility {
+                valueIdentifiesRow: true
             }
         )
 
@@ -216,7 +225,7 @@ page 7 (
             reportColumnQueryId: 3
             derivedColumn: N
             heading {
-                heading: Készültség
+                heading: "&{KESZULTSEG_1}."
             }
             layout {
                 sequence: 3
@@ -227,18 +236,14 @@ page 7 (
             reportColumnQueryId: 4
             derivedColumn: N
             heading {
-                heading: Megjegyzés
+                heading: "&{MEGJEGYZES_1}."
             }
             layout {
                 sequence: 4
             }
         )
 
-        reportLayout {
-            numberOfRows: 20
-        }
-        headerAndFooter {
-            footerText: A készültség a repó FEJLESZTÉSI-IRÁNYOK.md állapotát tükrözi: ami „tervben", az nem hiányzik a működéshez (helyettesítő megoldás van), hanem a továbbfejlesztés lehetősége.
-        }
     )
+
 )
+

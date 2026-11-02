@@ -2,7 +2,7 @@ breadcrumb breadcrumb (
     name: Breadcrumb
 
     entry home (
-        name: Home
+        name: "&{HOME}."
         pageNumber: 1
         execution {
             sequence: 10
@@ -13,6 +13,4 @@ breadcrumb breadcrumb (
             }
         }
     )
-
 )
-

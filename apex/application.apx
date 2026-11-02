@@ -13,10 +13,6 @@ app KESFIG (
             page: LOGIN
         }
     }
-    globalization {
-        translationMethod: textMessages
-        languageDerivedFrom: browserPreference
-    }
     navigationMenu {
         listTemplate: @/side-navigation-menu
         templateOptions: [
@@ -37,13 +33,13 @@ app KESFIG (
         globalPage: 0
         addBuiltWithApexToFooter: false
     }
-    javaScript {
-        fileUrls: #APP_FILES#js/kfg-theme.js?v=#APP_VERSION#
-    }
     appFormatMasks {
         date: DS
         timestamp: DS
         timestampTimeZone: DS
+    }
+    javaScript {
+        fileUrls: #APP_FILES#js/kfg-theme.js?v=#APP_VERSION#
     }
     authentication {
         scheme: @kfg-nyilvanos
@@ -51,16 +47,15 @@ app KESFIG (
     sessionStateProtection {
         checksumSalt: 7A1C04E2B8F34D659C0E1F2A3B4C5D6E7F8091A2B3C4D5E6F708192A3B4C5D6E
     }
-    runtime {
-        allowFeedback: false
-        compatibilityMode: 26.1
+    globalization {
+        translationMethod: textMessages
+        languageDerivedFrom: browserPreference
     }
     progressiveWebApp {
-        enable: true
-        appShortName: Késésfigyelő
         installable: true
-        display: standalone
         themeColor: #0f766e
+        appShortName: Késésfigyelő
         manifestIconUrl: #APP_FILES#icons/app-icon-192.png
     }
 )
+
