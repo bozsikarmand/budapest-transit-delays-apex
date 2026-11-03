@@ -36,6 +36,38 @@ list navigation-bar (
         }
     )
 
+entry lang-hu (
+        label: HU
+        icon {
+            imageIconCssClasses: fa-language
+        }
+        layout {
+            sequence: 6
+        }
+        link {
+            target: {
+                type: url
+                url: f?p=&APP_ID.:10:&APP_SESSION.::::P10_LANG:hu
+            }
+        }
+    )
+
+    entry lang-en (
+        label: EN
+        icon {
+            imageIconCssClasses: fa-language
+        }
+        layout {
+            sequence: 7
+        }
+        link {
+            target: {
+                type: url
+                url: f?p=&APP_ID.:10:&APP_SESSION.::::P10_LANG:en
+            }
+        }
+    )
+
     entry sign-out (
         label: "&{KIJELENTKEZES_1}."
         icon {

@@ -6645,3 +6645,31 @@ textMessage KFG_LBL_GROQ (
         language: hu
     }
 )
+
+textMessage KFG_LBL_LANGUAGE_SWITCH (
+    message {
+        text: Language
+        language: en
+    }
+)
+
+textMessage KFG_LBL_LANGUAGE_SWITCH (
+    message {
+        text: Nyelv
+        language: hu
+    }
+)
+
+textMessage KFG_LBL_LANGUAGE_SET (
+    message {
+        text: <p>Language saved. <a href="f?p=&APP_ID.:1:&APP_SESSION.">Continue to the app</a>…</p><meta http-equiv="refresh" content="2; url=f?p=&APP_ID.:1:&APP_SESSION.">
+        language: en
+    }
+)
+
+textMessage KFG_LBL_LANGUAGE_SET (
+    message {
+        text: <p>Nyelv elmentve. <a href="f?p=&APP_ID.:1:&APP_SESSION.">Tovább az apphoz</a>…</p><meta http-equiv="refresh" content="2; url=f?p=&APP_ID.:1:&APP_SESSION.">
+        language: hu
+    }
+)
