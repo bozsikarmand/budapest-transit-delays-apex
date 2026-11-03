@@ -2154,6 +2154,13 @@ textMessage KESESFIGYELO_AI_ASSZISZTENS_1 (
     }
 )
 
+textMessage KESESFIGYELO_AI_ASSZISZTENS_1 (
+    message {
+        text: Delay Monitor AI assistant
+        language: en
+    }
+)
+
 textMessage KESZULTSEG (
     message {
         text: Completion
