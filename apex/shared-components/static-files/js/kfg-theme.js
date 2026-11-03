@@ -4,7 +4,7 @@
  * A navbar-gomb felirata alapján találja meg a kattintható elemet. */
 (function () {
   var KEY = 'kfg-theme';
-  var LABEL_RE = /Sötét téma|Világos téma/;
+  var LABEL_RE = /Sötét téma|Világos téma|Dark theme|Light theme/;
 
   function findStylesheet() {
     var links = document.querySelectorAll('link[rel="stylesheet"]');
@@ -57,7 +57,10 @@
     var a = findNavButton();
     if (!a) return;
     var lab = a.querySelector('.t-Button-label') || a;
-    lab.textContent = (mode === 'dark') ? 'Világos téma' : 'Sötét téma';
+    var hu = /téma/.test(a.textContent);
+    lab.textContent = (mode === 'dark')
+      ? (hu ? 'Világos téma' : 'Light theme')
+      : (hu ? 'Sötét téma' : 'Dark theme');
   }
 
   function apply(mode) {
