@@ -146,3 +146,16 @@ A script idempotens (törli és újra létrehozza az itemet az APEX séma
 `WWV_FLOW_ITEMS` táblájában), és azonnal érvényes – az ORDS újraindítása
 nem kell. (Előcedens: az AI-eszköz (`keses_adatok`) sem megy az apexlangon
 keresztül, lásd `apex/shared-components/ai-agents/keses-adatok-tool.sql`.)
+
+## 10. Téma-JS kézi feltöltés (MINDEN telepítésnél kötelező!)
+
+Az apexlang importer a JS statikus fájlokat **nem importálja** (csak a
+képeket – tesztelve 26.1/26.2-ben is). A `kfg-theme.js` (sötét téma) ezért
+kézi feltöltéssel kerül fel:
+
+1. App Builder → az app → **Shared Components → Static Application Files**
+2. **Upload File** → válaszd ki a repóból: `apex/shared-components/static-files/js/kfg-theme.js`
+3. A feltöltés után a fájl elérése: `#APP_FILES#js/kfg-theme.js` (az app már
+   erre hivatkozik) – az app verzióváltáskor (import után) a `?v=#APP_VERSION#`
+   miatt a böngésző újratölti. Ha mégis a régi JS jönne: böngésző
+   kemény frissítés (Ctrl+F5) vagy a PWA újratelepítése.
