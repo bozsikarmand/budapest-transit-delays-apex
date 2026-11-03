@@ -6169,3 +6169,73 @@ textMessage ZAVAR_NELKULI_ORA_ (
         language: hu
     }
 )
+
+textMessage KFG_LBL_WORST_LINE (
+    message {
+        text: Worst line today
+        language: en
+    }
+)
+
+textMessage KFG_LBL_WORST_LINE (
+    message {
+        text: Legrosszabb vonal ma
+        language: hu
+    }
+)
+
+textMessage KFG_LBL_BEST_LINE (
+    message {
+        text: Best line today
+        language: en
+    }
+)
+
+textMessage KFG_LBL_BEST_LINE (
+    message {
+        text: Legjobb vonal ma
+        language: hu
+    }
+)
+
+textMessage KFG_LBL_OK_CALLS (
+    message {
+        text: successful /
+        language: en
+    }
+)
+
+textMessage KFG_LBL_OK_CALLS (
+    message {
+        text: sikeres /
+        language: hu
+    }
+)
+
+textMessage KFG_LBL_STATIC_SCHED (
+    message {
+        text: BKK static schedule (GTFS zip)
+        language: en
+    }
+)
+
+textMessage KFG_LBL_STATIC_SCHED (
+    message {
+        text: BKK statikus menetrend (GTFS zip)
+        language: hu
+    }
+)
+
+textMessage KFG_LBL_DAY (
+    message {
+        text: days
+        language: en
+    }
+)
+
+textMessage KFG_LBL_DAY (
+    message {
+        text: nap
+        language: hu
+    }
+)

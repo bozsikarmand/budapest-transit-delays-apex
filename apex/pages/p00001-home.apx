@@ -141,14 +141,14 @@ page 1 (
                        apex_lang.message('ATLAGOS_MEDIAN_KESES_MA2_') || obs || ' ' || apex_lang.message('MEGFIGYELES_') as felirat
                 from ossz
                 union all
-                select 2, 'Legrosszabb vonal ma',
+                select 2, apex_lang.message('KFG_LBL_WORST_LINE'),
                        vonal || ' · ' || med_perc || ' ' || apex_lang.message('KFG_LBL_PERC'),
-                       'Legrosszabb vonal ma · ' || pct5 || apex_lang.message('JARAT_5_PERC_KESES_')
+                       apex_lang.message('KFG_LBL_WORST_LINE') || ' · ' || pct5 || apex_lang.message('JARAT_5_PERC_KESES_')
                 from (select * from rang order by med_perc desc fetch first 1 rows only)
                 union all
-                select 3, 'Legjobb vonal ma',
+                select 3, apex_lang.message('KFG_LBL_BEST_LINE'),
                        vonal || ' · ' || med_perc || ' ' || apex_lang.message('KFG_LBL_PERC'),
-                       'Legjobb vonal ma · ' || pct5 || apex_lang.message('JARAT_5_PERC_KESES_')
+                       apex_lang.message('KFG_LBL_BEST_LINE') || ' · ' || pct5 || apex_lang.message('JARAT_5_PERC_KESES_')
                 from (select * from rang order by med_perc asc fetch first 1 rows only)
                 union all
                 select 4, apex_lang.message('ADATGYUJTES_ALLAPOTA_'),
