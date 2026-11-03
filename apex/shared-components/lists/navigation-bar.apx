@@ -36,8 +36,8 @@ list navigation-bar (
         }
     )
 
-entry lang-hu (
-        label: HU
+entry nyelv (
+        label: "&{KFG_LBL_LANGUAGE}."
         icon {
             imageIconCssClasses: fa-language
         }
@@ -47,18 +47,30 @@ entry lang-hu (
         link {
             target: {
                 type: url
+                url: #
+            }
+        }
+    )
+
+    entry nyelv-hu (
+        label: Magyar
+        layout {
+            sequence: 10
+            parentEntry: @nyelv
+        }
+        link {
+            target: {
+                type: url
                 url: f?p=&APP_ID.:10:&APP_SESSION.::::P10_LANG:hu
             }
         }
     )
 
-    entry lang-en (
-        label: EN
-        icon {
-            imageIconCssClasses: fa-language
-        }
+    entry nyelv-en (
+        label: English
         layout {
-            sequence: 7
+            sequence: 20
+            parentEntry: @nyelv
         }
         link {
             target: {
