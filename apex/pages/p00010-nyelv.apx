@@ -25,10 +25,6 @@ page 10 (
                       p_user       => :APP_USER);
                   end if;
                   apex_util.set_session_lang(p_lang => :P10_LANG);
-                  -- az FLOW_PREFERENCE-derivacio az FSP_LANGUAGE_PREFERENCE
-                  -- alkalmazas-itemet olvassa oldalankent - a user-preferencia
-                  -- csak session-inditaskor szamit, ezert az itemet is allitjuk
-                  apex_util.set_session_state('FSP_LANGUAGE_PREFERENCE', :P10_LANG);
                 end;
                 ```
         }
