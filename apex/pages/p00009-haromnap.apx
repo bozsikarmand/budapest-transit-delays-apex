@@ -37,8 +37,8 @@ page 9 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select r.route_short_name as "&{KFG_COL_VONAL}.",
-                       count(distinct trunc(f.nap)) as "&{KFG_COL_NAPOK}.",
+                select r.route_short_name as VONAL,
+                       count(distinct trunc(f.nap)) as NAPOK,
                        round(avg(f.med_abs_err_s), 1) as MEDIAN_HIBA_MP,
                        round(avg(f.within_1min_pct), 1) as PERCEN_BELUL_PCT,
                        sum(f.obs_count) as MEGFIGYELES
@@ -136,10 +136,10 @@ page 9 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select r.route_short_name as "&{KFG_COL_VONAL}.",
-                       count(distinct trunc(h.nap)) as "&{KFG_COL_NAPOK}.",
+                select r.route_short_name as VONAL,
+                       count(distinct trunc(h.nap)) as NAPOK,
                        round(avg(h.extra_wait_s)/60, 2) as TOBBLET_PERC,
-                       round(max(h.cv), 3) as "&{KFG_COL_MAX_CV}.",
+                       round(max(h.cv), 3) as MAX_CV,
                        sum(h.events_count) as ESEMENYEK
                 from kfg_agg_headway h
                 join kfg_st_route r on r.route_id = h.route_id
@@ -235,11 +235,11 @@ page 9 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select to_char(trunc(m.nap), 'yyyy-mm-dd') as "&{KFG_COL_NAP}.",
-                       r.route_short_name as "&{KFG_COL_VONAL}.",
-                       sum(m.scheduled_trips) as "&{KFG_COL_TERVEZETT}.",
+                select to_char(trunc(m.nap), 'yyyy-mm-dd') as NAP,
+                       r.route_short_name as VONAL,
+                       sum(m.scheduled_trips) as TERVEZETT,
                        sum(m.observed_trips) as LATHATO,
-                       sum(m.missing_trips) as "&{KFG_COL_HIANYZO}."
+                       sum(m.missing_trips) as HIANYZO
                 from kfg_agg_missing m
                 join kfg_st_route r on r.route_id = m.route_id
                 group by trunc(m.nap), r.route_short_name
@@ -367,8 +367,8 @@ page 9 (
                     ```
             }
             columnMapping {
-                label: "&{KFG_COL_ORA}."
-                value: "&{KFG_COL_KESES}."
+                label: ORA
+                value: KESES
             }
         )
 
@@ -393,12 +393,12 @@ page 9 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select r.route_short_name as "&{KFG_COL_VONAL}.",
-                       count(distinct trunc(d.nap)) as "&{KFG_COL_NAPOK}.",
-                       round(avg(d.median_delay_s)/60, 1) as "&{KFG_COL_MEDIAN_PERC}.",
+                select r.route_short_name as VONAL,
+                       count(distinct trunc(d.nap)) as NAPOK,
+                       round(avg(d.median_delay_s)/60, 1) as MEDIAN_PERC,
                        round(avg(d.p90_delay_s)/60, 1) as P90_PERC,
-                       round(avg(d.pct_gt5), 1) as "&{KFG_COL_PCT_GT5}.",
-                       round(avg(d.score), 1) as "&{KFG_COL_PONTSZAM}.",
+                       round(avg(d.pct_gt5), 1) as PCT_GT5,
+                       round(avg(d.score), 1) as PONTSZAM,
                        sum(d.obs_count) as MEGFIGYELES
                 from kfg_agg_route_day d
                 join kfg_st_route r on r.route_id = d.route_id

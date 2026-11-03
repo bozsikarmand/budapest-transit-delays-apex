@@ -29,7 +29,7 @@ page 4 (
                 )
                 select case when z.nap is null then apex_lang.message('ZAVAR_NELKULI_ORA_') else apex_lang.message('ZAVAROS_ORA_') end as ALLAPOT,
                        round(avg(a.pct_dep_gt5), 1) as ATLAG_GT5_PCT,
-                       count(*) as "&{KFG_COL_ORA_MEGFIGYELESEK}."
+                       count(*) as ORA_MEGFIGYELESEK
                 from kfg_agg_route_hour a
                 left join zavar_orak z on z.nap = a.nap and z.ora = a.ora
                 where a.route_id in (select route_id from kfg_chosen_route)
@@ -117,9 +117,9 @@ page 4 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select r.route_short_name as "&{KFG_COL_VONAL}.",
-                       p.pred_score as "&{KFG_COL_VART_PONTSZAM}.",
-                       p.days_used as "&{KFG_COL_ELOZETT_NAPOK}."
+                select r.route_short_name as VONAL,
+                       p.pred_score as VART_PONTSZAM,
+                       p.days_used as ELOZETT_NAPOK
                 from kfg_pred_next p
                 join kfg_st_route r on r.route_id = p.route_id
                 order by p.pred_score desc
@@ -205,11 +205,11 @@ page 4 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select r.route_short_name as "&{KFG_COL_VONAL}.",
-                       f.ora as "&{KFG_COL_ORA}.",
+                select r.route_short_name as VONAL,
+                       f.ora as ORA,
                        round(f.med_abs_err_s) as MED_HIBA_S,
                        f.within_1min_pct as EGY_PERCEN_BELUL_PCT,
-                       f.obs_count as "&{KFG_COL_MEGFIGYELESEK}."
+                       f.obs_count as MEGFIGYELESEK
                 from kfg_agg_forecast f
                 join kfg_st_route r on r.route_id = f.route_id
                 where f.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
@@ -387,11 +387,11 @@ page 4 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select r.route_short_name as "&{KFG_COL_VONAL}.",
-                       m.ora as "&{KFG_COL_ORA}.",
-                       m.scheduled_trips as "&{KFG_COL_TERVEZETT}.",
+                select r.route_short_name as VONAL,
+                       m.ora as ORA,
+                       m.scheduled_trips as TERVEZETT,
                        m.observed_trips as MEGFIGYELT,
-                       m.missing_trips as "&{KFG_COL_HIANYZIK}."
+                       m.missing_trips as HIANYZIK
                 from kfg_agg_missing m
                 join kfg_st_route r on r.route_id = m.route_id
                 where m.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
@@ -506,9 +506,9 @@ page 4 (
                 ```sql
                 select case when w.precip_mm = 0 then 'nem esett'
                             when w.precip_mm < 1 then 'gyenge (0-1 mm)'
-                            else apex_lang.message('CSAPADEKOS_1_MM_FELETT_') end as "&{KFG_COL_CSAPADEK}.",
+                            else apex_lang.message('CSAPADEKOS_1_MM_FELETT_') end as CSAPADEK,
                        round(avg(a.pct_dep_gt5), 1) as ATLAG_GT5_PCT,
-                       count(*) as "&{KFG_COL_ORA_MEGFIGYELESEK}."
+                       count(*) as ORA_MEGFIGYELESEK
                 from kfg_agg_route_hour a
                 join kfg_weather_hour w on w.nap = a.nap and w.ora = a.ora
                 where a.route_id in (select route_id from kfg_chosen_route)
@@ -648,8 +648,8 @@ page 4 (
                     ```
             }
             columnMapping {
-                label: "&{KFG_COL_ORA}."
-                value: "&{KFG_COL_KESES_PERC}."
+                label: ORA
+                value: KESES_PERC
             }
         )
 
@@ -673,8 +673,8 @@ page 4 (
                     ```
             }
             columnMapping {
-                label: "&{KFG_COL_ORA}."
-                value: "&{KFG_COL_KESES_PERC}."
+                label: ORA
+                value: KESES_PERC
             }
         )
 
@@ -737,8 +737,8 @@ page 4 (
                     ```
             }
             columnMapping {
-                label: "&{KFG_COL_VONAL}."
-                value: "&{KFG_COL_PONTSZAM}."
+                label: VONAL
+                value: PONTSZAM
             }
         )
 
@@ -779,11 +779,11 @@ page 4 (
                       and a.route_id in (select route_id from kfg_chosen_route)
                     group by r.route_short_name, a.route_id, a.nap
                 )
-                select vonal as "&{KFG_COL_VONAL}.",
-                       pontszam as "&{KFG_COL_PONTSZAM}.",
-                       megfigyelesek as "&{KFG_COL_MEGFIGYELESEK}.",
-                       median_perc as "&{KFG_COL_MEDIAN_PERC}.",
-                       pct_gt5 as "&{KFG_COL_PCT_GT5}."
+                select vonal as VONAL,
+                       pontszam as PONTSZAM,
+                       megfigyelesek as MEGFIGYELESEK,
+                       median_perc as MEDIAN_PERC,
+                       pct_gt5 as PCT_GT5
                 from s
                 order by pontszam desc
                 ```
@@ -914,9 +914,9 @@ page 4 (
                 )
                 select case when helyezes <= 3 then 'Top ' || helyezes
                             else 'Bottom ' || (osszes - helyezes + 1) end as CSOPORT,
-                       vonal as "&{KFG_COL_VONAL}.",
-                       pontszam as "&{KFG_COL_PONTSZAM}.",
-                       median_perc as "&{KFG_COL_MEDIAN_PERC}.",
+                       vonal as VONAL,
+                       pontszam as PONTSZAM,
+                       median_perc as MEDIAN_PERC,
                        megfigyeles as MEGFIGYELES
                 from r
                 where helyezes <= 3 or helyezes > osszes - 3

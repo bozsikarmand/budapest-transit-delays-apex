@@ -31,9 +31,9 @@ page 8 (
                   from kfg_agg_headway h join ma on trunc(h.nap) = ma.nap
                   group by h.route_id
                 )
-                select r.route_short_name as "&{KFG_COL_VONAL}.",
+                select r.route_short_name as VONAL,
                        h.plusz_perc as TOBBLETVARAKOZAS_PERC,
-                       h.max_cv as "&{KFG_COL_MAX_CV}.",
+                       h.max_cv as MAX_CV,
                        h.esemenyek as ESEMENYEK
                 from h
                 join kfg_st_route r on r.route_id = h.route_id
@@ -157,8 +157,8 @@ page 8 (
                 ]
             }
             columnMapping {
-                label: "&{KFG_COL_ORA}."
-                value: "&{KFG_COL_KESES}."
+                label: ORA
+                value: KESES
             }
         )
 
@@ -184,8 +184,8 @@ page 8 (
                 ]
             }
             columnMapping {
-                label: "&{KFG_COL_ORA}."
-                value: "&{KFG_COL_KESES}."
+                label: ORA
+                value: KESES
             }
         )
 
