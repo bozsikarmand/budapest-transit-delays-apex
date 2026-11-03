@@ -2133,6 +2133,13 @@ textMessage KESESFIGYELO (
     }
 )
 
+textMessage KESESFIGYELO (
+    message {
+        text: Késésfigyelő
+        language: hu
+    }
+)
+
 textMessage KESESFIGYELO_AI_ASSZISZTENS (
     message {
         text: Delay Monitor AI assistant
