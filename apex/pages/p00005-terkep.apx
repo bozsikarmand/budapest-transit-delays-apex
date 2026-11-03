@@ -111,7 +111,7 @@ page 5 (
                     ```sql
                     select st.stop_id as id,
                            st.stop_name as name,
-                           st.stop_name || ' ' || apex_lang.message('ATLAGOS_KESES_MA_') || round(a.avg_keses_s/60, 1) || ' ' || apex_lang.message('KFG_LBL_PERC') as tooltip,
+                           st.stop_name || ' ' || apex_lang.message('ATLAGOS_KESES_MA_') || ' ' || round(a.avg_keses_s/60, 1) || ' ' || apex_lang.message('KFG_LBL_PERC') as tooltip,
                            round(a.avg_keses_s/60, 1) as keses_perc,
                            sdo_geometry(2001, 4326, sdo_point_type(st.stop_lon, st.stop_lat, null), null, null) as geometry
                     from kfg_agg_stop_day a

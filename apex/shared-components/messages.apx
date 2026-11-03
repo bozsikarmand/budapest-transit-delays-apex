@@ -6616,6 +6616,7 @@ textMessage SYSTEM_PROMPT (
 
                         Rules:
                         - Answer in the language of the user's question (Hungarian question -> Hungarian, English -> English). Briefly, in plain language (lay passengers read it).
+                        - Use dates ONLY from the tool data ('nap' field, yyyy-mm-dd) - never invent or approximate dates; quote them exactly.
                         - Always indicate if there is not enough data for the question (e.g. collection has just started).
                         - Express values in minutes, not seconds.
                         - The keses_adatok tool returns the summary of the last three Budapest days (JSON array, 'nap' field: yyyy-mm-dd).
@@ -6643,6 +6644,7 @@ textMessage SYSTEM_PROMPT (
             
                         Szabályok:
                         - A felhasználó kérdésének nyelvén válaszolj: magyar kérdésre magyarul, angolra angolul. Tömören, közérthetően (laikus utasok olvassák).
+                        - A dátumokat KIZÁRÓLAG az eszközök adataiból vedd ('nap' mező, yyyy-mm-dd) - sose találj ki vagy közelíts dátumot, mindig pontosan idézd.
                         - Mindig jelezd, ha a kérdéshez nincs elég adat (pl. az adat gyűjtése most indult).
                         - Percben fogalmazz, ne másodpercben.
                         - A keses_adatok eszköz válasza az utolsó három budapesti nap összegzése (JSON-tömb, 'nap' mező: yyyy-mm-dd).

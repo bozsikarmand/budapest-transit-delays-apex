@@ -118,7 +118,7 @@ page 1 (
                 )
                 select 1 as sorszam, apex_lang.message('ATLAGOS_MEDIAN_KESES_MA_') as cim,
                        med_perc || ' ' || apex_lang.message('KFG_LBL_PERC') as ertek,
-                       apex_lang.message('ATLAGOS_MEDIAN_KESES_MA2_') || obs || ' ' || apex_lang.message('MEGFIGYELES_') as felirat
+                       apex_lang.message('ATLAGOS_MEDIAN_KESES_MA2_') || ' ' || obs || ' ' || apex_lang.message('MEGFIGYELES_') as felirat
                 from ossz
                 union all
                 select 2, apex_lang.message('KFG_LBL_WORST_LINE'),
