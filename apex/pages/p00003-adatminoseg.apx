@@ -117,7 +117,7 @@ page 3 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select ora_budapest as ORA,
+                select ora_budapest as "&{KFG_COL_ORA}.",
                        feed_type as FEED,
                        lekerdezesek as LEKERDEZESEK,
                        sikeresek as SIKERES,
@@ -336,7 +336,7 @@ page 3 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select ora_budapest as ORA,
+                select ora_budapest as "&{KFG_COL_ORA}.",
                        feed_type as FEED,
                        sikeresek as SIKERES,
                        percek_lefedve as PERC_LEFEDVE
@@ -439,9 +439,9 @@ page 3 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select ora_budapest as ORA,
+                select ora_budapest as "&{KFG_COL_ORA}.",
                        mi as TIPUS,
-                       db as DARAB
+                       db as "&{KFG_COL_DARAB}."
                 from kfg_vw_quality_obs_hourly
                 order by ora desc, mi
                 fetch first 100 rows only

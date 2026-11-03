@@ -24,7 +24,7 @@ page 2 (
                        round(h.headway_avg_s / 60, 1) as ATLAG_KOVETES_PERC,
                        round(h.cv, 2) as CV,
                        round(h.extra_wait_s) as PLUSZ_VARAKOZAS_S,
-                       h.events_count as MEGFIGYELESEK
+                       h.events_count as "&{KFG_COL_MEGFIGYELESEK}."
                 from kfg_agg_headway h
                 where h.route_id = coalesce(:P2_VONAL, (select route_id from kfg_chosen_route where route_short_name = '4-6'))
                   and h.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
@@ -141,11 +141,11 @@ page 2 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select st.stop_name as MEGALLO,
-                       a.obs_count as MEGFIGYELESEK,
-                       round(a.avg_keses_s/60, 1) as ATLAG_KES_PERC,
-                       round(a.median_keses_s/60, 1) as MEDIAN_KES_PERC,
-                       round(a.pct_gt5, 1) as PCT_GT5
+                select st.stop_name as "&{KFG_COL_MEGALLO}.",
+                       a.obs_count as "&{KFG_COL_MEGFIGYELESEK}.",
+                       round(a.avg_keses_s/60, 1) as "&{KFG_COL_ATLAG_KES_PERC}.",
+                       round(a.median_keses_s/60, 1) as "&{KFG_COL_MEDIAN_KES_PERC}.",
+                       round(a.pct_gt5, 1) as "&{KFG_COL_PCT_GT5}."
                 from kfg_agg_stop_day a
                 join kfg_st_stop st on st.stop_id = a.stop_id
                 where a.route_id = coalesce(:P2_VONAL, (select route_id from kfg_chosen_route where route_short_name = '4-6'))
@@ -307,8 +307,8 @@ page 2 (
                     ```
             }
             columnMapping {
-                label: NAP
-                value: KESES_PERC
+                label: "&{KFG_COL_NAP}."
+                value: "&{KFG_COL_KESES_PERC}."
             }
         )
 
@@ -367,8 +367,8 @@ page 2 (
                     ```
             }
             columnMapping {
-                label: ORA
-                value: KESES_PERC
+                label: "&{KFG_COL_ORA}."
+                value: "&{KFG_COL_KESES_PERC}."
             }
         )
 
@@ -442,8 +442,8 @@ page 2 (
                 pageItemsToSubmit: P2_VONAL
             }
             columnMapping {
-                label: ORA
-                value: KESES
+                label: "&{KFG_COL_ORA}."
+                value: "&{KFG_COL_KESES}."
             }
         )
 
@@ -466,8 +466,8 @@ page 2 (
                 pageItemsToSubmit: P2_VONAL
             }
             columnMapping {
-                label: ORA
-                value: KESES
+                label: "&{KFG_COL_ORA}."
+                value: "&{KFG_COL_KESES}."
             }
         )
 

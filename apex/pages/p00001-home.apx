@@ -99,8 +99,8 @@ page 1 (
                     ```
             }
             columnMapping {
-                label: VONAL
-                value: PONTSZAM
+                label: "&{KFG_COL_VONAL}."
+                value: "&{KFG_COL_PONTSZAM}."
                 maxValue: MAXPONT
             }
             thresholds {
@@ -297,8 +297,8 @@ page 1 (
                     ```
             }
             columnMapping {
-                label: VONAL
-                value: PONTSZAM
+                label: "&{KFG_COL_VONAL}."
+                value: "&{KFG_COL_PONTSZAM}."
             }
         )
 
@@ -327,10 +327,10 @@ page 1 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select r.route_short_name as VONAL,
-                       af.ora as ORA,
-                       round(af.hourly_pct_gt5) as ORAI_PCT,
-                       round(af.daily_pct_gt5) as NAPI_ATLAG_PCT
+                select r.route_short_name as "&{KFG_COL_VONAL}.",
+                       af.ora as "&{KFG_COL_ORA}.",
+                       round(af.hourly_pct_gt5) as "&{KFG_COL_ORAI_PCT}.",
+                       round(af.daily_pct_gt5) as "&{KFG_COL_NAPI_ATLAG_PCT}."
                 from kfg_alert_feed af
                 join kfg_st_route r on r.route_id = af.route_id
                 where af.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
@@ -469,8 +469,8 @@ page 1 (
                     ```
             }
             columnMapping {
-                label: NAP
-                value: PONTSZAM
+                label: "&{KFG_COL_NAP}."
+                value: "&{KFG_COL_PONTSZAM}."
             }
         )
 
@@ -499,12 +499,12 @@ page 1 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select r.route_short_name as VONAL,
-                       sum(a.obs_count) as MEGFIGYELESEK,
+                select r.route_short_name as "&{KFG_COL_VONAL}.",
+                       sum(a.obs_count) as "&{KFG_COL_MEGFIGYELESEK}.",
                        sum(a.tu_count) as JARAT_MEGFIGYELESEK,
                        round(avg(a.median_dep_delay)/60, 1) as ATLAG_MEDIAN_PERC,
                        round(avg(a.p90_dep_delay)/60, 1) as ATLAG_P90_PERC,
-                       round(avg(a.pct_dep_gt5), 1) as PCT_GT5
+                       round(avg(a.pct_dep_gt5), 1) as "&{KFG_COL_PCT_GT5}."
                 from kfg_agg_route_hour a
                 join kfg_st_route r on r.route_id = a.route_id
                 where a.nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
