@@ -6662,21 +6662,7 @@ textMessage KFG_LBL_LANGUAGE_SWITCH (
 
 textMessage KFG_LBL_LANGUAGE_SET (
     message {
-        text: <p>Nyelv elmentve. Visszateres...</p><script>setTimeout(function(){history.back();}, 300);</script>
-        language: hu
-    }
-)
-
-textMessage KFG_LBL_LANGUAGE (
-    message {
-        text: Language
-        language: en
-    }
-)
-
-textMessage KFG_LBL_LANGUAGE (
-    message {
-        text: Nyelv
+        text: <p>Nyelv elmentve. Visszateres\u2026</p><script>window.location.replace('f?p='+apex.env.APP_ID+':'+(apex.item('P10_RETURN').getValue()||'1')+':'+apex.env.APP_SESSION);</script>
         language: hu
     }
 )

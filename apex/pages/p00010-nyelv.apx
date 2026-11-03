@@ -8,7 +8,7 @@ page 10 (
     }
     security {
         authentication: public
-        pageAccessProtection: argumentsMustHaveChecksum
+        pageAccessProtection: unrestricted
     }
 
     process set-language (
@@ -38,6 +38,18 @@ page 10 (
         type: hidden
         layout {
             sequence: 10
+            region: @atiranyitas
+            slot: regionBody
+        }
+        sessionState {
+            storage: request
+        }
+    )
+
+    pageItem P10_RETURN (
+        type: hidden
+        layout {
+            sequence: 20
             region: @atiranyitas
             slot: regionBody
         }
