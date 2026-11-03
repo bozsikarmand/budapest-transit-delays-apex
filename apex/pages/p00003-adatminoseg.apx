@@ -26,7 +26,7 @@ page 3 (
                             else '✗ hiba' end as ertek,
                        case when bad_n = 0 and ok_n > 0 then apex_lang.message('MUKODIK_')
                             when ok_n > 0 then apex_lang.message('RESZLEGES_HIBA_') else '✗ hiba' end
-                       || ' · ' || ok_n || ' sikeres / ' || bad_n || apex_lang.message('HIBAS_HIVAS_AZ_ELMULT_24_ORABAN_') as felirat
+                       || ' · ' || ok_n || ' sikeres / ' || bad_n || ' ' || apex_lang.message('HIBAS_HIVAS_AZ_ELMULT_24_ORABAN_') as felirat
                 from (
                   select sum(case when http_status = 200 then 1 else 0 end) as ok_n,
                          sum(case when http_status <> 200 then 1 else 0 end) as bad_n
@@ -40,7 +40,7 @@ page 3 (
                             then apex_lang.message('MUKODIK_') else apex_lang.message('REGI_') end,
                        case when max(fetched_at) > cast(sys_extract_utc(systimestamp) as timestamp) - interval '36' hour
                             then apex_lang.message('MUKODIK_') else apex_lang.message('REGI_') end
-                       || apex_lang.message('UTOLSO_SIKERES_LETOLTES_') || to_char(from_tz(cast(max(fetched_at) as timestamp), 'UTC') at time zone 'Europe/Budapest', 'mm-dd hh24:mi')
+                       || ' ' || apex_lang.message('UTOLSO_SIKERES_LETOLTES_') || to_char(from_tz(cast(max(fetched_at) as timestamp), 'UTC') at time zone 'Europe/Budapest', 'mm-dd hh24:mi')
                 from kfg_rt_raw
                 where feed_type = 'GTFS_ZIP' and http_status = 200
                 union all
@@ -50,7 +50,7 @@ page 3 (
                             else '✗ hiba' end,
                        case when p.ok_n > 0 and p.bad_n = 0 then apex_lang.message('MUKODIK_')
                             when p.ok_n > 0 then apex_lang.message('RESZLEGES_HIBA_') else '✗ hiba' end
-                       || ' · ' || p.ok_n || ' sikeres / ' || p.bad_n || apex_lang.message('SIKERTELEN_PROBA_UTOLSO_')
+                       || ' · ' || p.ok_n || ' sikeres / ' || p.bad_n || ' ' || apex_lang.message('SIKERTELEN_PROBA_UTOLSO_')
                        || to_char(from_tz(p.last_ok, 'UTC') at time zone 'Europe/Budapest', 'hh24:mi')
                        || ' · ' || p.latency || ' ms'
                 from (
@@ -262,11 +262,11 @@ page 3 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select nap || ' nap ' || ora || apex_lang.message('ORA_') || perc || ' perc ' ||
-                       masodperc || ' mp ' || ezredmasodperc || apex_lang.message('EZREDMASODPERC_') as ELTELT_MEGSZAKITAS_NELKUL,
+                select nap || ' nap ' || ora || ' ' || apex_lang.message('ORA_') || perc || ' perc ' ||
+                       masodperc || ' mp ' || ezredmasodperc || ' ' || apex_lang.message('EZREDMASODPERC_') as ELTELT_MEGSZAKITAS_NELKUL,
                        to_char(from_tz(run_start, 'UTC') at time zone 'Europe/Budapest',
                                'yyyy-mm-dd hh24:mi:ss') as KEZDETE_BUDAPESTI_IDO,
-                       masodperc || ' mp ' || ezredmasodperc || apex_lang.message('EZREDMASODPERC_') as RESZLETEZVE
+                       masodperc || ' mp ' || ezredmasodperc || ' ' || apex_lang.message('EZREDMASODPERC_') as RESZLETEZVE
                 from kfg_vw_uptime
                 ```
         }
