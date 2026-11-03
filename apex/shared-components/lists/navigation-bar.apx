@@ -53,7 +53,7 @@ entry nyelv (
     )
 
     entry nyelv-hu (
-        label: Magyar
+        label: 🇭🇺 Magyar
         layout {
             sequence: 10
             parentEntry: @nyelv
@@ -67,7 +67,7 @@ entry nyelv (
     )
 
     entry nyelv-en (
-        label: English
+        label: 🇬🇧 English
         layout {
             sequence: 20
             parentEntry: @nyelv

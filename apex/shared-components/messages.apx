@@ -6666,3 +6666,17 @@ textMessage KFG_LBL_LANGUAGE_SET (
         language: hu
     }
 )
+
+textMessage KFG_LBL_LANGUAGE (
+    message {
+        text: 🇭🇺 Magyar
+        language: hu
+    }
+)
+
+textMessage KFG_LBL_LANGUAGE (
+    message {
+        text: 🇬🇧 English
+        language: en
+    }
+)
