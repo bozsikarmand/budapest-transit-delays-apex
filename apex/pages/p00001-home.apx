@@ -112,7 +112,9 @@ page 1 (
                 rang as (
                     select r.route_short_name as vonal,
                            round(median(a.median_dep_delay)/60, 1) as med_perc,
-                           round(avg(a.pct_dep_gt5), 0) as pct5
+                           round(avg(a.pct_dep_gt5), 0) as pct5,
+                           round(100 - least(avg(a.avg_dep_delay), 600) / 600 * 50
+                                 - avg(a.pct_dep_gt5) / 100 * 50, 1) as pontszam
                     from agg a join kfg_st_route r on r.route_id = a.route_id
                     group by r.route_short_name
                 )
@@ -124,12 +126,12 @@ page 1 (
                 select 2, apex_lang.message('KFG_LBL_WORST_LINE'),
                        vonal || ' · ' || to_char(med_perc, 'FM999999990D9') || ' ' || apex_lang.message('KFG_LBL_PERC'),
                        apex_lang.message('KFG_LBL_WORST_LINE') || ' · ' || pct5 || apex_lang.message('JARAT_5_PERC_KESES_')
-                from (select * from rang order by med_perc desc fetch first 1 rows only)
+                from (select * from rang order by pontszam asc nulls last fetch first 1 rows only)
                 union all
                 select 3, apex_lang.message('KFG_LBL_BEST_LINE'),
                        vonal || ' · ' || to_char(med_perc, 'FM999999990D9') || ' ' || apex_lang.message('KFG_LBL_PERC'),
                        apex_lang.message('KFG_LBL_BEST_LINE') || ' · ' || pct5 || apex_lang.message('JARAT_5_PERC_KESES_')
-                from (select * from rang order by med_perc asc fetch first 1 rows only)
+                from (select * from rang order by pontszam desc nulls last fetch first 1 rows only)
                 union all
                 select 4, apex_lang.message('ADATGYUJTES_ALLAPOTA_'),
                        sum(percek_lefedve) || ' ' || apex_lang.message('KFG_LBL_PERC'),
