@@ -104,3 +104,19 @@ EOF
 Ismert környezeti sajátosságok (OCI Always Free, 0,2 ECPU): a statikus
 GTFS-betöltés a perces jobokkal deadlockolhat – retry-val kezelt, nagy
 betöltéshez lásd `scripts/adb_stop_times_load.sql`. Részletek: MODSZERTAN.md.
+
+## 9. Nyelvváltó alkalmazás-item (kézi lépés – az apexlang még nem támogatja)
+
+A nyelvváltó (fejléc: Nyelv → Magyar/English) az APEX beépített
+`FSP_LANGUAGE_PREFERENCE` alkalmazás-itemjét használja. Az apexlang import
+jelenleg nem hozza létre ezt a komponenst, ezért **egyszer, kézzel**:
+
+1. App Builder → az app → **Shared Components → Application Items → Create**
+2. Name: `FSP_LANGUAGE_PREFERENCE`
+3. Scope: Application, Session State Protection: **Unrestricted**, minden más alapértelmezett
+4. Create
+
+Item nélkül az alkalmazás a primary nyelven (magyar) indul, és a váltás
+nem marad meg – ezért ez a lépés a kétnyelvű működéshez kötelező.
+(Előcedens: az AI-eszköz (`keses_adatok`) is kézi felvétel, lásd
+`apex/shared-components/ai-agents/keses-adatok-tool.sql`.)

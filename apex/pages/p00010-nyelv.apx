@@ -25,6 +25,10 @@ page 10 (
                       p_user       => :APP_USER);
                   end if;
                   apex_util.set_session_lang(p_lang => :P10_LANG);
+                  -- a FLOW_PREFERENCE-derivacio oldalankent ezt az itemet olvassa:
+                  -- a KFG nyelvvalto csak akkor tartos, ha az item letezik
+                  -- (KEZI telepitesi lepes - lasd docs/TELEPITES.md)
+                  apex_util.set_session_state('FSP_LANGUAGE_PREFERENCE', :P10_LANG);
                 end;
                 ```
         }
