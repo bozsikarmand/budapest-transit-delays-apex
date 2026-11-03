@@ -24,12 +24,10 @@ page 10 (
                       p_value      => :P10_LANG,
                       p_user       => :APP_USER);
                   end if;
-                  -- a nyelv-derivalas munkamenet-inditaskor tortenik; az
-                  -- apex_authentication.logout hitelesitesi semat kovetel (No Auth
-                  -- appnal hibat dob), ezert a sessiont kozvetlenul toroljuk -
-                  -- a visszairanyito JS a halott session-id-vel nyit ujat, ami
-                  -- friss sessionkent az uj preferencia szerinti nyelven indul
-                  apex_session.delete_session(p_session_id => to_number(:APP_SESSION));
+                  apex_util.set_session_lang(p_lang => :P10_LANG);
+                  -- a set_session_lang a sessionben tarolodik, a kovetkezo
+                  -- oldalak mar az uj nyelven jonnek; a preferencia a kesobbi
+                  -- uj sessionoknel is ervenyesul (appPreference-derivacio)
                 end;
                 ```
         }
