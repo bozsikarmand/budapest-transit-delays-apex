@@ -130,6 +130,39 @@ Nyilvános repó, fokozatos commit-előzménnyel: **github.com/bozsikarmand/kese
 (mirror: gitlab.com/bozsikarmand/kesesfigyelo-apex). Nulláról telepítés:
 `docs/TELEPITES.md`; tiszta sémára telepítve és 64/64 teszttel bizonyítva.
 
+## Az 1.0-s kiadás (2026-10-26) óta készült bővítések
+
+Az 1.0-s kiadás után, folyamatos üzem közben készült új funkciók
+(csak a funkciók – a karbantartás és hibajavítások külön commit-okban):
+
+### Kétnyelvű felhasználói felület
+- **Teljes app-fordítás (HU/EN)** – minden megjelenített szöveg (270+ üzenet)
+  APEX text message-be került, magyarul és angolul; a nyelv a látogató
+  böngészője szerint automatikusan vált
+- **Nyelvváltó a fejlécbe** – zászlós legördülő menü (HU/EN), az aktív nyelv
+  jelzésével, perzisztens választással
+- **Márkanév-fordítás** – angol UI-n „Delay Monitor"
+- **Kód nélkül szerkeszthető szövegek** – App Builder → Text Messages
+
+### AI-asszisztens fejlesztések
+- **Minden oldalon elérhető** – a buborék a globális oldalról jön
+- **Nyelvkövetés** – a felhasználó kérdésének nyelvén válaszol
+- **Egységes válaszstruktúra** – válasz → kulcsszámok megfigyelésszámmal →
+  rövid értelmezés, minden nyelven azonosan
+- **Adatbizos válaszok** – kizárólag eszközadatokból dolgozik, dátumot és
+  számot sem fabrikál, hiányt kimondja
+- **Az app pontszám-definíciója szerint rangsorol** – a „legpontosabb vonal"
+  kérdésekre ugyanazt mondja, mint a kezdőlap kártyái
+- **Bővített adateszközök** – napi bontás, reliability pontszám,
+  megfigyelésszám, P90
+
+### Megjelenítés és mérés
+- **„Gyűjtés összesen" kártya** – a folyamatossági számláló mellett a teljes
+  gyűjtési idő a kezdeti dátummal, megszakadásokkal együtt
+- **Egységes pontszám-definíció** – a „Legjobb/Legrosszabb vonal ma" kártyák,
+  az AI és a pontszám-diagram ugyanazzal a reliability-mutatóval dolgozik
+  (inline képlet ↔ csomagfüggvény egyezését teszt őrzi)
+
 ## Ami szándékosan kimaradt (és hogyan tovább)
 
 A FEJLESZTÉSI-IRANYOK.md-ben vezetem: natív Web Push (VAPID) és OCI e-mail –

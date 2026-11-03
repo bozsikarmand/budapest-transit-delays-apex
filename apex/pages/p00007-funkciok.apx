@@ -243,7 +243,42 @@ page 7 (
             }
         )
 
+    region bovitesek-1-0-ota (
+        name: Az 1.0-s kiadás óta készült bővítések
+        title: "&{KFG_POST_TITLE}."
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select rownum as sorszam, x.funkcio, x.statusz, x.megjegyzes
+                from (
+                  select apex_lang.message('KFG_POST_FEAT1') as funkcio,
+                         apex_lang.message('KESZ_') as statusz, apex_lang.message('KFG_POST_FEAT1_NOTE') as megjegyzes from dual
+                  union all
+                  select apex_lang.message('KFG_POST_FEAT2'), apex_lang.message('KESZ_'),
+                         apex_lang.message('KFG_POST_FEAT2_NOTE') from dual
+                  union all
+                  select apex_lang.message('KFG_POST_FEAT3'), apex_lang.message('KESZ_'),
+                         apex_lang.message('KFG_POST_FEAT3_NOTE') from dual
+                  union all
+                  select apex_lang.message('KFG_POST_FEAT4'), apex_lang.message('KESZ_'),
+                         apex_lang.message('KFG_POST_FEAT4_NOTE') from dual
+                ) x
+                order by 1
+                ```
+        }
+        layout {
+            sequence: 45
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
     )
-
 )
-

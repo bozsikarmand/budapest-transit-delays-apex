@@ -6692,3 +6692,129 @@ textMessage KFG_APP_NAME (
 )
 
 
+
+textMessage KFG_POST_FEAT1 (
+    message {
+        text: Bilingual UI (HU/EN) – all app text as APEX text messages, browser-language based
+        language: en
+    }
+)
+
+textMessage KFG_POST_FEAT1 (
+    message {
+        text: Kétnyelvű felület (HU/EN) – az app teljes szövege text message-ökben, a böngésző nyelve szerint
+        language: hu
+    }
+)
+
+textMessage KFG_POST_FEAT1_NOTE (
+    message {
+        text: 270+ messages, editable without code; brand becomes „Delay Monitor" in English
+        language: en
+    }
+)
+
+textMessage KFG_POST_FEAT1_NOTE (
+    message {
+        text: 270+ üzenet, kód nélkül szerkeszthető; angolul a név „Delay Monitor"
+        language: hu
+    }
+)
+
+textMessage KFG_POST_FEAT2 (
+    message {
+        text: Language switcher in the header
+        language: en
+    }
+)
+
+textMessage KFG_POST_FEAT2 (
+    message {
+        text: Nyelvváltó a fejlécbe
+        language: hu
+    }
+)
+
+textMessage KFG_POST_FEAT2_NOTE (
+    message {
+        text: flag dropdown (HU/EN), shows the active language, choice persists
+        language: en
+    }
+)
+
+textMessage KFG_POST_FEAT2_NOTE (
+    message {
+        text: zaszlós legördülő menü (HU/EN), az aktív nyelvet mutatja, a választás megmarad
+        language: hu
+    }
+)
+
+textMessage KFG_POST_FEAT3 (
+    message {
+        text: AI assistant: every page, follows the question language, consistent structure
+        language: en
+    }
+)
+
+textMessage KFG_POST_FEAT3 (
+    message {
+        text: AI-asszisztens: minden oldalon, a kérdés nyelvén, egységes szerkezet
+        language: hu
+    }
+)
+
+textMessage KFG_POST_FEAT3_NOTE (
+    message {
+        text: answers only from tool data (no fabricated dates/numbers), ranks by the app reliability score – matches the home cards
+        language: en
+    }
+)
+
+textMessage KFG_POST_FEAT3_NOTE (
+    message {
+        text: csak eszközadatokból válaszol (nem fabrikál dátumot/számot), az app pontszáma szerint rangsorol – a kártyákkal megegyezően
+        language: hu
+    }
+)
+
+textMessage KFG_POST_FEAT4 (
+    message {
+        text: „Collection total" card + unified reliability definition
+        language: en
+    }
+)
+
+textMessage KFG_POST_FEAT4 (
+    message {
+        text: „Gyűjtés összesen" kártya + egységes pontszám-definíció
+        language: hu
+    }
+)
+
+textMessage KFG_POST_FEAT4_NOTE (
+    message {
+        text: total collection time with start date; best/worst cards, AI and the score chart all use the same metric (parity test)
+        language: en
+    }
+)
+
+textMessage KFG_POST_FEAT4_NOTE (
+    message {
+        text: a teljes gyűjtési idő kezdeti dátummal; a legjobb/legrosszabb kártyák, az AI és a pontszám-diagram ugyanazt a mutatót használja (egyezés-teszttel)
+        language: hu
+    }
+)
+
+textMessage KFG_POST_TITLE (
+    message {
+        text: Additions since release 1.0 (2026-10-26)
+        language: en
+    }
+)
+
+textMessage KFG_POST_TITLE (
+    message {
+        text: Az 1.0-s kiadás (2026-10-26) óta készült bővítések
+        language: hu
+    }
+)
