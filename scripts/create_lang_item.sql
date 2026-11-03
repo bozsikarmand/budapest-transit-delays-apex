@@ -5,7 +5,7 @@
 -- Futtatas: SYSDBA-kent (vagy olyan felhasznaloval, ami latja az APEX-sémát)
 --   sql sys/<jelszo>@<connect> as sysdba @scripts/create_lang_item.sql
 -- ============================================================================
-alter session set container = FREEPDB1;
+-- kontener: a csatlakozas altal meghatarozott PDB (helyi: FREEPDB1, MaxAPEX: XEPDB1)
 
 declare
   l_ws  number;
