@@ -29,7 +29,7 @@ page 10 (
                   -- appnal hibat dob), ezert a sessiont kozvetlenul toroljuk -
                   -- a visszairanyito JS a halott session-id-vel nyit ujat, ami
                   -- friss sessionkent az uj preferencia szerinti nyelven indul
-                  apex_session.delete_session(p_session_id => apex_session.get_session_id(p_app_id => 103));
+                  apex_session.delete_session(p_session_id => to_number(:APP_SESSION));
                 end;
                 ```
         }
