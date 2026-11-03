@@ -50,7 +50,7 @@ app KESFIG (
     globalization {
         primaryLanguage: hu
         translationMethod: textMessages
-        languageDerivedFrom: appPreference
+        languageDerivedFrom: browserPreference
     }
     progressiveWebApp {
         installable: true
