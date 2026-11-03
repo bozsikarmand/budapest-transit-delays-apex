@@ -73,7 +73,7 @@ aiAgent kfg-asszisztens (
                     from kfg_agg_route_hour a
                     join kfg_st_route r on r.route_id = a.route_id
                     where a.nap >= trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)) - 2
-                    group by r.route_short_name, a.nap
+                    group by r.route_short_name, a.route_id, a.nap
                 )
                 select json_arrayagg(
                          json_object('nap' value to_char(nap, 'yyyy-mm-dd'),
