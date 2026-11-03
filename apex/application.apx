@@ -3,7 +3,7 @@ app KESFIG (
     logo {
         type: imageAndText
         imageUrl: #APP_FILES#icons/app-icon-32.png
-        text: &APP_TITLE.
+        text: "&{KFG_APP_NAME}."
     }
     navigation {
         homeUrl: {
