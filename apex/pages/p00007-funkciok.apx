@@ -179,10 +179,10 @@ page 7 (
                   select apex_lang.message('PROMOVIDEO_AI_B_ROLL_LAL_ES_MAGYAR_NARRACIOV_'), apex_lang.message('KESZ_100_'),
                          apex_lang.message('REPRODUKALHATO_PIPELINE_A_REPOBAN_REPLICATE__') from dual
                   union all
-                  select apex_lang.message('NATIV_WEB_PUSH_VAPID_'), '○ tervben (0%)',
+                  select apex_lang.message('NATIV_WEB_PUSH_VAPID_'), '○ ' || apex_lang.message('KFG_LBL_PLANNED'),
                          apex_lang.message('AZ_NTFY_S_KULCSNELKULI_PUSH_EDDIG_IS_MUKODIK_') from dual
                   union all
-                  select apex_lang.message('OCI_E_MAIL_ERTESITES_'), '○ tervben (0%)',
+                  select apex_lang.message('OCI_E_MAIL_ERTESITES_'), '○ ' || apex_lang.message('KFG_LBL_PLANNED'),
                          apex_lang.message('ALWAYS_FREE_KERETBEN_TERVEZETT_BOVITES_AZ_NT_') from dual
                 ) x
                 order by 1

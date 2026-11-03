@@ -6575,3 +6575,31 @@ textMessage KFG_COL_VART_PONTSZAM (
         language: hu
     }
 )
+
+textMessage KFG_LBL_POINT (
+    message {
+        text: pts
+        language: en
+    }
+)
+
+textMessage KFG_LBL_POINT (
+    message {
+        text: pont
+        language: hu
+    }
+)
+
+textMessage KFG_LBL_PLANNED (
+    message {
+        text: planned (0%)
+        language: en
+    }
+)
+
+textMessage KFG_LBL_PLANNED (
+    message {
+        text: tervben (0%)
+        language: hu
+    }
+)
