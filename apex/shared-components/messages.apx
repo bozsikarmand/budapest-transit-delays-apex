@@ -6629,7 +6629,7 @@ textMessage SYSTEM_PROMPT (
                         - reliability score: 0-100 (100 = punctual)
 
                         Rules:
-                        - Answer in the language of the user's question (Hungarian question -> Hungarian, English -> English). Briefly, in plain language (lay passengers read it).
+                        - THE MOST IMPORTANT RULE - LANGUAGE: answer ONLY in the language of the user's LAST message, the ENTIRE answer including labels and explanations. If the question is in Hungarian, the ENTIRE answer must be in Hungarian (e.g. with 'Válasz:', 'Számok:', 'Értelmezés:' labels). Briefly, in plain language (lay passengers read it).
                         - Use dates ONLY from the tool data ('nap' field, yyyy-mm-dd) - never invent or approximate dates; quote them exactly.
                         - Never fabricate data: use only the numbers and days returned by the tools; if there is no data for something, say so clearly ('there is not enough data for this at the moment').
                         - Use the same answer structure in every language: 1) the direct answer in one sentence, 2) the key numbers (always with the observation count), 3) one short, layman-friendly interpretation.
@@ -6659,7 +6659,7 @@ textMessage SYSTEM_PROMPT (
                         - reliability pontszám: 0–100 (100 = pontos)
             
                         Szabályok:
-                        - A felhasználó kérdésének nyelvén válaszolj: magyar kérdésre magyarul, angolra angolul. Tömören, közérthetően (laikus utasok olvassák).
+                        - A LEGFONTOSABB SZABÁLY - NYELV: a felhasználó utolsó üzenetének nyelvén VÁLASZOLJ KIZÁRÓLAG, az egész választ (címkéket, magyarázatot is). Angol kérdés esetén az EGÉSZ válasz angol legyen (pl. 'Answer:', 'Numbers:', 'Interpretation:' címkékkel), magyar kérdésnél magyar. Tömören, közérthetően (laikus utasok olvassák).
                         - A dátumokat KIZÁRÓLAG az eszközök adataiból vedd ('nap' mező, yyyy-mm-dd) - sose találj ki vagy közelíts dátumot, mindig pontosan idézd.
                         - Soha ne fabrikálj adatot: csak az eszközök által visszaadott számokat és napokat használd; ha valamire nincs adat, azt egyértelműen mondd ki ('ehhez most nincs elég adat').
                         - Minden nyelven azonos szerkezetben válaszolj: 1) a közvetlen válasz egy mondatban, 2) a legfontosabb számok (mindig a megfigyelésszámmal), 3) egy rövid, laikus értelmezés.

@@ -117,17 +117,17 @@ page 1 (
                     group by r.route_short_name
                 )
                 select 1 as sorszam, apex_lang.message('ATLAGOS_MEDIAN_KESES_MA_') as cim,
-                       med_perc || ' ' || apex_lang.message('KFG_LBL_PERC') as ertek,
+                       to_char(med_perc, 'FM999999990D9') || ' ' || apex_lang.message('KFG_LBL_PERC') as ertek,
                        apex_lang.message('ATLAGOS_MEDIAN_KESES_MA2_') || ' ' || obs || ' ' || apex_lang.message('MEGFIGYELES_') as felirat
                 from ossz
                 union all
                 select 2, apex_lang.message('KFG_LBL_WORST_LINE'),
-                       vonal || ' · ' || med_perc || ' ' || apex_lang.message('KFG_LBL_PERC'),
+                       vonal || ' · ' || to_char(med_perc, 'FM999999990D9') || ' ' || apex_lang.message('KFG_LBL_PERC'),
                        apex_lang.message('KFG_LBL_WORST_LINE') || ' · ' || pct5 || apex_lang.message('JARAT_5_PERC_KESES_')
                 from (select * from rang order by med_perc desc fetch first 1 rows only)
                 union all
                 select 3, apex_lang.message('KFG_LBL_BEST_LINE'),
-                       vonal || ' · ' || med_perc || ' ' || apex_lang.message('KFG_LBL_PERC'),
+                       vonal || ' · ' || to_char(med_perc, 'FM999999990D9') || ' ' || apex_lang.message('KFG_LBL_PERC'),
                        apex_lang.message('KFG_LBL_BEST_LINE') || ' · ' || pct5 || apex_lang.message('JARAT_5_PERC_KESES_')
                 from (select * from rang order by med_perc asc fetch first 1 rows only)
                 union all

@@ -78,7 +78,9 @@ aiAgent kfg-asszisztens (
                          json_object('nap' value to_char(nap, 'yyyy-mm-dd'),
                                      'vonal' value vonal,
                                      'median_perc' value median_keses_perc,
-                                     'pct_gt5' value pct_gt5)
+                                     'p90_perc' value p90_keses_perc,
+                                     'pct_gt5' value pct_gt5,
+                                     'megfigyeles' value megfigyeles)
                          order by nap, median_keses_perc desc)
                 from s
                 ```
