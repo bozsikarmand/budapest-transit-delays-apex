@@ -20,6 +20,7 @@ cd "$(dirname "$0")/.."
 TARGET="${1:?hasznalat: build_app_variant.sh <oci|local> [cel]}"
 BUILD_DIR="${2:-build/apex-${TARGET}}"
 
+mkdir -p "$(dirname "${BUILD_DIR}")"
 rm -rf "${BUILD_DIR}"
 cp -r apex "${BUILD_DIR}"
 # Megjegyzes: az import a credential shellt is ujrahozza es TORLI a tarolt

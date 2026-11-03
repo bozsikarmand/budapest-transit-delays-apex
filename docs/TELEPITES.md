@@ -2,26 +2,34 @@
 
 Itt leírom lépésről lépésre, hogyan lehet a repómat egy **teljesen új gépre**
 feltelepíteni – ezt a sorrendet magam is végigfuttattam tiszta sémán
-(0 hiba, 64/64 teszt). A gyűjtő és az app ugyanazon az Oracle 26ai + APEX
+(0 hiba, 65/65 teszt). A gyűjtő és az app ugyanazon az Oracle 26ai + APEX
 környezeten fut (nincs külön szerver).
+
+## 0. Előfeltételek
+
+- **Docker** (vagy Podman) a compose alparanccsal
+- **Java 21+** és **SQLcl** – a `scripts/install.sh` és az app-import `sql`
+  parancsot használ. Ha nincs telepítve: Temurin JDK 21 + a legújabb SQLcl
+  (az Oracle oldaláról), a `bin` a PATH-ba.
+- `unzip`, `curl`, `git`
 
 ## 1. Környezet: Oracle 26ai + APEX 26.2 (helyi konténer)
 
 A legegyszerűbb az [UC Local APEX Dev](https://github.com/United-Codes/uc-local-apex-dev)
-projekt (podman/docker-compose, ingyenes): felhúzza az Oracle 26ai Free-t
+projekt (docker/podman-compose, ingyenes; a repójában `./install.sh`, 20–40 perc): felhúzza az Oracle 26ai Free-t
 (1521) és az ORDS-ot (8181), APEX 26.2-vel.
 
 Ha saját konténert indítasz (a mi mintánk):
 
 ```bash
-podman volume create oradata-26ai
-podman network create kfg-test   # tetszőleges név
-podman run -d --name local-26ai --network kfg-test \
+docker volume create oradata-26ai
+docker network create kfg-test   # tetszőleges név
+docker run -d --name local-26ai --network kfg-test \
   -p 127.0.0.1:1522:1521 -v oradata-26ai:/opt/oracle/oradata:Z \
   -e ORACLE_PWD='<erős jelszó>' -e DBSERVICENAME=FREEPDB1 \
   -e DBHOST=local-26ai-test container-registry.oracle.com/database/free:23.26.3.0
 # első boot: percek (DB + APEX települ)
-podman exec -it local-26ai bash -lc 'sqlplus / as sysdba'   # SYS belépés
+docker exec -it local-26ai bash -lc 'sqlplus / as sysdba'   # SYS belépés
 ```
 
 > A konténer belsejében a `bash -lc` kell az oraenv miatt (simán
@@ -56,7 +64,7 @@ cp .env.example .env        # BKK_API_KEY (+ GROQ_API_KEY, REPLICATE opcionális
 ## 4. Hálózati ACL (SYS-sel, egyszer)
 
 ```bash
-podman exec <db-konténer> sqlplus -s / as sysdba @scripts/grant_network.sql KFG
+docker exec <db-konténer> sqlplus -s / as sysdba @scripts/grant_network.sql KFG
 ```
 
 ## 5. Kulcsok
@@ -79,6 +87,13 @@ EOF
 ./scripts/set_groq_credential.sh <kapcsolat>  # KÖTELEZŐ az import után!
 ```
 
+**AI-eszköz (kézi lépés):** az AI-asszisztens SQL-eszközét (`keses_adatok`) az
+apexlang nem támogatja – az app-import után egyszer, kézzel kell felvenni az
+APEX Builderben az `apex/shared-components/ai-agents/keses-adatok-tool.sql`
+fájl elején lévő lépésenkénti útmutató szerint (AI Agents → KFG asszisztens →
+Tools → Create). Enélkül az asszisztens „An unexpected error"-ral elszáll.
+A többi eszköz (követés, hiányzó járatok, időjárás) az app-importtal jön.
+
 > **Fontos:** az app-import a Groq-credential shellt újrahozza és **törli a
 > tárolt kulcsot** – ezért `set_groq_credential.sh` minden import után kell
 > (az APEX UI-ban is megteheted: Credentials → „KFG Groq API kulcs" →
@@ -91,7 +106,7 @@ EOF
 ```
 
 ```bash
-./scripts/run_tests.sh         # 64 teszt
+./scripts/run_tests.sh         # 65 teszt
 ```
 
 ## 8. Ellenőrzés
@@ -101,9 +116,17 @@ EOF
   a „Lyukak" táblának üresnek kell maradnia.
 - OCI-s (APEX 26.1.x) célra mindig a `build/apex-oci` variánst importáld.
 
-Ismert környezeti sajátosságok (OCI Always Free, 0,2 ECPU): a statikus
-GTFS-betöltés a perces jobokkal deadlockolhat – retry-val kezelt, nagy
-betöltéshez lásd `scripts/adb_stop_times_load.sql`. Részletek: MODSZERTAN.md.
+**Első statikus GTFS:** a `kfg_st_*` táblák a telepítéskor üresek, a napi
+job (03:40) tölti őket. Ha nem akarsz várni: `begin
+kfg_fetch.run_static_fetch; end;` – a javított betöltő (BYTE-biztos chunk +
+O(n) scan) perc alatt lefut. A korábbi „óra katik akadozás / ORA-06502 a
+16%-nál" hibák root cause-sal javítva: `db/packages/kfg_gtfs_static.pkb`
+(chunk 7000 karakter, mert az UTF-8 multibyte átlépheti a varchar2(32767)
+bájtkorlátját) és `scripts/adb_stop_times_load.sql`. Részletek: MODSZERTAN.md.
+
+Ismert környezeti sajátosság (OCI Always Free, 0,2 ECPU): a napi statikus
+betöltés közben a perces gyűjtő lefojtva mehet (a ~460 MB-os feldolgozás a
+kis CPU-n percek) – érdemes éjszakára hagyni.
 
 ## 9. Nyelvváltó alkalmazás-item (MINDEN app-import után kötelező!)
 
