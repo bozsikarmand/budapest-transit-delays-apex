@@ -115,6 +115,15 @@ create or replace package body kfg_metrics as
     where payload is not null
       and fetched_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '3' hour;
 
+    -- 2026-11-03 (MaxAPEX 12 GB limit-tullenes utan): a nyers sorok TELJES
+    -- torlese 30 ora utan. A feldolgozott adat a kfg_rt_* tablakban marad
+    -- (TU/VP 48h, STU 26h), az ujraparse-hoz a nyers 3 ora eleg - a tovabbi
+    -- megorzes csak not (a BasicFile LOB a nullazott helyet nem adja vissza,
+    -- igy 2-3 GB/nap allando novekedes volt). SecureFile LOB mellett is igy
+    -- marad, mert a file-meret igy apad es ujrahasznalodik.
+    delete from kfg_rt_raw
+    where fetched_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '30' hour;
+
     delete from kfg_rt_raw
     where fetched_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '7' day
       and parse_status in ('DUPLICATE','ERROR');
