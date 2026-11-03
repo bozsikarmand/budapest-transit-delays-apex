@@ -59,6 +59,21 @@ create or replace package body kfg_test_metrics as
     kfg_test.assert_eq('score: vart 52.5', 52.5,
                        kfg_metrics.reliability_score(c_route, l_bp));
 
+    -- a reliability inline keplet (AI-eszkoz, kezdolap) szinkronban a fuggvennyel:
+    -- ha a definiciot valahol atirok, a teszt elkapja az elterest
+    declare
+      l_fn number;
+      l_inline number;
+    begin
+      l_fn := kfg_metrics.reliability_score(c_route, l_bp);
+      select round(100 - least(avg(avg_dep_delay), 600) / 600 * 50
+                        - avg(pct_dep_gt5) / 100 * 50, 1)
+        into l_inline
+        from kfg_agg_route_hour
+        where route_id = c_route and nap = l_bp;
+      kfg_test.assert_eq('reliability: inline keplet = fuggveny', l_fn, l_inline);
+    end;
+
     -- takaritas
     delete from kfg_agg_route_hour where route_id = c_route;
     delete from kfg_rt_stop_time_update where raw_id = l_raw;
