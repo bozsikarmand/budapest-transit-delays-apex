@@ -105,18 +105,21 @@ Ismert környezeti sajátosságok (OCI Always Free, 0,2 ECPU): a statikus
 GTFS-betöltés a perces jobokkal deadlockolhat – retry-val kezelt, nagy
 betöltéshez lásd `scripts/adb_stop_times_load.sql`. Részletek: MODSZERTAN.md.
 
-## 9. Nyelvváltó alkalmazás-item (kézi lépés – az apexlang még nem támogatja)
+## 9. Nyelvváltó alkalmazás-item (MINDEN app-import után kötelező!)
 
 A nyelvváltó (fejléc: Nyelv → Magyar/English) az APEX beépített
 `FSP_LANGUAGE_PREFERENCE` alkalmazás-itemjét használja. Az apexlang import
-jelenleg nem hozza létre ezt a komponenst, ezért **egyszer, kézzel**:
+(NÉMELY VERZIÓ ESETÉN az APEX saját exportja sem) nem tartalmazza az
+alkalmazás-itemeket, és az import **lecseréli az egész app-definíciót** –
+így a kézzel létrehozott item minden importnál törlődik.
 
-1. App Builder → az app → **Shared Components → Application Items → Create**
-2. Name: `FSP_LANGUAGE_PREFERENCE`
-3. Scope: Application, Session State Protection: **Unrestricted**, minden más alapértelmezett
-4. Create
+**Ezért minden `apex import` után le kell futtatni:**
 
-Item nélkül az alkalmazás a primary nyelven (magyar) indul, és a váltás
-nem marad meg – ezért ez a lépés a kétnyelvű működéshez kötelező.
-(Előcedens: az AI-eszköz (`keses_adatok`) is kézi felvétel, lásd
-`apex/shared-components/ai-agents/keses-adatok-tool.sql`.)
+```bash
+sql sys/<jelszo>@<connect> as sysdba @scripts/create_lang_item.sql
+```
+
+A script idempotens (törli és újra létrehozza az itemet az APEX séma
+`WWV_FLOW_ITEMS` táblájában), és azonnal érvényes – az ORDS újraindítása
+nem kell. (Előcedens: az AI-eszköz (`keses_adatok`) sem megy az apexlangon
+keresztül, lásd `apex/shared-components/ai-agents/keses-adatok-tool.sql`.)
