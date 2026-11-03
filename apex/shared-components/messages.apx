@@ -6603,3 +6603,45 @@ textMessage KFG_LBL_PLANNED (
         language: hu
     }
 )
+
+textMessage PLUG_SOURCE_10 (
+    message {
+        text: We don’t measure reliability by simply “how many minutes of delay” but with <b>median + 90th percentile departure delay</b> and the <b>share of delays over 5 minutes</b> – so a single stuck vehicle doesn’t distort the picture of the whole line. On frequent lines (4-6) the <b>headway irregularity</b> of vehicles matters instead of schedule delay, because passengers just board the first vehicle – the extra waiting comes from the variance of headways. The full definition is in MODSZERTAN.md.
+        language: en
+    }
+)
+
+textMessage PLUG_SOURCE_10 (
+    message {
+        text: A megbízhatóságot nem egyszerűen „hány perc a késés"-sel mérjük, hanem <b>medián + 90. percentilis indulási késéssel</b> és az <b>5 percnél nagyobb késések arányával</b> - így egy-egy elakadt jármű nem torzítja el az egész vonal képét. Sűrű vonalon (4-6) a menetrendi késés helyett a <b>járművek követési szabálytalansága</b> számít, mert az utas úgyis felszáll az elsőre - a plusz várakozás a követés szórásából adódik. A teljes definíció a MODSZERTAN.md-ben olvasható.
+        language: hu
+    }
+)
+
+textMessage TITLE_10 (
+    message {
+        text: Comparison between days
+        language: en
+    }
+)
+
+textMessage TITLE_10 (
+    message {
+        text: Napok közötti összehasonlítás
+        language: hu
+    }
+)
+
+textMessage KFG_LBL_GROQ (
+    message {
+        text: Groq (AI assistant)
+        language: en
+    }
+)
+
+textMessage KFG_LBL_GROQ (
+    message {
+        text: Groq (AI-asszisztens)
+        language: hu
+    }
+)

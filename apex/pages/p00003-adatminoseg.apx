@@ -55,7 +55,7 @@ page 3 (
                        || ' · ' || p.latency || ' ms'
                 from (
                   select case service when 'GROQ' then 3 when 'NTFY' then 4 else 5 end as sorszam,
-                         case service when 'GROQ' then 'Groq (AI-asszisztens)'
+                         case service when 'GROQ' then apex_lang.message('KFG_LBL_GROQ')
                                       when 'NTFY' then apex_lang.message('NTFY_SH_PUSH_ERTESITES_')
                                       else apex_lang.message('OPEN_METEO_IDOJARAS_') end as cim,
                          sum(case when ok_flag = 1 then 1 else 0 end) as ok_n,
