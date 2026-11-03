@@ -63,28 +63,22 @@ aiAgent kfg-asszisztens (
             sqlQuery:
                 ```sql
                 with s as (
-                    select r.route_short_name as vonal,
-                           count(distinct a.nap) as napok,
-                           round(avg(a.median_dep_delay)/60, 1) as median_keses_perc,
-                           round(avg(a.p90_dep_delay)/60, 1) as p90_keses_perc,
-                           round(avg(a.pct_dep_gt5), 1) as pct_gt5,
-                           sum(a.obs_count) as megfigyeles,
+                    select r2.route_short_name as v,
+                           to_char(a.nap, 'yyyy-mm-dd') as nap,
+                           round(avg(a.median_dep_delay)/60, 1) as m,
+                           round(avg(a.pct_dep_gt5), 1) as g,
+                           sum(a.obs_count) as o,
                            round(100 - least(avg(a.avg_dep_delay), 600) / 600 * 50
-                                 - avg(a.pct_dep_gt5) / 100 * 50, 1) as reliability
+                                 - avg(a.pct_dep_gt5) / 100 * 50, 1) as r
                     from kfg_agg_route_hour a
-                    join kfg_st_route r on r.route_id = a.route_id
+                    join kfg_st_route r2 on r2.route_id = a.route_id
                     where a.nap >= trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)) - 2
-                    group by r.route_short_name, a.route_id
+                    group by r2.route_short_name, a.route_id, a.nap
                 )
                 select json_arrayagg(
-                         json_object('vonal' value vonal,
-                                     'napok' value napok,
-                                     'median_perc' value median_keses_perc,
-                                     'p90_perc' value p90_keses_perc,
-                                     'pct_gt5' value pct_gt5,
-                                     'megfigyeles' value megfigyeles,
-                                     'reliability' value reliability)
-                         order by reliability desc nulls last)
+                         json_object('v' value v, 'nap' value nap, 'm' value m,
+                                     'g' value g, 'o' value o, 'r' value r)
+                         order by nap, r desc nulls last)
                 from s
                 ```
         }

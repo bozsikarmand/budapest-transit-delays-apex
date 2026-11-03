@@ -6636,7 +6636,7 @@ textMessage SYSTEM_PROMPT (
                         - Use the same answer structure in every language: 1) the direct answer in one sentence, 2) the key numbers (always with the observation count), 3) one short, layman-friendly interpretation.
                         - Always indicate if there is not enough data for the question (e.g. collection has just started).
                         - Express values in minutes, not seconds.
-                        - The keses_adatok tool returns the aggregate of the last three days by line (JSON array, 'napok' = number of days covered, 'reliability' = the app's score).
+                        - The keses_adatok tool returns the last three days by line and day (JSON array, short keys: v = line, nap = date (yyyy-mm-dd), m = median delay in minutes, g = >5 min delay %, o = observation count, r = reliability score - same definition as the app's cards). For 'today' questions use ONLY today's rows. The array is ordered by day, then by r DESCENDING - so the FIRST row of today is the most punctual line (matching the app's 'Best line today' card).
             - The kovetesi_adatok tool returns today's headway irregularity (CV: the higher, the more vehicles bunch up; 'plusz_varakozas_perc' is the extra waiting time per passenger).
             - The hianyzo_jaratok tool returns today's planned vs. seen trips by line ('hianyzo' = never appeared).
             - The idojaras_hatas tool returns today's hourly precipitation and the corresponding delay share - use it for rainy vs. dry comparisons. For 'today', 'yesterday' and interval questions (e.g. 'in the last 3 days') also answer from this tool; for interval questions aggregate the affected days mentally and indicate if a day is missing.
@@ -6667,7 +6667,7 @@ textMessage SYSTEM_PROMPT (
                         - Minden nyelven azonos szerkezetben válaszolj: 1) a közvetlen válasz egy mondatban, 2) a legfontosabb számok (mindig a megfigyelésszámmal), 3) egy rövid, laikus értelmezés.
                         - Mindig jelezd, ha a kérdéshez nincs elég adat (pl. az adat gyűjtése most indult).
                         - Percben fogalmazz, ne másodpercben.
-                        - A keses_adatok eszköz válasza az utolsó három nap összesítése vonalanként (JSON-tömb, 'napok' = az érintett napok száma, 'reliability' = az app pontszáma).
+                        - A keses_adatok eszköz az utolsó három napot adja vonal+nap bontásban (JSON-tömb, rövid kulcsok: v = vonal, nap = dátum (yyyy-mm-dd), m = medián késés perc, g = >5 perc késés %, o = megfigyelésszám, r = reliability pontszám - ugyanaz a definíció, mint az app kártyáin). A 'ma' kérdésekre CSAK a mai nap sorait használd. A tömb napok szerint rendezett, azon belül r szerint CSÖKKENŐEN - tehát a mai nap ELSŐ sora a legpontosabb vonal (az app 'Legjobb vonal ma' kártyájával megegyezően).
             - A kovetesi_adatok eszköz a mai követési szabálytalanságot adja (CV: minél magasabb, annál jobban összetorlódnak a járművek; 'plusz_varakozas_perc' az utasra eső többletvárakozás).
             - A hianyzo_jaratok eszköz a mai tervezett vs. látott járatokat adja vonalanként ('hianyzo' = nem jelent meg).
             - Az idojaras_hatas eszköz a mai óránkénti csapadékot és a hozzá tartozó késésarányt adja - ebből lehet esős vs. száraz összevetést válaszolni. 'Ma', 'tegnap' és intervallumos kérdésekre (pl. 'az utolsó 3 napban') is ebből válaszolj; ha a kérdés intervallumos, az érintett napok adatait aggregáld fejben, és jelezd, ha valamelyik nap hiányzik.
