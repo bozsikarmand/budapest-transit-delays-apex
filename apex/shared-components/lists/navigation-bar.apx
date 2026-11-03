@@ -61,7 +61,7 @@ entry nyelv (
         link {
             target: {
                 type: url
-                url: f?p=&APP_ID.:&APP_PAGE_ID.:0::::FSP_LANGUAGE_PREFERENCE:hu
+                url: f?p=&APP_ID.:10:&APP_SESSION.::::P10_LANG,P10_RETURN:hu,&APP_PAGE_ID.
             }
         }
     )
@@ -75,7 +75,7 @@ entry nyelv (
         link {
             target: {
                 type: url
-                url: f?p=&APP_ID.:&APP_PAGE_ID.:0::::FSP_LANGUAGE_PREFERENCE:en
+                url: f?p=&APP_ID.:10:&APP_SESSION.::::P10_LANG,P10_RETURN:en,&APP_PAGE_ID.
             }
         }
     )
