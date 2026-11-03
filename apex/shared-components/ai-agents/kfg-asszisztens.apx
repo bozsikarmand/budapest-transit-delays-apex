@@ -64,12 +64,13 @@ aiAgent kfg-asszisztens (
                 ```sql
                 with s as (
                     select a.nap as nap,
-                           a.route_id as route_id,
                            r.route_short_name as vonal,
                            round(avg(a.median_dep_delay)/60, 1) as median_keses_perc,
                            round(avg(a.p90_dep_delay)/60, 1) as p90_keses_perc,
                            round(avg(a.pct_dep_gt5), 1) as pct_gt5,
-                           sum(a.obs_count) as megfigyeles
+                           sum(a.obs_count) as megfigyeles,
+                           round(100 - least(avg(a.avg_dep_delay), 600) / 600 * 50
+                                 - avg(a.pct_dep_gt5) / 100 * 50, 1) as reliability
                     from kfg_agg_route_hour a
                     join kfg_st_route r on r.route_id = a.route_id
                     where a.nap >= trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)) - 2
@@ -82,7 +83,7 @@ aiAgent kfg-asszisztens (
                                      'p90_perc' value p90_keses_perc,
                                      'pct_gt5' value pct_gt5,
                                      'megfigyeles' value megfigyeles,
-                                     'reliability' value kfg_metrics.reliability_score(route_id, nap))
+                                     'reliability' value reliability)
                          order by nap, median_keses_perc desc)
                 from s
                 ```
