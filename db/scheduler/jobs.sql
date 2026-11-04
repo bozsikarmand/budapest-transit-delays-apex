@@ -54,7 +54,8 @@ exception when others then
 end;
 /
 
--- Orankenti aggregacio
+-- Orankenti aggregacio (inkrementalis: a nehez builderek csak az utolso 2 orat
+-- epitik ujra; a teljes napi ujraepitest az ejszakai KFG_BUILD_FULL vegzi)
 begin
   dbms_scheduler.create_job(
     job_name        => 'KFG_BUILD_METRICS',
@@ -64,7 +65,25 @@ begin
     repeat_interval => 'freq=hourly; byminute=7',
     enabled         => false,
     auto_drop       => false,
-    comments        => 'Kesesfigyelo: orankenti aggregalt mutatok');
+    comments        => 'Kesesfigyelo: orankenti aggregalt mutatok (inkrementalis)');
+exception when others then
+  if sqlcode != -27477 then raise; end if;
+end;
+/
+
+-- Ejszakai TELJES napi ujraepites: az orankenti inkrementalis futasok mellett
+-- biztositek, hogy a lezart orak aggregatumai is pontosak (a 26 oras STU-retencio
+-- meg fedezi a teljes budapesti szolgaltatasi napot)
+begin
+  dbms_scheduler.create_job(
+    job_name        => 'KFG_BUILD_FULL',
+    job_type        => 'PLSQL_BLOCK',
+    job_action      => 'begin kfg_metrics.build_all(p_full => true); end;',
+    start_date      => cast(systimestamp at time zone 'Europe/Budapest' as timestamp),
+    repeat_interval => 'freq=daily; byhour=3; byminute=30',
+    enabled         => false,
+    auto_drop       => false,
+    comments        => 'Kesesfigyelo: ejszakai teljes napi aggregacio-ujraepites');
 exception when others then
   if sqlcode != -27477 then raise; end if;
 end;

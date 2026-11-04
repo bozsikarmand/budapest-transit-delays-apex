@@ -12,14 +12,42 @@ create or replace package body kfg_metrics as
   end set_serial_session;
 
   -- --------------------------------------------------------------------------
-  -- Vonali pontosság óránként (töröl + újraépít; így hibás futás után
-  -- biztonsággal újrafuttatható)
+  -- Kozos segitok az inkrementalis (orankenti) uzemmodhoz: a mai nap azon
+  -- orai/slotjai, amelyeket ujra kell epiteni. A regi orak megfigyelesei
+  -- valtozatlanok (a dep-delay obs es a legkorabbi STOPPED_AT-perc utolag nem
+  -- modosul), igy eleg a jelenlegi + az elozo ora. p_hours = null: teljes nap.
   -- --------------------------------------------------------------------------
-  procedure build_route_hourly(p_day in date default null) is
+  function cut_ora(p_hours in number) return integer is
+  begin
+    if p_hours is null then
+      return null;
+    end if;
+    return greatest(to_number(to_char(systimestamp at time zone 'Europe/Budapest', 'hh24')) - p_hours + 1, 0);
+  end cut_ora;
+
+  function cut_slot(p_hours in number) return date is
+  begin
+    if p_hours is null then
+      return null;
+    end if;
+    -- a kfg_agg_headway.slot UTC-alapu (trunc(erkezett,'hh24')+...), ezert az
+    -- also korlatot is UTC-ben szamoljuk
+    return trunc(sys_extract_utc(systimestamp), 'hh24') - (p_hours - 1) / 24;
+  end cut_slot;
+
+  -- --------------------------------------------------------------------------
+  -- Vonali pontosság óránként (töröl + újraépít; így hibás futás után
+  -- biztonsággal újrafuttatható). p_hours: csak az utolsó p_hours óra.
+  -- --------------------------------------------------------------------------
+  procedure build_route_hourly(p_day in date default null, p_hours in number default null) is
+    l_day date := coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)));
+    l_cut integer;
   begin
     set_serial_session;
+    l_cut := case when p_day is not null then null else cut_ora(p_hours) end;
     delete from kfg_agg_route_hour
-    where nap = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)));
+    where nap = l_day
+      and (l_cut is null or ora >= l_cut);
 
     insert into kfg_agg_route_hour (
       route_id, nap, ora, obs_count, tu_count,
@@ -41,7 +69,8 @@ create or replace package body kfg_metrics as
       avg(d.keses_mp),
       avg(case when d.keses_mp > 300 then 100 else 0 end)
     from kfg_vw_dep_delay_obs d
-    where d.nap = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)))
+    where d.nap = l_day
+      and (l_cut is null or d.ora >= l_cut)
       and d.route_id in (select route_id from kfg_chosen_route)
     group by d.route_id, d.nap, d.ora;
     commit;
@@ -135,11 +164,15 @@ create or replace package body kfg_metrics as
   -- Esemeny: jarmu elso STOPPED_AT perce egy megalloban (iranyonkent).
   -- Headway: egymast koveto erkezesek idokulonbsege ugyanazon a megallon.
   -- --------------------------------------------------------------------------
-  procedure build_headway(p_day in date default null) is
+  procedure build_headway(p_day in date default null, p_hours in number default null) is
+    l_day date := coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)));
+    l_cut date;
   begin
     set_serial_session;
+    l_cut := case when p_day is not null then null else cut_slot(p_hours) end;
     delete from kfg_agg_headway
-    where nap = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)));
+    where nap = l_day
+      and (l_cut is null or slot >= l_cut);
 
     insert into kfg_agg_headway (
       route_id, nap, slot, direction_id,
@@ -150,7 +183,7 @@ create or replace package body kfg_metrics as
       where route_id in (select route_id from kfg_chosen_route)
         and current_status = 1
         and stop_id is not null
-        and trunc(cast(from_tz(observed_at, 'UTC') at time zone 'Europe/Budapest' as date)) = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)))
+        and trunc(cast(from_tz(observed_at, 'UTC') at time zone 'Europe/Budapest' as date)) = l_day
     ),
     elsofuttatas as (
       -- csak az elso STOPPED_AT perc egy (jarmu, megallo) parhoz
@@ -195,6 +228,7 @@ create or replace package body kfg_metrics as
            count(*)
     from headway_sorok
     where headway_s between 60 and 1800   -- 1-30 perc kozotti kovetes ertelmes
+      and (l_cut is null or trunc(erkezett, 'hh24') + floor(to_number(to_char(erkezett, 'mi')) / 15) / 96 >= l_cut)
     group by route_id, coalesce(direction_id, -1), trunc(cast(from_tz(erkezett, 'UTC') at time zone 'Europe/Budapest' as date)),
              trunc(erkezett, 'hh24') + floor(to_number(to_char(erkezett, 'mi')) / 15) / 96;
     commit;
@@ -205,11 +239,15 @@ create or replace package body kfg_metrics as
   -- A statikus menetrendbol: a szolgaltatasi napon uzemelo jaratok elso
   -- indulasanak oraja; az RT-bol: megfigyelt kulonbozo jaratok szama orankent.
   -- --------------------------------------------------------------------------
-  procedure build_missing_trips(p_day in date default null) is
+  procedure build_missing_trips(p_day in date default null, p_hours in number default null) is
+    l_day date := coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)));
+    l_cut integer;
   begin
     set_serial_session;
+    l_cut := case when p_day is not null then null else cut_ora(p_hours) end;
     delete from kfg_agg_missing
-    where nap = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)));
+    where nap = l_day
+      and (l_cut is null or ora >= l_cut);
 
     insert into kfg_agg_missing (
       route_id, nap, ora, scheduled_trips, observed_trips, missing_trips, obs_count)
@@ -258,7 +296,8 @@ create or replace package body kfg_metrics as
            nvl(m.sor_db, 0)
     from tervezett t
     full outer join megfigyelt m
-      on m.route_id = t.route_id and m.nap = t.nap and m.ora = t.ora;
+      on m.route_id = t.route_id and m.nap = t.nap and m.ora = t.ora
+    where l_cut is null or coalesce(t.ora, m.ora) >= l_cut;
     commit;
   end build_missing_trips;
 
@@ -320,11 +359,15 @@ create or replace package body kfg_metrics as
   -- Becsles: az adott trip+stop legfrissebb TU-becslese, amely az esemeny
   -- elott legalabb 5 perccel keszult (osinte elorejelzes).
   -- --------------------------------------------------------------------------
-  procedure build_forecast(p_day in date default null) is
+  procedure build_forecast(p_day in date default null, p_hours in number default null) is
+    l_day date := coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)));
+    l_cut integer;
   begin
     set_serial_session;
+    l_cut := case when p_day is not null then null else cut_ora(p_hours) end;
     delete from kfg_agg_forecast
-    where nap = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)));
+    where nap = l_day
+      and (l_cut is null or ora >= l_cut);
 
     insert into kfg_agg_forecast (
       route_id, nap, ora, med_abs_err_s, avg_abs_err_s, within_1min_pct, obs_count)
@@ -359,6 +402,7 @@ create or replace package body kfg_metrics as
     from parok
     where becsult_epoch is not null
       and abs(tenyleges_epoch - becsult_epoch) <= 1800   -- 30 percnél nagyobb eltolas mar hibas parositas
+      and (l_cut is null or to_number(to_char(from_tz(tenyleges, 'UTC') at time zone 'Europe/Budapest', 'hh24')) >= l_cut)
     group by route_id, trunc(cast(from_tz(tenyleges, 'UTC') at time zone 'Europe/Budapest' as date)),
              to_number(to_char(from_tz(tenyleges, 'UTC') at time zone 'Europe/Budapest', 'hh24'));
     commit;
@@ -558,19 +602,26 @@ create or replace package body kfg_metrics as
       null;
   end build_digest;
 
-  procedure build_all is
+  procedure build_all(p_full in boolean default false) is
     l_dummy varchar2(100);
+    -- Orankenti inkrementalis uzemmod: a nehez builderek csak az utolso 2 orat
+    -- epitik ujra (a regi orak obs-ai valtozatlanok). Igy a futasido (es a redo/
+    -- archivum-termesles) O(2 ora) marad az O(egesz nap) helyett - a reggeli
+    -- csucsban a korabbi 20+ perces futas igy ~2-3 perc. A teljes napi pontossagot
+    -- az ejszakai KFG_BUILD_FULL job (03:30 BP) adja vissza.
+    l_hours number;
   begin
     set_serial_session;
     -- atfedes-vedelem: ha az elozo orai futas meg tart, kihagyjuk
     select value into l_dummy from kfg_config where key = 'LOCK_BUILD' for update skip locked;
-    build_route_hourly;
-    build_headway;
+    l_hours := case when p_full then null else 2 end;
+    build_route_hourly(p_hours => l_hours);
+    build_headway(p_hours => l_hours);
     build_trip_map;
-    build_missing_trips;
+    build_missing_trips(p_hours => l_hours);
     build_stop_day;
     build_route_day;
-    build_forecast;
+    build_forecast(p_hours => l_hours);
     build_alerts;
     -- 2026-10-19: a build_prediction eddig nem volt utemezve (a kfg_pred_next
     -- ures maradt, az Elemzes-oldal elorejelzese nem toltodott) - bekotve
