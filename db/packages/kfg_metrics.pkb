@@ -115,23 +115,36 @@ create or replace package body kfg_metrics as
   -- percen belul megtortenik, igy 3 ora boven eleg hibakeresesre is.
   -- --------------------------------------------------------------------------
   procedure purge_old_data is
+    -- Nagy torlesek batch-elve (50e sor / tranzakcio): az egyben torles a
+    -- kis undo-tarral rendelkezo kornyezetekben ORA-30036-ot dob (OCI ADB
+    -- free -n esett el igy 2026-11-04). A batch-commits miatt a retencio
+    -- nem atomi, de idempotens - a kovetkezo futas befejezi.
+    procedure torol_batchokban(p_sql in varchar2) is
+    begin
+      loop
+        execute immediate p_sql || ' and rownum <= 50000';
+        exit when sql%rowcount = 0;
+        commit;
+      end loop;
+    end;
   begin
-    delete from kfg_rt_stop_time_update
-    where observed_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '26' hour;
+    torol_batchokban(q'[delete from kfg_rt_stop_time_update
+      where observed_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '26' hour]');
 
-    delete from kfg_rt_trip_update
-    where observed_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '48' hour;
+    torol_batchokban(q'[delete from kfg_rt_trip_update
+      where observed_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '48' hour]');
 
-    delete from kfg_rt_vehicle_position
-    where observed_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '48' hour;
+    torol_batchokban(q'[delete from kfg_rt_vehicle_position
+      where observed_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '48' hour]');
 
     delete from kfg_rt_alert_entity ae
     where exists (select 1 from kfg_rt_alert a
                   where a.alert_row_id = ae.alert_row_id
                     and a.observed_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '48' hour);
+    commit;
 
-    delete from kfg_rt_alert
-    where observed_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '48' hour;
+    torol_batchokban(q'[delete from kfg_rt_alert
+      where observed_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '48' hour]');
 
     -- DUPLICATE payload-ja sosem kell (a parse atugorja) - azonnal toroljuk
     update kfg_rt_raw
@@ -150,12 +163,12 @@ create or replace package body kfg_metrics as
     -- 48 orat elnek (FK a kfg_rt_raw-ra), a 30 oras szulo-torles ORA-02292-t
     -- dobott volna, ahogy a gyujtes 30 ora folott tart (a helyi tesztek is ezt
     -- mutattak). A metadata-sorok kicsik, a tarolas nem novekszik jelentosen.
-    delete from kfg_rt_raw
-    where fetched_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '49' hour;
+    torol_batchokban(q'[delete from kfg_rt_raw
+      where fetched_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '49' hour]');
 
-    delete from kfg_rt_raw
-    where fetched_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '7' day
-      and parse_status in ('DUPLICATE','ERROR');
+    torol_batchokban(q'[delete from kfg_rt_raw
+      where fetched_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '7' day
+        and parse_status in ('DUPLICATE','ERROR')]');
     commit;
   end purge_old_data;
 
