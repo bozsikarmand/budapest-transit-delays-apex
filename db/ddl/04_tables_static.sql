@@ -7,7 +7,8 @@
 -- Betoltesi napló: melyik GTFS zipbol mikor toltottunk (a zip maga a RAW-ban)
 create table kfg_gtfs_load (
   load_id       integer generated always as identity primary key,
-  raw_id        integer not null references kfg_rt_raw(raw_id),  -- a GTFS_ZIP nyers sor
+  raw_id        integer not null,  -- a GTFS_ZIP nyers sor (NINCS FK: a kfg_rt_raw
+                                   -- 49 ora utan torlodik, a naplo megmarad)
   loaded_at     timestamp default systimestamp not null,
   feed_version  varchar2(64),   -- feed_info.feed_version, ha van
   gtfs_version  varchar2(20),   -- GTFS verzio a zipben

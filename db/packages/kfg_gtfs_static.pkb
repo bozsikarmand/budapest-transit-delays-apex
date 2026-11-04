@@ -386,6 +386,14 @@ create or replace package body kfg_gtfs_static as
     load_stop_times_filtered(l_stimes);
     commit;
 
+    -- a tervezett-jaratszam aggregatum ujraepitese az uj menetrend alapjan
+    -- (az orankenti build_missing_trips a kfg_agg_scheduled-bol dolgozik)
+    begin
+      kfg_metrics.build_scheduled;
+    exception when others then
+      null;  -- nem kritikus: az ejszakai teljes build ugyis megcsinalja
+    end;
+
     select count(*) into l_n_routes from kfg_st_route;
     select count(*) into l_n_trips  from kfg_st_trip;
     select count(*) into l_n_stops  from kfg_st_stop;

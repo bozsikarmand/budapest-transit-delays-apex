@@ -48,6 +48,12 @@ create or replace package kfg_metrics as
   -- RT trip -> statikus GTFS trip parositas (route + irany + indulasi ido)
   procedure build_trip_map;
 
+  -- Tervezett jaratszam (vonal+ora) a statikus GTFS-bol: NAPONTA egyszer
+  -- (teljes build / statikus frissites utan). Az orankenti build_missing_trips
+  -- ebbol a tablabol dolgozik - az orankenti statikus ujraszamolas a
+  -- szabalyozott (0,2 ECPU) kornyezetben 20-40 perc volt.
+  procedure build_scheduled(p_day in date default null);
+
   -- Napi osszefoglalo: a tegnapi (vagy p_day) nap elemzese a kfg_daily_digest
   -- tablaba + ntfy push. A KFG_DIGEST job hivja reggelente.
   procedure build_digest(p_day in date default null);

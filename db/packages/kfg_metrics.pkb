@@ -145,13 +145,13 @@ create or replace package body kfg_metrics as
       and fetched_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '3' hour;
 
     -- 2026-11-03 (MaxAPEX 12 GB limit-tullenes utan): a nyers sorok TELJES
-    -- torlese 30 ora utan. A feldolgozott adat a kfg_rt_* tablakban marad
-    -- (TU/VP 48h, STU 26h), az ujraparse-hoz a nyers 3 ora eleg - a tovabbi
-    -- megorzes csak not (a BasicFile LOB a nullazott helyet nem adja vissza,
-    -- igy 2-3 GB/nap allando novekedes volt). SecureFile LOB mellett is igy
-    -- marad, mert a file-meret igy apad es ujrahasznalodik.
+    -- torlese. A payload mar 3 ora utan null (a fenti update), itt a metadata
+    -- megy. 2026-11-04: 30 orarol 49 orara emelve - a TU/VP/ALERT child-sorok
+    -- 48 orat elnek (FK a kfg_rt_raw-ra), a 30 oras szulo-torles ORA-02292-t
+    -- dobott volna, ahogy a gyujtes 30 ora folott tart (a helyi tesztek is ezt
+    -- mutattak). A metadata-sorok kicsik, a tarolas nem novekszik jelentosen.
     delete from kfg_rt_raw
-    where fetched_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '30' hour;
+    where fetched_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '49' hour;
 
     delete from kfg_rt_raw
     where fetched_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '7' day
@@ -235,9 +235,46 @@ create or replace package body kfg_metrics as
   end build_headway;
 
   -- --------------------------------------------------------------------------
-  -- Tervezett vs. megfigyelt jaratok (vonal+ora szinten)
-  -- A statikus menetrendbol: a szolgaltatasi napon uzemelo jaratok elso
-  -- indulasanak oraja; az RT-bol: megfigyelt kulonbozo jaratok szama orankent.
+  -- Tervezett jaratszam (vonal+ora) a statikus GTFS-bol: NAPONTA egyszer kell
+  -- (teljes build / statikus menetrend-frissites utan). Kulon valt, mert a
+  -- statikus osszevetes (~236e trip x ~700e stop_time sor) orankenti
+  -- ujraszamolasa a build_missing_trips 20-40 perces futasanak fo oka volt a
+  -- szabalyozott (0,2 ECPU) MaxAPEX kornyezetben.
+  -- --------------------------------------------------------------------------
+  procedure build_scheduled(p_day in date default null) is
+    l_day date := coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)));
+  begin
+    set_serial_session;
+    delete from kfg_agg_scheduled where nap = l_day;
+
+    insert into kfg_agg_scheduled (route_id, nap, ora, scheduled_trips)
+    with tervezett as (
+      select route_id, nap, ora, count(*) as scheduled_trips
+      from (
+        select t.route_id, n.nap,
+               floor(min(st.departure_secs) / 3600) as ora
+        from kfg_st_trip t
+        join (select l_day as nap from dual) n
+          on exists (select 1 from kfg_st_calendar_dates cd
+                     where cd.service_id = t.service_id
+                       and cd.date_str = to_char(n.nap, 'YYYYMMDD')
+                       and cd.exception_type = 1)
+        join kfg_st_stop_time st
+          on st.trip_id = t.trip_id and st.stop_sequence = 1
+        where t.route_id in (select route_id from kfg_chosen_route)
+        group by t.trip_id, t.route_id, n.nap
+      )
+      group by route_id, nap, ora
+    )
+    select route_id, nap, ora, scheduled_trips from tervezett;
+    commit;
+  end build_scheduled;
+
+  -- --------------------------------------------------------------------------
+  -- Tervezett vs. megfigyelt jaratok (vonal+ora szinten).
+  -- A tervezett oldal a kfg_agg_scheduled-bol jon (naponta epul), itt csak a
+  -- megfigyelt RT oldalt aggregaljuk (a teljes napi ujraepites helyett
+  -- p_hours-szal az utolso orakban).
   -- --------------------------------------------------------------------------
   procedure build_missing_trips(p_day in date default null, p_hours in number default null) is
     l_day date := coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)));
@@ -251,50 +288,27 @@ create or replace package body kfg_metrics as
 
     insert into kfg_agg_missing (
       route_id, nap, ora, scheduled_trips, observed_trips, missing_trips, obs_count)
-    with napok as (
-      select distinct trunc(cast(from_tz(d.observed_at, 'UTC') at time zone 'Europe/Budapest' as date)) as nap
-      from kfg_rt_trip_update d
-      where trunc(cast(from_tz(d.observed_at, 'UTC') at time zone 'Europe/Budapest' as date)) = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)))
-    ),
-    tervezett as (
-      select route_id, nap, ora, count(*) as tervezett_db
-      from (
-        select t.route_id, n.nap,
-               floor(min(st.departure_secs) / 3600) as ora
-        from kfg_st_trip t
-        join napok n
-          on exists (select 1 from kfg_st_calendar_dates cd
-                     where cd.service_id = t.service_id
-                       and cd.date_str = to_char(n.nap, 'YYYYMMDD')
-                       and cd.exception_type = 1)
-        join kfg_st_stop_time st
-          on st.trip_id = t.trip_id and st.stop_sequence = 1
-        where t.route_id in (select route_id from kfg_chosen_route)
-        group by t.trip_id, t.route_id, n.nap
-      )
-      group by route_id, nap, ora
-    ),
-    megfigyelt as (
+    with megfigyelt as (
       select d.route_id, trunc(cast(from_tz(d.observed_at, 'UTC') at time zone 'Europe/Budapest' as date)) as nap,
              to_number(to_char(from_tz(d.observed_at, 'UTC') at time zone 'Europe/Budapest', 'hh24')) as ora,
              count(distinct d.trip_id) as megfigyelt_db,
              count(*) as sor_db
       from kfg_rt_trip_update d
       where d.route_id in (select route_id from kfg_chosen_route)
-        and trunc(cast(from_tz(d.observed_at, 'UTC') at time zone 'Europe/Budapest' as date)) = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)))
+        and trunc(cast(from_tz(d.observed_at, 'UTC') at time zone 'Europe/Budapest' as date)) = l_day
       group by d.route_id, trunc(cast(from_tz(d.observed_at, 'UTC') at time zone 'Europe/Budapest' as date)),
                to_number(to_char(from_tz(d.observed_at, 'UTC') at time zone 'Europe/Budapest', 'hh24'))
     )
     select coalesce(t.route_id, m.route_id),
-           coalesce(t.nap, m.nap),
+           l_day,
            coalesce(t.ora, m.ora),
-           nvl(t.tervezett_db, 0),
+           nvl(t.scheduled_trips, 0),
            nvl(m.megfigyelt_db, 0),
-           case when nvl(t.tervezett_db, 0) > nvl(m.megfigyelt_db, 0)
-                then t.tervezett_db - nvl(m.megfigyelt_db, 0)
+           case when nvl(t.scheduled_trips, 0) > nvl(m.megfigyelt_db, 0)
+                then t.scheduled_trips - nvl(m.megfigyelt_db, 0)
                 else 0 end,   -- a tobblet (pl. betetjarat) nem "hiany"
            nvl(m.sor_db, 0)
-    from tervezett t
+    from (select * from kfg_agg_scheduled where nap = l_day) t
     full outer join megfigyelt m
       on m.route_id = t.route_id and m.nap = t.nap and m.ora = t.ora
     where l_cut is null or coalesce(t.ora, m.ora) >= l_cut;
@@ -615,6 +629,21 @@ create or replace package body kfg_metrics as
     -- atfedes-vedelem: ha az elozo orai futas meg tart, kihagyjuk
     select value into l_dummy from kfg_config where key = 'LOCK_BUILD' for update skip locked;
     l_hours := case when p_full then null else 2 end;
+    -- a tervezett-jaratszam (statikus GTFS) naponta egyszer epul; orankent
+    -- csak akkor, ha meg nincs meg aznapi sor (friss telepites vedelme)
+    if p_full then
+      build_scheduled;
+    else
+      declare
+        l_van number;
+      begin
+        select count(*) into l_van from kfg_agg_scheduled
+        where nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date));
+        if l_van = 0 then
+          build_scheduled;
+        end if;
+      end;
+    end if;
     build_route_hourly(p_hours => l_hours);
     build_headway(p_hours => l_hours);
     build_trip_map;
