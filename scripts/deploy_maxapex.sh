@@ -7,13 +7,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-CONN="kfg/***REMOVED***@hermes.maxapex.net:1521/XEPDB1"
+# KFG: elmentett SQLcl-kapcsolat (conn -save maxapex-kfg -savepwd ...); jelszó nem kerülhet a repóba
+CONN_NAME="${MAXAPEX_CONN:-maxapex-kfg}"
 
 echo "== 1/6 App-epites (oci varians, APEX 26.1) =="
 ./scripts/build_app_variant.sh oci build/apex-oci
 
 echo "== 2/6 App import =="
-sql -L -s "${CONN}" <<'EOF'
+sql -L -s -name "${CONN_NAME}" <<'EOF'
 set define off
 begin apex_application_install.set_application_id(103); end;
 /
@@ -23,7 +24,7 @@ EOF
 
 echo "== 3/6 Groq credential (az import torli) =="
 set -a; . ./.env; set +a
-sql -L -s "${CONN}" <<EOF
+sql -L -s -name "${CONN_NAME}" <<EOF
 set define off
 begin
   apex_util.set_workspace(p_workspace => 'KFG');
@@ -35,11 +36,12 @@ end;
 EOF
 
 echo "== 4/6 Nyelvvalto alkalmazas-item (az import nem tartalmazza) =="
-SYS_CONN="${SYS_CONN:-sys/***REMOVED***@hermes.maxapex.net:1521/XEPDB1 as sysdba}"
+# SYS: kötelező környezeti változó (pl. a Bitwardenből), alapérték nincs
+: "${SYS_CONN:?Állítsd be a SYS_CONN változót, pl. SYS_CONN='sys/<jelszó>@hermes.maxapex.net:1521/XEPDB1 as sysdba'}"
 sql -L -s ${SYS_CONN} @scripts/create_lang_item.sql
 
 echo "== 5/6 BKK kulcs ellenorzese =="
-sql -L -s "${CONN}" <<'EOF'
+sql -L -s -name "${CONN_NAME}" <<'EOF'
 select case when kfg_conf.api_key_configured then 'OK' else 'HIANYZIK - futtasd: scripts/set_api_key.sh' end as bkk_kulcs from dual;
 EOF
 
