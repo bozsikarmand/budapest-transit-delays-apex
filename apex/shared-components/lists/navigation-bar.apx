@@ -31,7 +31,7 @@ list navigation-bar (
         link {
             target: {
                 type: url
-                url: https://ntfy.sh/kesesfigyelo
+                url: https://ntfy.sh/kesesfigyelo-armands
             }
         }
     )

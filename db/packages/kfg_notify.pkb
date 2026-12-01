@@ -6,7 +6,7 @@ create or replace package body kfg_notify as
     begin
       select value into l_topic from kfg_config where key = 'NTFY_TOPIC';
     exception when no_data_found then
-      l_topic := 'kesesfigyelo';
+      l_topic := 'kesesfigyelo-armands';
     end;
     return l_topic;
   end topic;

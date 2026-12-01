@@ -9,7 +9,7 @@ begin
   kfg_conf.set_value('URL_ALERTS',            'https://go.bkk.hu/api/query/v1/ws/gtfs-rt/full/Alerts.pb');
   kfg_conf.set_value('URL_GTFS_ZIP',          'https://go.bkk.hu/api/static/v1/public-gtfs/budapest_gtfs.zip');
   kfg_conf.set_value('API_KEY_PARAM',         'key');
-  kfg_conf.set_value('NTFY_TOPIC',            'kesesfigyelo');
+  kfg_conf.set_value('NTFY_TOPIC',            'kesesfigyelo-armands');
   kfg_conf.set_value('NTFY_BASE_URL',         'https://ntfy.sh');
 
   -- Atfedes-vedelmi zarolasok (a kfg_fetch.try_lock hasznalja: for update skip locked)
