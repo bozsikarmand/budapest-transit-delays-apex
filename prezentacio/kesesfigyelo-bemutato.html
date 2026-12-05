@@ -130,7 +130,7 @@ table.mini td { color: var(--muted); font-variant-numeric: tabular-nums; }
         <span class="step">Web + AI<br><small style="color:var(--muted)">nyilvános, belépés nélkül</small></span>
     </div>
     <div class="grid cols-2">
-        <div class="card"><h3>Döntés: „hol fusson?”</h3><p>A saját gép kieshet, a GitHub Action pedig perces ütemre nem alkalmas – ezért felhő. A gyűjtő élettartama az adatbáziséval egyezik: nincs külön kiszolgáló, amely elromolhatna. Hárompercenként egy ellenőrző feladat szükség esetén újraindítja.</p></div>
+        <div class="card"><h3>Döntés: „hol fusson?”</h3><p>A saját gép kieshet, a GitHub Action pedig perces ütemre nem alkalmas – ezért felhő. A gyűjtő élettartama az adatbáziséval egyezik: nincs külön kiszolgáló, amely elromolhatna. Hárompercenként egy ellenőrző folyamat szükség esetén újraindítja.</p></div>
         <div class="card"><h3>Megőrzés</h3><p>A nyers feedadat 3 órát, a járatfrissítések 26 órát (így a teljes budapesti nap mindig rendelkezésre áll), a járműadatok 48 órát maradnak meg; a kimutatások véglegesen. A 20 GB-os ingyenes keret hónapokig elegendő.</p></div>
     </div>
 </div></div>
@@ -215,8 +215,8 @@ table.mini td { color: var(--muted); font-variant-numeric: tabular-nums; }
     <div class="grid cols-2">
         <div class="card"><h3>Az ingyenes felhő valós korlátai</h3><p>0,2 ECPU, illetve az ingyenes licencek két szála a percenkénti gyűjtésre bőven elég, a napi 70 megabyte-os menetrend-újratöltésre már nem. A megoldás: hash-ellenőrzés (ha a feed nem változott, a töltés másodpercek alatt lefut), a párhuzamosítás kikapcsolása és átviteli táblán keresztüli betöltés.</p></div>
         <div class="card"><h3>Hibák, amelyekből rendszer lett</h3><ul>
-            <li>a felhő automatikus párhuzamosítása holtpontot okozott → az építőfeladatok egyeszálasra kényszerítve</li>
-            <li>az ellenőrző feladat két napig némán hibázott (PLS-00382) → javítva, a hiba most már látható</li>
+            <li>a felhő automatikus párhuzamosítása holtpontot okozott → az építő jobok egyszálasra kényszerítve</li>
+            <li>az ellenőrző folyamat két napig némán hibázott (PLS-00382) → javítva, a hiba most már látható</li>
             <li>a PostgreSQL bináris adatot ad vissza, nem szöveget → mindkét porton külön kezelve</li>
         </ul></div>
     </div>

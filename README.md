@@ -36,7 +36,7 @@ A legfontosabb döntéseim:
 - **Deduplikáció** feed-szinten (unique kulcs + fetch-előtti ellenőrzés) és
   parse-szinten – ugyanazt az adatot kétszer betölteni nem lehet (teszteltem).
 - **Hibatűrés**: egy kiesett lekérdezés sosem állítja le a gyűjtőt; minden
-  hívás naplózva, a lyukak kimutathatók. Egy hárompercenkénti őrfeladat
+  hívás naplózva, a lyukak kimutathatók. Egy hárompercenkénti őrfolyamat
   magától újraindítja a gyűjtést, ha kell.
 - **Retenció** (a tárhely kordában tartásához): nyers payload 3 óra, STU 26 óra
   (2026-10-19: 4 óráról emelve — a 4 órás ablakkal a napi újraépítés
