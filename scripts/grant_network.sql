@@ -1,54 +1,36 @@
 -- ============================================================================
--- grant_network.sql - Halozati ACL a BKK opendata elereshez (SYS/DBA jog kell!)
--- Futtatas: sqlplus / as sysdba @grant_network.sql KFG
---          (vagy podman exec local-26ai sqlplus -s / as sysdba @/tmp/grant_network.sql KFG)
--- Autonomous Database-on ugyanez a hivasminta mukodik (ADB tamogatja az
--- DBMS_NETWORK_ACL_ADMIN-t), lasd docs/ADB-TELEPITES.md.
+-- grant_network.sql - Halozati ACL a kulso API-khoz (SYS/DBA jog kell!)
+-- Network ACL for the external APIs (needs SYS/DBA). Idempotent.
+--
+-- Futtatas / usage:
+--   PDB-hez kapcsolodva (ajanlott) / connected to the PDB (preferred):
+--     sql sys/...@//host:1521/FREEPDB1 as sysdba @scripts/grant_network.sql KFG
+--   CDB root-bol (pl. sqlplus / as sysdba) a script a FREEPDB1-re valt;
+--   mas PDB-hez elobb: alter session set container = <PDB>;
+--   From CDB root the script switches to FREEPDB1 (the Oracle Free default);
+--   for any other PDB run "alter session set container = <PDB>" first.
+-- Autonomous Database-on ugyanez a hivasminta mukodik.
 -- ============================================================================
-set echo on
-alter session set container = FREEPDB1;
+set echo off verify off
+column kfg_target_container new_value kfg_target_container noprint
+select case sys_context('userenv', 'con_name')
+         when 'CDB$ROOT' then 'FREEPDB1'
+         else sys_context('userenv', 'con_name')
+       end as kfg_target_container
+  from dual;
+alter session set container = &kfg_target_container;
+
 begin
-  -- ACL letrehozasa (ha mar letezik, kivetel: akkor csak privilegiumot adunk)
-  begin
-    dbms_network_acl_admin.drop_acl('kfg_network_acl.xml');
-  exception when others then null;
-  end;
-  dbms_network_acl_admin.create_acl(
-    acl         => 'kfg_network_acl.xml',
-    description => 'Kesesfigyelo: BKK opendata.bkk.hu hozzaferes (443)',
-    principal   => upper('&1'),
-    is_grant    => true,
-    privilege   => 'connect');
-  dbms_network_acl_admin.add_privilege(
-    acl       => 'kfg_network_acl.xml',
-    principal => upper('&1'),
-    is_grant  => true,
-    privilege => 'resolve');
-  dbms_network_acl_admin.assign_acl(
-    acl        => 'kfg_network_acl.xml',
-    host       => 'opendata.bkk.hu',
-    lower_port => 443,
-    upper_port => 443);
-  dbms_network_acl_admin.assign_acl(
-    acl        => 'kfg_network_acl.xml',
-    host       => '*.bkk.hu',
-    lower_port => 443,
-    upper_port => 443);
-  dbms_network_acl_admin.assign_acl(
-    acl        => 'kfg_network_acl.xml',
-    host       => 'api.groq.com',
-    lower_port => 443,
-    upper_port => 443);
-  dbms_network_acl_admin.assign_acl(
-    acl        => 'kfg_network_acl.xml',
-    host       => 'ntfy.sh',
-    lower_port => 443,
-    upper_port => 443);
-  dbms_network_acl_admin.assign_acl(
-    acl        => 'kfg_network_acl.xml',
-    host       => 'api.open-meteo.com',
-    lower_port => 443,
-    upper_port => 443);
+  for h in (select column_value as host
+              from table(sys.odcivarchar2list(
+                     'opendata.bkk.hu', '*.bkk.hu', 'api.groq.com',
+                     'ntfy.sh', 'api.open-meteo.com'))) loop
+    dbms_network_acl_admin.append_host_ace(
+      host       => h.host,   -- no port range: 'resolve' does not accept one
+      ace        => xs$ace_type(privilege_list => xs$name_list('connect', 'resolve'),
+                                principal_name => upper('&1'),
+                                principal_type => xs_acl.ptype_db));
+  end loop;
 end;
 /
 commit;
