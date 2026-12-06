@@ -11,6 +11,49 @@ alkalmazásszerver, amely kieshet – a „3 nap felügyelet nélkül" követelm
 adatbázis folyamatos futásával teljesül, és ezt az appban, ezredmásodperc-pontosan
 bizonyítom is.
 
+## Quick start for reviewers (English)
+
+The whole system runs locally in containers: Oracle AI Database 26ai Free,
+ORDS and APEX 26.2. Requirements: Docker with Compose v2 (or Podman with
+`podman compose`), bash, about 20 GB free disk, 4 GB RAM and internet access
+for the first start. No Oracle account, SQLcl or Java is needed on the host.
+
+```bash
+git clone https://github.com/bozsikarmand/kesesfigyelo-apex.git
+cd kesesfigyelo-apex
+./run.sh up        # first run: pulls images, downloads APEX 26.2 and installs it (about 15-25 min)
+./run.sh install   # KFG schema, APEX workspace, app 103 (about 1 min)
+./run.sh test      # PL/SQL test suite (65 tests, synthetic data, no network)
+./run.sh demo      # synthetic demo data for the last 14 days (no BKK key needed)
+```
+
+`make up install test demo` does the same. Then open
+http://localhost:8191/ords/r/kfg/kesfig/ (the app is public, no login).
+
+- **Demo data** is synthetic and marked as such (`docker/demo_data.sql`). The
+  scheduler jobs stay disabled, so nothing calls external APIs. Run `test`
+  before `demo`: the tests rebuild today's aggregates and remove today's demo
+  rows (`./run.sh demo` again restores them).
+- **Passwords** are generated into `.env` on the first run (template:
+  `.env.example`). App Builder: http://localhost:8191/ords/apex, workspace
+  `KFG`, user `KFG_ADMIN`, password `APEX_ADMIN_PASSWORD` from `.env`.
+- **Optional keys** in `.env`, applied by `./run.sh install`: `GROQ_API_KEY`
+  enables the AI assistant (it needs your own Groq key; the rest of the app
+  works without it); `BKK_API_KEY` allows live collection, started
+  with `@scripts/enable_jobs.sql` in `./run.sh sql`; `NTFY_TOPIC` enables push
+  notifications (empty by default, the bell link is hidden then).
+- **Ports** (127.0.0.1 only): database 1531 (`localhost:1531/FREEPDB1`), ORDS
+  8191; change them in `.env`. `./run.sh down` stops the containers,
+  `./run.sh clean` also deletes the volumes.
+- **Versions:** the APEXlang export needs APEX 26.2. The ORDS image does not
+  contain APEX, so the compose file downloads `apex_26.2_en.zip` from
+  oracle.com and the ORDS container installs it on its first start. The SQLcl
+  in the ORDS image (26.1) cannot import 26.2 APEXlang, so SQLcl 26.3 is
+  downloaded as well.
+
+The rest of this README is in Hungarian. Manual installation into an existing
+database: [docs/TELEPITES.md](docs/TELEPITES.md).
+
 ## Hogyan működik (architektúra)
 
 ```
@@ -127,8 +170,9 @@ eltűnő járatok, betétjáratok) és az ismert korlátok: **MODSZERTAN.md**.
 ## Repó és reprodukálhatóság
 
 Nyilvános repó, fokozatos commit-előzménnyel: **github.com/bozsikarmand/kesesfigyelo-apex**
-(mirror: gitlab.com/bozsikarmand/kesesfigyelo-apex). Nulláról telepítés:
-`docs/TELEPITES.md`; tiszta sémára telepítve és 64/64 teszttel bizonyítva.
+(mirror: gitlab.com/bozsikarmand/kesesfigyelo-apex). Nulláról telepítés
+konténerben: `./run.sh up && ./run.sh install && ./run.sh test && ./run.sh demo`
+(lásd fent, Quick start); meglévő adatbázisba kézzel: `docs/TELEPITES.md`.
 
 ## Az 1.0-s kiadás (2026-10-26) óta készült bővítések
 

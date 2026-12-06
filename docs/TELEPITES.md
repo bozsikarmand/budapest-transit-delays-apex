@@ -1,5 +1,23 @@
 # Helyi telepítés nulláról
 
+> **Gyors út (ajánlott): minden konténerben, egy parancssorral.** Csak Docker
+> (vagy Podman) kell, Java/SQLcl nem:
+>
+> ```bash
+> ./run.sh up && ./run.sh install && ./run.sh test && ./run.sh demo
+> ```
+>
+> A `docker-compose.yml` Oracle 26ai Free + ORDS konténert indít; az ORDS
+> image-ben nincs APEX, ezért a compose letölti az `apex_26.2_en.zip`-et az
+> oracle.com-ról, és az ORDS első induláskor telepíti (15–25 perc). Az
+> image-ben lévő SQLcl 26.1 nem tudja importálni a 26.2-es APEXlangot, ezért
+> SQLcl 26.3 is letöltődik. A `docker/install.sh` elvégzi az alábbi 2–7.
+> lépést (séma, jogok, ACL, workspace, app-import, opcionális kulcsok a
+> `.env`-ből); a nyelvváltó itemet, a `kfg-theme.js`-t és a `keses_adatok`
+> AI-eszközt az import már magától hozza. Részletek: README, „Quick start”.
+>
+> Az alábbi kézi leírás meglévő adatbázisba telepítéshez kell (pl. OCI ADB).
+
 Itt leírom lépésről lépésre, hogyan lehet a repómat egy **teljesen új gépre**
 feltelepíteni – ezt a sorrendet magam is végigfuttattam tiszta sémán
 (0 hiba, 65/65 teszt). A gyűjtő és az app ugyanazon az Oracle 26ai + APEX
@@ -87,8 +105,9 @@ EOF
 ./scripts/set_groq_credential.sh <kapcsolat>  # KÖTELEZŐ az import után!
 ```
 
-**AI-eszköz (kézi lépés):** az AI-asszisztens SQL-eszközét (`keses_adatok`) az
-apexlang nem támogatja – az app-import után egyszer, kézzel kell felvenni az
+**AI-eszköz:** SQLcl 26.3 + APEX 26.2 esetén a `keses_adatok` eszköz az
+app-importtal jön (a `kfg-asszisztens.apx` tartalmazza), kézi lépés nem kell.
+Régebbi kombinációnál (pl. APEX 26.1) az apexlang nem támogatta – az app-import után egyszer, kézzel kell felvenni az
 APEX Builderben az `apex/shared-components/ai-agents/keses-adatok-tool.sql`
 fájl elején lévő lépésenkénti útmutató szerint (AI Agents → KFG asszisztens →
 Tools → Create). Enélkül az asszisztens „An unexpected error"-ral elszáll.
@@ -128,7 +147,12 @@ Ismert környezeti sajátosság (OCI Always Free, 0,2 ECPU): a napi statikus
 betöltés közben a perces gyűjtő lefojtva mehet (a ~460 MB-os feldolgozás a
 kis CPU-n percek) – érdemes éjszakára hagyni.
 
-## 9. Nyelvváltó alkalmazás-item (MINDEN app-import után kötelező!)
+## 9. Nyelvváltó alkalmazás-item
+
+APEX 26.2-n az item a `shared-components/app-items.apx` fájlból az importtal
+jön létre (a korábbi `app-items/FSP_LANGUAGE_PREFERENCE.apx` elhelyezést az
+importer figyelmen kívül hagyta). Az alábbi kézi lépés csak akkor kell, ha az
+import után mégsincs meg (`apex_application_items`), pl. APEX 26.1-en.
 
 A nyelvváltó (fejléc: Nyelv → Magyar/English) az APEX beépített
 `FSP_LANGUAGE_PREFERENCE` alkalmazás-itemjét használja. Az apexlang import
@@ -147,11 +171,11 @@ A script idempotens (törli és újra létrehozza az itemet az APEX séma
 nem kell. (Előcedens: az AI-eszköz (`keses_adatok`) sem megy az apexlangon
 keresztül, lásd `apex/shared-components/ai-agents/keses-adatok-tool.sql`.)
 
-## 10. Téma-JS kézi feltöltés (MINDEN telepítésnél kötelező!)
+## 10. Téma-JS
 
-Az apexlang importer a JS statikus fájlokat **nem importálja** (csak a
-képeket – tesztelve 26.1/26.2-ben is). A `kfg-theme.js` (sötét téma) ezért
-kézi feltöltéssel kerül fel:
+SQLcl 26.3 + APEX 26.2 alatt (a `static-files.apx` nem létező `test.js`
+hivatkozásának törlése után) a `kfg-theme.js` az importtal feltöltődik. Ha egy környezetben mégis hiányzik
+(Static Application Files), kézzel így pótolható:
 
 1. App Builder → az app → **Shared Components → Static Application Files**
 2. **Upload File** → válaszd ki a repóból: `apex/shared-components/static-files/js/kfg-theme.js`
