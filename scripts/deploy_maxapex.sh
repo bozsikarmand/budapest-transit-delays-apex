@@ -16,6 +16,9 @@
 # - SYS_CONN csak akkor kell, ha az import utan hianyzik az FSP_LANGUAGE_PREFERENCE
 #   alkalmazas-item (APEX 26.1); 26.2-n az import hozza.
 #
+# Mas peldanyra: MAXAPEX_CONN="Kesfigy OCI FREE" scripts/deploy_maxapex.sh
+#   (opcionalisan APP_URL=... a zaro uzenethez)
+#
 # Elofeltetel: .env-ben GROQ_API_KEY; elmentett SQLcl-kapcsolat
 #   (conn -save maxapex-kfg -savepwd ...) - jelszo nem kerulhet a repoba.
 # ============================================================================
@@ -92,4 +95,8 @@ echo "ervenytelen objektumok: $(q "select count(*) from user_objects where statu
 echo "kikapcsolt/hibas jobok: $(q "select count(*) from user_scheduler_jobs where enabled = 'FALSE' or state in ('BROKEN','FAILED');")"
 echo "BKK kulcs: $(q "select case when kfg_conf.api_key_configured then 'OK' else 'HIANYZIK - scripts/set_api_key.sh' end from dual;")"
 rm -rf "${APP_DIR}"
-echo "Kesz: https://hermes.maxapex.net/ords/r/kfg/kesfig/  (mentes: ${BACKUP})"
+# APP_URL felulirhato; alapertelmezes csak a MaxAPEX-kapcsolathoz van
+if [ -z "${APP_URL:-}" ] && [ "${CONN_NAME}" = maxapex-kfg ]; then
+  APP_URL=https://hermes.maxapex.net/ords/r/kfg/kesfig/
+fi
+echo "Kesz (kapcsolat: ${CONN_NAME}${APP_URL:+, app: ${APP_URL}}, mentes: ${BACKUP})"
