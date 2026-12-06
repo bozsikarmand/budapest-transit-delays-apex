@@ -1,0 +1,105 @@
+# Local, self-contained stack for trying the app: Oracle Database Free + ORDS
+# (which installs APEX into the database on first start) + a SQLcl tool
+# container for the installer. Use ./run.sh (or make) instead of calling
+# compose directly; see README "Quick start for reviewers".
+name: kfg-local
+
+x-ords-image: &ords_image ${ORDS_IMAGE:-container-registry.oracle.com/database/ords:26.3.0}
+
+services:
+  db:
+    image: ${DB_IMAGE:-container-registry.oracle.com/database/free:23.26.3.0}
+    container_name: kfg-db
+    environment:
+      ORACLE_PWD: ${ORACLE_PWD:?ORACLE_PWD is not set - run ./run.sh up}
+    ports:
+      - "127.0.0.1:${DB_PORT:-1531}:1521"
+    volumes:
+      - oradata:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "/opt/oracle/checkDBStatus.sh"]
+      interval: 15s
+      timeout: 10s
+      retries: 80
+      start_period: 60s
+
+  # One-shot: downloads the APEX zip into the "apex" volume (skipped when done).
+  apex-files:
+    image: *ords_image
+    user: root
+    entrypoint: ["bash", "/docker/fetch-apex.sh"]
+    environment:
+      APEX_ZIP_URL: ${APEX_ZIP_URL:-https://download.oracle.com/otn_software/apex/apex_26.2_en.zip}
+    volumes:
+      - apex:/opt/oracle/apex
+      - ./docker:/docker:ro,z
+    restart: "no"
+
+  # One-shot: SQLcl 26.3 into the "sqlcl" volume (the image ships 26.1, which
+  # cannot import APEX 26.2 APEXlang exports).
+  sqlcl-files:
+    image: *ords_image
+    user: root
+    entrypoint: ["bash", "/docker/fetch-sqlcl.sh"]
+    environment:
+      SQLCL_ZIP_URL: ${SQLCL_ZIP_URL:-https://download.oracle.com/otn_software/java/sqldeveloper/sqlcl-26.3.0.260.1620.zip}
+    volumes:
+      - sqlcl:/opt/sqlcl-new
+      - ./docker:/docker:ro,z
+    restart: "no"
+
+  ords:
+    image: *ords_image
+    container_name: kfg-ords
+    depends_on:
+      db:
+        condition: service_healthy
+      apex-files:
+        condition: service_completed_successfully
+    environment:
+      DBHOST: db
+      DBPORT: "1521"
+      DBSERVICENAME: FREEPDB1
+      ORACLE_PWD: ${ORACLE_PWD}
+      ORACLE_USER_PWD: ${ORACLE_PWD}
+      APEX_PWD: ${ORACLE_PWD}
+    ports:
+      - "127.0.0.1:${ORDS_PORT:-8191}:8080"
+    volumes:
+      - apex:/opt/oracle/apex
+      - ords-config:/etc/ords/config
+    healthcheck:
+      # healthy once APEX is installed and ORDS serves it
+      test: ["CMD-SHELL", "curl -fs -o /dev/null http://localhost:8080/ords/apex_admin || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 6
+      start_period: 3600s
+
+  # Tool container for the installer and tests (SQLcl from the ORDS image).
+  sqlcl:
+    image: *ords_image
+    profiles: ["tools"]
+    entrypoint: ["bash"]
+    working_dir: /work
+    depends_on:
+      sqlcl-files:
+        condition: service_completed_successfully
+    environment:
+      HOME: /tmp
+      DB_CONNECT: db:1521/FREEPDB1
+      ORACLE_PWD: ${ORACLE_PWD}
+      KFG_PASSWORD: ${KFG_PASSWORD:-}
+      APEX_ADMIN_PASSWORD: ${APEX_ADMIN_PASSWORD:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      BKK_API_KEY: ${BKK_API_KEY:-}
+      NTFY_TOPIC: ${NTFY_TOPIC:-}
+    volumes:
+      - ./:/work:ro,z
+      - sqlcl:/opt/sqlcl-new:ro
+
+volumes:
+  oradata:
+  apex:
+  ords-config:
+  sqlcl:
