@@ -17,7 +17,7 @@
 with napok as (
     select distinct nap
     from kfg_agg_route_day
-    where nap <= trunc(sysdate)
+    where nap <= trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
     order by nap desc
     fetch first 3 rows only
 )

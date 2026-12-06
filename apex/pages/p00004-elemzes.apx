@@ -122,7 +122,11 @@ page 4 (
                        p.days_used as ELOZETT_NAPOK
                 from kfg_pred_next p
                 join kfg_st_route r on r.route_id = p.route_id
-                order by p.pred_score desc
+                where (p.pred_nap, p.pred_ora) = (
+                        select pred_nap, pred_ora from kfg_pred_next
+                        order by pred_nap desc, pred_ora desc
+                        fetch first 1 row only)
+                order by p.pred_score desc nulls last
                 ```
         }
         layout {
@@ -727,7 +731,7 @@ page 4 (
                 type: sqlQuery
                 sqlQuery:
                     ```sql
-                    select r.route_short_name || case when d.nap < trunc(sysdate) then apex_lang.message('ELOZO_NAP_') end as vonal,
+                    select r.route_short_name || case when d.nap < trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)) then apex_lang.message('ELOZO_NAP_') end as vonal,
                            d.score as pontszam
                     from kfg_agg_route_day d
                     join kfg_st_route r on r.route_id = d.route_id

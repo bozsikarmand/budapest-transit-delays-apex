@@ -48,12 +48,13 @@ from (
   group by trunc(observed_at, 'hh24')
 );
 
--- Lyukak: olyan orak, ahol a sikeres fetchek szama alacsony (varhato ~60/perc)
+-- Lyukak: olyan orak, ahol a sikeres fetchek szama a vart 75%-a ala esik.
+-- TU/VP percenkent (~60/ora), ALERTS minden 5. percben (~12/ora) fut.
 create or replace view kfg_vw_quality_gaps as
 select q.*,
-       case when q.sikeresek < 45 then 'LYUK' else 'OK' end as allapot
+       'LYUK' as allapot
 from kfg_vw_quality_hourly q
-where q.sikeresek < 45;
+where q.sikeresek < case q.feed_type when 'ALERTS' then 9 else 45 end;
 
 -- Feldolgozasi hatralek es hibas parse-ok
 create or replace view kfg_vw_parse_backlog as

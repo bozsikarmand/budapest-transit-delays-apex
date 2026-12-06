@@ -101,7 +101,7 @@ page 1 (
                 ```sql
                 with agg as (
                     select * from kfg_agg_route_hour
-                    where nap = trunc(sysdate)
+                    where nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date))
                       and route_id in (select route_id from kfg_chosen_route)
                 ),
                 ossz as (

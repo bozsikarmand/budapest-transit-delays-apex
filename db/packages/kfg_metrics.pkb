@@ -531,11 +531,14 @@ create or replace package body kfg_metrics as
   -- eddigi atlag. Az eredmeny a kesobbi visszamereshez marad.
   -- --------------------------------------------------------------------------
   procedure build_prediction is
-    l_ma date := trunc(cast(systimestamp at time zone 'Europe/Budapest' as date));
-    l_kov_ora integer;
+    -- a kovetkezo ora 23 utan mar a kovetkezo nap 0. oraja
+    l_most    date := cast(systimestamp at time zone 'Europe/Budapest' as date);
+    l_kov     date := trunc(l_most, 'hh24') + 1/24;
+    l_ma      date := trunc(l_kov);          -- az elorejelzett ora napja
+    l_mai_nap date := trunc(l_most);         -- a mai eddigi atlag napja
+    l_kov_ora integer := to_number(to_char(l_kov, 'hh24'));
   begin
     set_serial_session;
-    l_kov_ora := to_number(to_char(systimestamp at time zone 'Europe/Budapest', 'hh24')) + 1;
 
     delete from kfg_pred_next where pred_nap = l_ma and pred_ora = l_kov_ora;
 
@@ -551,7 +554,7 @@ create or replace package body kfg_metrics as
              (select avg(kfg_metrics.reliability_score(a.route_id, a.nap))
                 from kfg_agg_route_hour a
                where a.route_id = r.route_id
-                 and a.nap = l_ma)), 0), 100), 1),
+                 and a.nap = l_mai_nap)), 0), 100), 1),
            coalesce((select count(distinct a.nap)
                 from kfg_agg_route_hour a
                where a.route_id = r.route_id
@@ -590,13 +593,13 @@ create or replace package body kfg_metrics as
       into l_legjobb_v, l_legjobb_p
       from kfg_agg_route_day d join kfg_st_route r on r.route_id = d.route_id
      where trunc(d.nap) = l_day and d.route_id in (select route_id from kfg_chosen_route)
-     order by d.score desc fetch first 1 rows only;
+     order by d.score desc nulls last fetch first 1 rows only;
 
     select r.route_short_name, round(d.median_delay_s/60, 1)
       into l_legrossz_v, l_legrossz_p
       from kfg_agg_route_day d join kfg_st_route r on r.route_id = d.route_id
      where trunc(d.nap) = l_day and d.route_id in (select route_id from kfg_chosen_route)
-     order by d.score asc fetch first 1 rows only;
+     order by d.score asc nulls last fetch first 1 rows only;
 
     select coalesce(sum(missing_trips), 0) into l_hianyzo
       from kfg_agg_missing where trunc(nap) = l_day;
