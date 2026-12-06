@@ -242,6 +242,7 @@ page 7 (
                 sequence: 4
             }
         )
+    )
 
     region bovitesek-1-0-ota (
         name: Az 1.0-s kiadás óta készült bővítések
@@ -280,6 +281,45 @@ page 7 (
                 t-Region--scrollBody
             ]
         }
+        reportLayout {
+            numberOfRows: 20
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+
+        column FUNKCIO (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: "&{FUNKCIO_1}."
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column STATUSZ (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: "&{STATUSZ_1}."
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column MEGJEGYZES (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: "&{MEGJEGYZES_1}."
+            }
+            layout {
+                sequence: 4
+            }
+        )
     )
-)
 )

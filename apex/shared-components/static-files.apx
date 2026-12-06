@@ -28,8 +28,3 @@ file "js/kfg-theme.js" (
     charSet: utf-8
 )
 
-
-file "test.js" (
-    mimeType: application/javascript
-    charSet: utf-8
-)
