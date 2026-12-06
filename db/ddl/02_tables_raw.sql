@@ -19,7 +19,11 @@ create table kfg_rt_raw (
   entities_count  integer,
   skipped_count   integer,
   constraint kfg_rt_raw_ck check (parse_status in ('NEW','OK','ERROR','DUPLICATE'))
-);
+)
+-- RETENTION NONE: a nullazott/torolt payload helye azonnal ujrahasznosithato
+-- (nincs LOB-szintu flashback, nincs ra szukseg). Meglevo peldanyon:
+-- db/ops/raw_lob_maint.sql
+lob (payload) store as securefile (retention none);
 
 create index kfg_rt_raw_ix1 on kfg_rt_raw (parse_status, feed_type, raw_id);
 create index kfg_rt_raw_ix2 on kfg_rt_raw (feed_type, fetched_at);

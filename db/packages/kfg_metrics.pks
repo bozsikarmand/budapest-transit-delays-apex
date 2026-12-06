@@ -23,6 +23,10 @@ create or replace package kfg_metrics as
   -- Retencio (lasd a torzs kommentjet) - a build_all hivja
   procedure purge_old_data;
 
+  -- A kfg_rt_raw.payload nullazasa (DUPLICATE azonnal, a tobbi 3 ora utan) -
+  -- a build_all elsokent hivja, a purge_old_data is
+  procedure purge_raw_payload;
+
   -- Suru vonali (4-6) kovetesi ido: torol + ujraepiti a napot (null = ma).
   -- p_hours: csak az utolso p_hours slotjanak ujraepitese (lasd build_route_hourly)
   procedure build_headway(p_day in date default null, p_hours in number default null);

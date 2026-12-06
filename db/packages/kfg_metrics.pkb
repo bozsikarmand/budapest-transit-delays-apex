@@ -111,9 +111,35 @@ create or replace package body kfg_metrics as
   --   tu, vp (jarat-, jarmuszinu sorok):   48 ora
   --   raw payload (blob):                   3 ora utan torlodik (a metadata megmarad)
   --   raw sorok (DUPLICATE/ERROR):          7 nap
-  -- Megjegyzes: a payload a legnagyobb igenyu resz (~1 GB / 6 ora), a parse
+  -- Megjegyzes: a payload a legnagyobb igenyu resz (~1,5 GB / 6 ora), a parse
   -- percen belul megtortenik, igy 3 ora boven eleg hibakeresesre is.
   -- --------------------------------------------------------------------------
+  -- --------------------------------------------------------------------------
+  -- purge_raw_payload: a kfg_rt_raw.payload (BLOB) nullazasa - DUPLICATE sorokban
+  -- azonnal, a tobbiben 3 ora utan. Kotegelt (200 sor / commit).
+  -- 2026-12-06: kulon eljaras, mert a payload a legnagyobb igenyu resz
+  -- (~250 MB/ora, foleg TRIP_UPDATES), es a SecureFile LOB-szegmens a
+  -- felszabadult helyet nem adja vissza a tablespace-nek. 2026-11-07/08-an a
+  -- KFG_BUILD_METRICS 20 oran at hibazott (ORA-01552), a purge_old_data a
+  -- build_all vegen ki sem futott, a payload-ok felgyultek, es az OCI-n a
+  -- szegmens ~9 GB-on ragadt (ORA-65114 az APEX-importnal). Ezert a build_all
+  -- ezt elsokent, a builderektol fuggetlenul hivja.
+  -- --------------------------------------------------------------------------
+  procedure purge_raw_payload is
+  begin
+    loop
+      update kfg_rt_raw
+      set payload = null
+      where payload is not null
+        and (parse_status = 'DUPLICATE'
+             or fetched_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '3' hour)
+        and rownum <= 200;
+      exit when sql%rowcount = 0;
+      commit;
+    end loop;
+    commit;
+  end purge_raw_payload;
+
   procedure purge_old_data is
     -- Nagy torlesek batch-elve (50e sor / tranzakcio): az egyben torles a
     -- kis undo-tarral rendelkezo kornyezetekben ORA-30036-ot dob (OCI ADB
@@ -146,16 +172,7 @@ create or replace package body kfg_metrics as
     torol_batchokban(q'[delete from kfg_rt_alert
       where observed_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '48' hour]');
 
-    -- DUPLICATE payload-ja sosem kell (a parse atugorja) - azonnal toroljuk
-    update kfg_rt_raw
-    set payload = null
-    where payload is not null
-      and parse_status = 'DUPLICATE';
-
-    update kfg_rt_raw
-    set payload = null
-    where payload is not null
-      and fetched_at < cast(sys_extract_utc(systimestamp) as timestamp) - interval '3' hour;
+    purge_raw_payload;
 
     -- 2026-11-03 (MaxAPEX 12 GB limit-tullenes utan): a nyers sorok TELJES
     -- torlese. A payload mar 3 ora utan null (a fenti update), itt a metadata
@@ -640,10 +657,22 @@ create or replace package body kfg_metrics as
     -- csucsban a korabbi 20+ perces futas igy ~2-3 perc. A teljes napi pontossagot
     -- az ejszakai KFG_BUILD_FULL job (03:30 BP) adja vissza.
     l_hours number;
+    l_hiba  varchar2(4000);
   begin
     set_serial_session;
+    -- 2026-12-06: a payload-takaritas elore (lasd purge_raw_payload); ha itt
+    -- hibazik, a vegen a purge_old_data ujra megprobalja
+    begin
+      purge_raw_payload;
+    exception when others then
+      rollback;
+    end;
     -- atfedes-vedelem: ha az elozo orai futas meg tart, kihagyjuk
-    select value into l_dummy from kfg_config where key = 'LOCK_BUILD' for update skip locked;
+    begin
+      select value into l_dummy from kfg_config where key = 'LOCK_BUILD' for update skip locked;
+    exception when no_data_found then
+      raise_application_error(-20011, 'build_all: LOCK_BUILD foglalt - az elozo futas meg tart, kihagyva');
+    end;
     l_hours := case when p_full then null else 2 end;
     -- a tervezett-jaratszam (statikus GTFS) naponta egyszer epul; orankent
     -- csak akkor, ha meg nincs meg aznapi sor (friss telepites vedelme)
@@ -672,6 +701,19 @@ create or replace package body kfg_metrics as
     -- ures maradt, az Elemzes-oldal elorejelzese nem toltodott) - bekotve
     build_prediction;
     purge_old_data;
+  exception
+    when others then
+      if sqlcode = -20011 then raise; end if; -- LOCK_BUILD foglalt: a futo build takarit
+      -- 2026-12-06: builder-hiba eseten is fusson a retencio (kulonben a
+      -- nyers adat felgyulik, lasd purge_raw_payload), utana a hiba tovabbmegy
+      l_hiba := substr(dbms_utility.format_error_stack || dbms_utility.format_error_backtrace, 1, 3900);
+      rollback;
+      begin
+        purge_old_data;
+      exception when others then
+        rollback;
+      end;
+      raise_application_error(-20010, 'build_all: ' || l_hiba);
   end build_all;
 
 end kfg_metrics;
