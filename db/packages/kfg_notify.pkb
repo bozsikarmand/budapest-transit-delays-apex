@@ -6,7 +6,7 @@ create or replace package body kfg_notify as
     begin
       select value into l_topic from kfg_config where key = 'NTFY_TOPIC';
     exception when no_data_found then
-      l_topic := 'kesesfigyelo-armands';
+      l_topic := null;   -- nincs beallitva: ertesites kikapcsolva
     end;
     return l_topic;
   end topic;
@@ -17,6 +17,10 @@ create or replace package body kfg_notify as
     l_req  utl_http.req;
     l_resp utl_http.resp;
   begin
+    -- Ures NTFY_TOPIC = kikapcsolt ertesites (alapertelmezes): nincs HTTP hivas.
+    if topic() is null then
+      return;
+    end if;
     begin
       select value into l_base from kfg_config where key = 'NTFY_BASE_URL';
     exception when no_data_found then

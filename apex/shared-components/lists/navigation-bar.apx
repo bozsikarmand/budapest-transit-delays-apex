@@ -31,8 +31,12 @@ list navigation-bar (
         link {
             target: {
                 type: url
-                url: https://ntfy.sh/kesesfigyelo-armands
+                url: &KFG_NTFY_URL.
             }
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :KFG_NTFY_URL is not null
         }
     )
 

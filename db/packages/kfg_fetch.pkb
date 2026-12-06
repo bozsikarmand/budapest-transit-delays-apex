@@ -383,7 +383,9 @@ create or replace package body kfg_fetch as
 
   begin
     probe_one('GROQ',      'https://api.groq.com/openai/v1/models', true);
-    probe_one('NTFY',      'https://ntfy.sh/' || kfg_conf.get_value('NTFY_TOPIC') || '/json?poll=1');
+    if kfg_conf.get_value('NTFY_TOPIC') is not null then
+      probe_one('NTFY',    'https://ntfy.sh/' || kfg_conf.get_value('NTFY_TOPIC') || '/json?poll=1');
+    end if;
     probe_one('OPENMETEO', 'https://api.open-meteo.com/v1/forecast?latitude=47.4979&longitude=19.0402&current=temperature_2m');
   exception
     when others then

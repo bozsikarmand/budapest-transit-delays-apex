@@ -1,0 +1,10 @@
+appComputation kfg-ntfy-url (
+    itemName: KFG_NTFY_URL
+    execution {
+        sequence: 10
+    }
+    computation {
+        type: sqlQuerySingleValue
+        sqlQuery: select case when max(case when key = 'NTFY_TOPIC' then value end) is not null then rtrim(nvl(max(case when key = 'NTFY_BASE_URL' then value end), 'https://ntfy.sh'), '/') || '/' || max(case when key = 'NTFY_TOPIC' then value end) end from kfg_config where key in ('NTFY_BASE_URL', 'NTFY_TOPIC')
+    }
+)

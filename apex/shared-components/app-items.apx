@@ -1,0 +1,9 @@
+appItem FSP_LANGUAGE_PREFERENCE (
+    security {
+        sessionStateProtection: unrestricted
+        escapeSpecialChars: false
+    }
+)
+
+appItem KFG_NTFY_URL (
+)
