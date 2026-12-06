@@ -3,6 +3,8 @@
 --
 -- 1. RETENTION NONE (idempotens; uj telepitesen a 02_tables_raw.sql mar igy hozza
 --    letre): a nullazott payload helye azonnal ujrahasznosithato.
+--    Autonomous Database-en (OCI) a parancs hiba nelkul lefut, de hatastalan:
+--    a user_lobs.retention_type DEFAULT marad (az ADB kezeli a LOB-tarolast).
 -- 2. Opcionalis visszanyeres: ha a szegmens joval nagyobb a hasznalt resznel (pl.
 --    egy kimaradt retencio utan), az online MOVE ujraepiti a LOB-szegmenst. A
 --    SHRINK SPACE SecureFile-on ezt nem oldja meg (2026-12-06, OCI: 9,1 GB maradt).
