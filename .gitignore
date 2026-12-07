@@ -27,3 +27,6 @@ apex/install*.sql
 Thumbs.db
 media/
 build/
+
+# wrangler cache (account details)
+.wrangler/
