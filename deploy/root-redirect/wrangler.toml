@@ -1,0 +1,10 @@
+# Redirects https://kesesfigyelo-apex.armands.dev/ to the APEX app.
+# Deploy: npx wrangler deploy --config deploy/root-redirect/wrangler.toml
+name = "kesesfigyelo-apex-root-redirect"
+main = "worker.js"
+compatibility_date = "2026-12-07"
+workers_dev = false
+
+[[routes]]
+pattern = "kesesfigyelo-apex.armands.dev/"
+zone_name = "armands.dev"
