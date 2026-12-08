@@ -46,7 +46,7 @@ MODSZERTAN.md.
 
 ## Bizonyítékok
 
-- **Repó:** github.com/bozsikarmand/kesesfigyelo-apex (gitlab mirror)
+- **Repó:** github.com/bozsikarmand/budapest-transit-delays-apex (gitlab mirror)
 - **Éles app:** https://g2a70dee9aecf2c-kesfigyel.adb.eu-frankfurt-1.oraclecloudapps.com/ords/r/kfg/kesfig/
   (OCI Always Free ADB; helyi indítás: README + docs/TELEPITES.md)
 - **Adatminta:** `samples/` – a fő aggregátumtáblák CSV-kivonatai az élő

@@ -91,7 +91,7 @@ png_scene("media/shots/terkep.png",  f"{TMP}/s4.mp4", SD[3])
 png_scene("media/shots/elemzes.png", f"{TMP}/s5.mp4", SD[4])
 png_scene("media/shots/ai.png",      f"{TMP}/s6.mp4", SD[5], zoom_dir=-1)
 clip_scene(["media/clips/c08.mp4", "media/clips/c05.mp4"], f"{TMP}/s7.mp4", SD[6],
-           overlay=("Késésfigyelő", "Oracle APEX + Oracle Database 26ai" + chr(183) + " BKK OpenData (CC BY 4.0)" + chr(10) + "github.com/bozsikarmand/kesesfigyelo-apex"))
+           overlay=("Késésfigyelő", "Oracle APEX + Oracle Database 26ai" + chr(183) + " BKK OpenData (CC BY 4.0)" + chr(10) + "github.com/bozsikarmand/budapest-transit-delays-apex"))
 
 # ---- 2) hang: narracio idozitve + ambient zene ----
 print("== hang ==")

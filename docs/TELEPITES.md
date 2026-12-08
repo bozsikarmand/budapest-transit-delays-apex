@@ -73,7 +73,7 @@ exec apex_instance_admin.add_workspace(p_workspace => 'KFG', p_primary_schema =>
 ## 3. Séma-telepítés
 
 ```bash
-git clone https://github.com/bozsikarmand/kesesfigyelo-apex.git
+git clone https://github.com/bozsikarmand/budapest-transit-delays-apex.git
 cd kesesfigyelo-apex
 cp .env.example .env        # BKK_API_KEY (+ GROQ_API_KEY, REPLICATE opcionális)
 ./scripts/install.sh <sqlcl-kapcsolat>     # DDL + csomagok + seed + jobok (tiltva)

@@ -19,7 +19,7 @@ ORDS and APEX 26.2. Requirements: Docker with Compose v2 (or Podman with
 for the first start. No Oracle account, SQLcl or Java is needed on the host.
 
 ```bash
-git clone https://github.com/bozsikarmand/kesesfigyelo-apex.git
+git clone https://github.com/bozsikarmand/budapest-transit-delays-apex.git
 cd kesesfigyelo-apex
 ./run.sh up        # first run: pulls images, downloads APEX 26.2 and installs it (about 15-25 min)
 ./run.sh install   # KFG schema, APEX workspace, app 103 (about 1 min)
@@ -169,8 +169,8 @@ eltűnő járatok, betétjáratok) és az ismert korlátok: **MODSZERTAN.md**.
 
 ## Repó és reprodukálhatóság
 
-Nyilvános repó, fokozatos commit-előzménnyel: **github.com/bozsikarmand/kesesfigyelo-apex**
-(mirror: gitlab.com/bozsikarmand/kesesfigyelo-apex). Nulláról telepítés
+Nyilvános repó, fokozatos commit-előzménnyel: **github.com/bozsikarmand/budapest-transit-delays-apex**
+(mirror: gitlab.com/bozsikarmand/budapest-transit-delays-apex). Nulláról telepítés
 konténerben: `./run.sh up && ./run.sh install && ./run.sh test && ./run.sh demo`
 (lásd fent, Quick start); meglévő adatbázisba kézzel: `docs/TELEPITES.md`.
 
