@@ -30,3 +30,6 @@ build/
 
 # wrangler cache (account details)
 .wrangler/
+
+# Local Claude Code notes
+CLAUDE.md
