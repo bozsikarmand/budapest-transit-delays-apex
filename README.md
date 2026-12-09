@@ -3,16 +3,12 @@
 # Késésfigyelő – Budapest transit delay tracker (Oracle APEX)
 
 Késésfigyelő ("delay watcher") collects real-time data from Budapest public
-transport (BKK) every minute and shows on which route, when and where the
-timetable breaks down, and how much extra waiting time this means for
-passengers.
+transport (BKK) every minute and shows which lines run late, when and where, and how much extra waiting that causes for passengers.
 
 **Everything runs inside the Oracle database:** collection (DBMS_SCHEDULER +
 UTL_HTTP), processing (a PL/SQL protobuf decoder written for this project),
 storage (Oracle AI Database 26ai) and the web interface (Oracle APEX).
-Reason: there is no separate application server that could fail. The
-requirement to run unattended for three days is met by the database running
-continuously, and the app shows the uninterrupted run time to the millisecond.
+Reason: there is no separate application server that could fail. Running unattended for days is covered by the database running continuously, and the app shows the uninterrupted run time to the millisecond.
 
 This is the first of three versions. The same system was later ported to
 Laravel ([budapest-transit-delays-laravel](https://github.com/bozsikarmand/budapest-transit-delays-laravel))

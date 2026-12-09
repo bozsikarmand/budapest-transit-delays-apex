@@ -2,8 +2,7 @@
 
 **Budapesti közösségi közlekedés megbízhatósága valós időben.** A BKK GTFS-RT
 feedjeiből (TripUpdates, VehiclePositions, Alerts) és a statikus GTFS-ből azt
-mérem: **melyik vonalon, mikor és hol romlik el a menetrend – és mennyi plusz
-várakozást jelent ez az utasnak?**
+mérem: **mely vonalakon, mikor és hol késnek a járatok, és ez mennyi többletvárakozást okoz az utasoknak.**
 
 ## Architektúra (minden az adatbázison belül)
 
@@ -17,7 +16,7 @@ várakozást jelent ez az utasnak?**
 ```
 
 Nincs külön alkalmazásszerver – a gyűjtő életciklusa az adatbáziséval azonos,
-így a „3 nap felügyelet nélkül" az adatbázis futásával garantált (és az appban
+így a felügyelet nélküli futás az adatbázis futásával garantált (és az appban
 ezredmásodperc-pontosan bizonyított).
 
 ## Választott vonalak (12)

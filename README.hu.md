@@ -3,14 +3,12 @@
 # Késésfigyelő (Oracle APEX)
 
 A Késésfigyelő percenként gyűjti a budapesti közösségi közlekedés (BKK) valós
-idejű adatait, és megmutatja: melyik vonalon, mikor és hol romlik el a
-menetrend – és mennyi plusz várakozást jelent ez az utasnak.
+idejű adatait, és megmutatja: mely vonalakon, mikor és hol késnek a járatok, és ez mennyi többletvárakozást okoz az utasoknak.
 
 **Minden az Oracle adatbázison belül fut:** a gyűjtő (DBMS_SCHEDULER +
 UTL_HTTP), a feldolgozás (saját PL/SQL protobuf-dekóder), az adattárolás
 (Oracle AI Database 26ai) és a webes felület (Oracle APEX) is. Indok: nincs
-külön alkalmazásszerver, amely kieshet. A „3 nap felügyelet nélkül"
-követelmény az adatbázis folyamatos futásával teljesül, és az app a
+külön alkalmazásszerver, amely kieshet. A többnapos, felügyelet nélküli futást az adatbázis folyamatos futása biztosítja, és az app a
 megszakítás nélküli futás idejét ezredmásodperc-pontosan mutatja.
 
 Ez a három változat közül az első. Ugyanezt a rendszert később Laravelre

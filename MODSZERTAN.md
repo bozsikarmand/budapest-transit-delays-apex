@@ -137,8 +137,7 @@ pontosságot a többnapos adatból kalibráljuk.)
   választásom. Az egyetlen fontos eltérés, ami számít: a mutatók és a
   módszertan adatbázis-függetlenek; a gyűjtő az adatbázison belül fut mindkettőn
   (DBMS_SCHEDULER vs. pg_cron). A döntés indoka: az APEX webfelület és a
-  PL/SQL-feldolgozás egy adatbázisban, külön szerver nélkül – így a „3 nap
-  felügyelet nélkül" az adatbázis futásával azonos feltétel. (Ha PostgreSQL
+  PL/SQL-feldolgozás egy adatbázisban, külön szerver nélkül – így a felügyelet nélküli futás az adatbázis futásával azonos feltétel. (Ha PostgreSQL
   kellene, a gyűjtő egy pg_cron + plpython/psql változatban ugyanígy épülne.)
 
 - **A vonalak kiválasztása (12+1):** 1, 2, 47 villamos · 4–6 közös pálya a
@@ -156,8 +155,7 @@ pontosságot a többnapos adatból kalibráljuk.)
   (indulás) ±1 perc pontosságot ad.
 - **Hol fut**: az adatbázison belül (DBMS_SCHEDULER), élesben Oracle Cloud
   Always Free Autonomous Database (eu-frankfurt-1). A „hol fusson" kérdésnél
-  három opciót mérlegeltem: a saját gépem azért esett ki, mert a „3 nap
-  felügyelet nélkül" feltételét tenné kockázatosabbá (alvás, újraindulás);
+  három opciót mérlegeltem: a saját gépem azért esett ki, mert a többnapos, felügyelet nélküli futást tenné kockázatosabbá (alvás, újraindulás);
   a GitHub Action perces ütemezésre nem való, és az adatbázist akkor is
   máshol kellene tartani. Az OCI Always Free azért nyert: nulla forintért
   ad egy 7/24 adatbázist ÉS a hozzá tartozó APEX-webfelület tárhelyét egyben
