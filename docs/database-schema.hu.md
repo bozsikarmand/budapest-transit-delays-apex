@@ -1,3 +1,5 @@
+[English](database-schema.md) · **Magyar**
+
 # Adatbázis-séma (KFG séma)
 
 A nyers (raw) és a feldolgozott (parsed) adat **szigorúan külön táblákban**:

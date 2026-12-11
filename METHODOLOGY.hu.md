@@ -1,3 +1,5 @@
+[English](METHODOLOGY.md) · **Magyar**
+
 # Módszertan – Késésfigyelő
 
 Ebben a dokumentumban elmesélem, **hogyan és miért mérem** a megbízhatóságot:

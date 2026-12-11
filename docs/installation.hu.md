@@ -1,3 +1,5 @@
+[English](installation.md) · **Magyar**
+
 # Helyi telepítés nulláról
 
 > **Gyors út (ajánlott): minden konténerben, egy parancssorral.** Csak Docker
@@ -141,7 +143,7 @@ kfg_fetch.run_static_fetch; end;` – a javított betöltő (BYTE-biztos chunk +
 O(n) scan) perc alatt lefut. A korábbi „óra katik akadozás / ORA-06502 a
 16%-nál" hibák root cause-sal javítva: `db/packages/kfg_gtfs_static.pkb`
 (chunk 7000 karakter, mert az UTF-8 multibyte átlépheti a varchar2(32767)
-bájtkorlátját) és `scripts/adb_stop_times_load.sql`. Részletek: MODSZERTAN.md.
+bájtkorlátját) és `scripts/adb_stop_times_load.sql`. Részletek: [METHODOLOGY.hu.md](../METHODOLOGY.hu.md).
 
 Ismert környezeti sajátosság (OCI Always Free, 0,2 ECPU): a napi statikus
 betöltés közben a perces gyűjtő lefojtva mehet (a ~460 MB-os feldolgozás a
