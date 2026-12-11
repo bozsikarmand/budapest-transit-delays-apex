@@ -1,3 +1,5 @@
+*Internal working note, Hungarian only.*
+
 # Késésfigyelő – terv és helyzet (egy oldal)
 
 **Budapesti közösségi közlekedés megbízhatósága valós időben.** A BKK GTFS-RT
@@ -32,7 +34,7 @@ Nem „hány perc a késés", hanem **megbízhatósági pontszám** (0–100): m
 indulási késés + P90 + a >5 perces késések aránya; sűrű vonalon a menetrendi
 késés helyett a **követési szabálytalanság** (CV → plusz várakozás másodpercben,
 utasnyelven). Minden számhoz megfigyelésszám tartozik. A teljes indoklás:
-MODSZERTAN.md.
+METHODOLOGY.hu.md.
 
 ## Hogyan áll a munka (az 1.0-s kiadáskor)
 
@@ -47,6 +49,6 @@ MODSZERTAN.md.
 
 - **Repó:** github.com/bozsikarmand/budapest-transit-delays-apex (gitlab mirror)
 - **Éles app:** https://g2a70dee9aecf2c-kesfigyel.adb.eu-frankfurt-1.oraclecloudapps.com/ords/r/kfg/kesfig/
-  (OCI Always Free ADB; helyi indítás: README + docs/TELEPITES.md)
+  (OCI Always Free ADB; helyi indítás: README + docs/installation.hu.md)
 - **Adatminta:** `samples/` – a fő aggregátumtáblák CSV-kivonatai az élő
   rendszerből (`scripts/export_samples.sql` újragenerálja)

@@ -1,3 +1,5 @@
+*Internal working note, Hungarian only.*
+
 # OCI visszaportolási runbook (2026-10-19 javítócsomag)
 
 A `c86c91b` commit tartalmának éles (OCI Always Free ADB) telepítése.

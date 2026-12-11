@@ -1,3 +1,5 @@
+*Internal working note, Hungarian only.*
+
 # Fejlesztési irányok (TODO)
 
 Amit **még nem valósítottam meg**, azt itt gyűjtöttem össze a továbbfejlesztéshez. Ahol „helyettesítő" megoldás van, az most is működik; a lista a
