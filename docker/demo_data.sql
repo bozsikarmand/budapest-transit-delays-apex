@@ -503,7 +503,7 @@ declare
                                           median_dep_delay, p90_dep_delay, avg_dep_delay, pct_dep_gt5)
           values (g_r(i).id, l_day, h, l_obs, l_tu, l_med, l_p90, l_avg, l_pct);
 
-          -- planned vs. observed trips (count comparison, MODSZERTAN 1.1)
+          -- planned vs. observed trips (count comparison, METHODOLOGY 1.1)
           l_miss := case when dbms_random.value < 0.8 then 0 else trunc(dbms_random.value(1, 3)) end
                     + case when l_inc > 1 then trunc(dbms_random.value(1, 5)) else 0 end;
           l_mobs := round(l_tu * 34 * noise(0.08) * l_frac);

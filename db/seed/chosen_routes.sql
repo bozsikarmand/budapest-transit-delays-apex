@@ -1,7 +1,7 @@
 -- ============================================================================
 -- seed/chosen_routes.sql - A vizsgalt (kivalasztott) vonalak
 --
--- Szempontok (lasd MODSZERTAN.md):
+-- Szempontok (lasd METHODOLOGY.md):
 --   * mindharom jarmutipus: villamos (0), busz (3), trolibusz (11)
 --   * 4-6 kombinalt vonal = sűrű vonal (csucsidoben 2-3 percenkent) ->
 --     a kovetesi ido / osszetorlodas vizsgalatanak alapja

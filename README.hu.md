@@ -60,7 +60,7 @@ konténereket, az adat megmarad), `./run.sh clean` (a köteteket is törli).
   az SQLcl 26.3 is letöltődik.
 
 Kézi telepítés meglévő adatbázisba (Java 21 + SQLcl):
-[docs/TELEPITES.md](docs/TELEPITES.md).
+[docs/installation.hu.md](docs/installation.hu.md).
 
 ## Beállítások
 
@@ -135,7 +135,7 @@ Az adatbázis-csomagok a [db/packages](db/packages) könyvtárban vannak:
 `kfg_fetch` (gyűjtés), `kfg_gtfs_rt` (protobuf-dekóder), `kfg_parse`,
 `kfg_gtfs_static`, `kfg_zip`, `kfg_metrics`, `kfg_notify` (ntfy), `kfg_conf`,
 valamint a teszt-segédcsomagok, `kfg_test` és `kfg_test_enc`. A séma
-leírása: [docs/adatbazis-sema.md](docs/adatbazis-sema.md).
+leírása: [docs/database-schema.hu.md](docs/database-schema.hu.md).
 
 ## Választott vonalak (12+1)
 
@@ -182,7 +182,7 @@ push-sal**, **PWA** (telepíthető), **világos és sötét téma**,
 
 - **Folyamatosság:** az Adatminőség oldalon ezredmásodperc-pontos számláló
   mutatja a megszakítás nélküli futást, a lyukak táblája üres marad.
-  Definíció és mérési mód: [MODSZERTAN.md](MODSZERTAN.md).
+  Definíció és mérési mód: [METHODOLOGY.hu.md](METHODOLOGY.hu.md).
 - **Adatmennyiség:** minden számhoz megfigyelésszám tartozik. A
   `scripts/export_samples.sql` az aggregált adatot CSV-be menti; a
   [samples/](samples/README.md) csomag az élő rendszerből készült
@@ -197,7 +197,7 @@ push-sal**, **PWA** (telepíthető), **világos és sötét téma**,
   `./run.sh test` vagy `scripts/run_tests.sh [kapcsolat]`.
 - **Promóvideó:** AI-generált háttérfelvételekkel és magyar narrációval
   készült; a szkriptek: `scripts/build_promo_v3.py` és `scripts/narration.py`.
-  Bemutató: [prezentacio/](prezentacio/kesesfigyelo-bemutato.html).
+  Bemutató: [presentation/](presentation/kesesfigyelo.hu.html).
 
 ## Módszertan
 
@@ -207,7 +207,7 @@ torzíthatja el egy egész vonal képét. Sűrű vonalon a menetrendi késés he
 a **követési szabálytalanságot** mérem (a CV-t plusz várakozási percre
 váltva), mert az utas úgyis az elsőre száll fel. A teljes indoklás, a feed
 csapdái (becslés vs. tényleges idő, eltűnő járatok, betétjáratok) és az
-ismert korlátok: [MODSZERTAN.md](MODSZERTAN.md).
+ismert korlátok: [METHODOLOGY.hu.md](METHODOLOGY.hu.md).
 
 ## Üzemeltetés
 
@@ -235,7 +235,7 @@ app csak olvas. Telepítési eszközök:
   deploy/root-redirect/wrangler.toml`).
 - A `kfg-theme.js` statikus fájlt import után kézzel kell feltölteni, mert az
   APEXlang import a JS statikus fájlokat nem kezeli (lásd
-  [docs/TELEPITES.md](docs/TELEPITES.md)).
+  [docs/installation.hu.md](docs/installation.hu.md)).
 
 ## A repó felépítése
 
@@ -249,7 +249,7 @@ app csak olvas. Telepítési eszközök:
 | `samples/` | CSV-export az élő rendszerből |
 | `deploy/` | Cloudflare Worker a domain-átirányításhoz |
 | `docs/` | Telepítés, séma, fejlesztési irányok, tervek |
-| `prezentacio/` | HTML-bemutató |
+| `presentation/` | HTML-bemutató |
 
 ## Az 1.0-s kiadás (2026-10-26) óta készült bővítések
 
@@ -288,7 +288,7 @@ hibajavítások külön commitokban vannak):
 
 A natív Web Push (VAPID) és az OCI e-mail nincs megvalósítva; mindkettőt a
 kulcs nélküli ntfy push helyettesíti. Ezeket és a további ötleteket a
-[docs/FEJLESZTESI-IRANYOK.md](docs/FEJLESZTESI-IRANYOK.md) tartja nyilván.
+[docs/roadmap.hu.md](docs/roadmap.hu.md) tartja nyilván.
 
 ## Licenc
 

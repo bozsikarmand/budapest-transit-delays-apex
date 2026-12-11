@@ -2,7 +2,7 @@
 -- kfg_zip.pks - ZIP olvaso
 --
 -- Kicsomagolas: APEX_ZIP (Oracle-által tamogatott, ADB-n is elerheto).
--- Döntés (MODSZERTAN.md): az eredeti tisztan PL/SQL inflate-ot készítettunk,
+-- Döntés (METHODOLOGY.md): az eredeti tisztan PL/SQL inflate-ot készítettunk,
 -- de az UTL_COMPRESS.LZ_UNCOMPRESS 26ain ellenorzi az Adler32-t, igy a nyers
 -- deflate folyamra nem hasznalhato.
 -- Fajllista: sajat central-directory bejaras (inflalas nelkul, czoma fuggoseg

@@ -1,7 +1,7 @@
 -- ============================================================================
 -- kfg_metrics.pks - Aggregalt elemzesi mutatok epitese (idempotens)
 -- A "hany perc keses" csak kiindulopont: medián + P90 + >5 perc arány adja
--- a megbizhatosag kepet; a pontszam a MODSZERTAN.md szerint.
+-- a megbizhatosag kepet; a pontszam a METHODOLOGY.md szerint.
 -- ============================================================================
 create or replace package kfg_metrics as
 

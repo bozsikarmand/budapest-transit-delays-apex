@@ -21,7 +21,7 @@ create table kfg_agg_headway (
 
 -- Tervezett vs. megfigyelt járatok (vonal+óra). FONTOS: az RT trip_id
 -- FUTÁR-belső azonosító, nem kapcsolható a statikus GTFS trip_id-hez -
--- ezért DARABSZÁM-összevetés (MODSZERTAN 1.1).
+-- ezért DARABSZÁM-összevetés (METHODOLOGY 1.1).
 create table kfg_agg_missing (
   route_id        varchar2(64) not null,
   nap             date         not null,
@@ -91,7 +91,7 @@ create table kfg_alert_feed (
 
 -- RT trip -> statikus GTFS trip parositas: a FUTAR trip_id nem egyezik a
 -- statikus trip_id-vel, de route + direction + indulasi ido alapjan
--- azonosithato (MODSZERTAN 1.1). Ahol a realcity ext nem ad menetrendi
+-- azonosithato (METHODOLOGY 1.1). Ahol a realcity ext nem ad menetrendi
 -- idot (pl. 4-6), innen szamoljuk a kest.
 create table kfg_trip_map (
   rt_trip_id    varchar2(256) primary key,

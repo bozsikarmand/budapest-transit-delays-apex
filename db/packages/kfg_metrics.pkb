@@ -80,7 +80,7 @@ create or replace package body kfg_metrics as
   -- Megbizhatosagi pontszam: 100 - buntetesek
   --   - atlagos keses alapjan: min(avg_mp, 600)/600 * 50
   --   - >5 perc megfigyelesek aranya * 50
-  -- (Reszletes indoklas: MODSZERTAN.md. A mutatot az adatok alapjan fogjuk
+  -- (Reszletes indoklas: METHODOLOGY.md. A mutatot az adatok alapjan fogjuk
   --  hangolni - ez a v0 definicio.)
   -- --------------------------------------------------------------------------
   function reliability_score(p_route_id in varchar2, p_day in date) return number is

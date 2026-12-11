@@ -28,4 +28,4 @@ bármikor újragenerálja.
 sql -name <kapcsolat> @scripts/export_samples.sql
 ```
 
-Oszlopdefiníciók: [docs/adatbazis-sema.md](../docs/adatbazis-sema.md).
+Oszlopdefiníciók: [docs/database-schema.hu.md](../docs/database-schema.hu.md).

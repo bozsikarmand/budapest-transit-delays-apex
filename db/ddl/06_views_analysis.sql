@@ -6,7 +6,7 @@
 
 -- Megallosinti INDULASI keses-megfigyelesek a TripUpdates-bol.
 --
--- FONTOS (MODSZERTAN.md 1.1): a BKK feedje a StopTimeEvent-ben NEM kuldi a
+-- FONTOS (METHODOLOGY.md 1.1): a BKK feedje a StopTimeEvent-ben NEM kuldi a
 -- delay mezot - a realcity kiterjesztesben (gtfs-realtime-realcity.proto,
 -- mezo 1006) azonban megkapjuk a MENETRENDI idopontokat is. A kesest ezert
 -- a feed ket ertekebol szamoljuk:

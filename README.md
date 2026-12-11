@@ -58,7 +58,7 @@ Other commands: `./run.sh status`, `./run.sh sql` (SQLcl session as KFG),
   downloaded as well.
 
 Manual installation into an existing database (Java 21 + SQLcl):
-[docs/TELEPITES.md](docs/TELEPITES.md) (Hungarian).
+[docs/installation.md](docs/installation.md).
 
 ## Configuration
 
@@ -133,7 +133,7 @@ Database packages are in [db/packages](db/packages): `kfg_fetch` (collection),
 `kfg_gtfs_rt` (protobuf decoder), `kfg_parse`, `kfg_gtfs_static`, `kfg_zip`,
 `kfg_metrics`, `kfg_notify` (ntfy), `kfg_conf` and the test helpers
 `kfg_test`, `kfg_test_enc`. Schema description:
-[docs/adatbazis-sema.md](docs/adatbazis-sema.md) (Hungarian).
+[docs/database-schema.md](docs/database-schema.md).
 
 ## Selected routes (12+1)
 
@@ -179,7 +179,7 @@ table, and a Hungarian/English interface (see below).
 
 - **Continuity:** the Data quality page shows a millisecond counter of the
   uninterrupted run, and the gap table stays empty. Definition and
-  measurement: [MODSZERTAN.md](MODSZERTAN.md) (Hungarian).
+  measurement: [METHODOLOGY.md](METHODOLOGY.md).
 - **Data volume:** every figure has an observation count.
   `scripts/export_samples.sql` exports the aggregated data to CSV; the
   [samples/](samples/README.md) package was taken from the live system on
@@ -195,7 +195,7 @@ table, and a Hungarian/English interface (see below).
 - **Promo video:** made with AI-generated background footage and Hungarian
   narration; the scripts are `scripts/build_promo_v3.py` and
   `scripts/narration.py`. A presentation is in
-  [prezentacio/](prezentacio/kesesfigyelo-bemutato.html) (Hungarian).
+  [presentation/](presentation/kesesfigyelo.hu.html) (Hungarian).
 
 ## Methodology
 
@@ -206,7 +206,7 @@ distort the picture of a whole route. On frequent routes the app measures
 timetable delay, because passengers take the first vehicle anyway. The full
 reasoning, the traps in the feed (prediction vs actual time, vanishing trips,
 short-turn services) and the known limits are in
-[MODSZERTAN.md](MODSZERTAN.md) (Hungarian).
+[METHODOLOGY.md](METHODOLOGY.md).
 
 ## Deployment
 
@@ -234,7 +234,7 @@ only reads it. Deployment tooling:
   deploy/root-redirect/wrangler.toml`).
 - The static file `kfg-theme.js` must be uploaded by hand after import,
   because the APEXlang import does not handle JS static files (see
-  [docs/TELEPITES.md](docs/TELEPITES.md)).
+  [docs/installation.md](docs/installation.md)).
 
 ## Repository layout
 
@@ -247,8 +247,8 @@ only reads it. Deployment tooling:
 | `tests/` | PL/SQL test packages and `run_tests.sql` |
 | `samples/` | CSV export from the live system |
 | `deploy/` | Cloudflare Worker for the domain redirect |
-| `docs/` | Installation, schema, development directions, plans (Hungarian) |
-| `prezentacio/` | HTML presentation (Hungarian) |
+| `docs/` | Installation and schema (English and Hungarian); roadmap and plans (Hungarian) |
+| `presentation/` | HTML presentation (Hungarian) |
 
 ## Changes since 1.0 (2026-10-26)
 
@@ -287,7 +287,7 @@ bug fixes are in separate commits):
 
 Native Web Push (VAPID) and OCI e-mail are not implemented; ntfy push without
 keys replaces both. These and further ideas are tracked in
-[docs/FEJLESZTESI-IRANYOK.md](docs/FEJLESZTESI-IRANYOK.md) (Hungarian).
+[docs/roadmap.hu.md](docs/roadmap.hu.md) (Hungarian).
 
 ## Licence
 
