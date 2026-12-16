@@ -131,7 +131,9 @@ create or replace package body kfg_test_anal as
 
     select count(*), max(pred_score) into l_n, l_score
     from kfg_pred_next
-    where route_id = c_route and pred_nap = l_bp;
+    where route_id = c_route
+      -- a kovetkezo ora napja: 23 ora utan mar a holnapi nap
+      and pred_nap = trunc(cast(systimestamp at time zone 'Europe/Budapest' as date) + 1/24);
 
     kfg_test.assert_eq('predikcio: sor keszult', 1, l_n);
     kfg_test.assert_true('predikcio: pontszam 0..100 kozott', l_score between 0 and 100);
