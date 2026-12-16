@@ -521,12 +521,14 @@ create or replace package body kfg_metrics as
 
     -- push az ujonnan keletkezett riasztasokrol (hiba sosem allhatja le az epites)
     for r in (
-      select sr.route_short_name, af.ora, af.hourly_pct_gt5, af.daily_pct_gt5
+      select af.route_id, sr.route_short_name, af.ora, af.hourly_pct_gt5, af.daily_pct_gt5
       from kfg_alert_feed af
       join kfg_st_route sr on sr.route_id = af.route_id
       where af.nap = coalesce(p_day, trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)))
     ) loop
-      l_kulcs := r.route_short_name || '-' || r.ora;
+      -- ugyanaz a kulcs, mint az l_elott-ben (route_id): a rovid nevvel minden
+      -- ujraepiteskor ujnak latszott a regi riasztas is
+      l_kulcs := r.route_id || '-' || r.ora;
       l_utan(l_kulcs) := 1;
       if not l_elott.exists(l_kulcs) then
         begin
