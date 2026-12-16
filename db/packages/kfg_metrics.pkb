@@ -83,14 +83,16 @@ create or replace package body kfg_metrics as
   -- (Reszletes indoklas: METHODOLOGY.md. A mutatot az adatok alapjan fogjuk
   --  hangolni - ez a v0 definicio.)
   -- --------------------------------------------------------------------------
-  function reliability_score(p_route_id in varchar2, p_day in date) return number is
+  function reliability_score(p_route_id in varchar2, p_day in date,
+                             p_hour in integer default null) return number is
     l_avg number;
     l_pct number;
   begin
     select avg(avg_dep_delay), avg(pct_dep_gt5)
     into l_avg, l_pct
     from kfg_agg_route_hour
-    where route_id = p_route_id and nap = p_day;
+    where route_id = p_route_id and nap = p_day
+      and (p_hour is null or ora = p_hour);
 
     if l_avg is null then
       return null;  -- nincs eleg adat
@@ -565,7 +567,8 @@ create or replace package body kfg_metrics as
       route_id, pred_nap, pred_ora, pred_score, days_used, computed_at)
     select r.route_id, l_ma, l_kov_ora,
            round(least(greatest(coalesce(
-             (select avg(kfg_metrics.reliability_score(a.route_id, a.nap))
+             -- az adott ora pontszama, nem a teljes napoke
+             (select avg(kfg_metrics.reliability_score(a.route_id, a.nap, a.ora))
                 from kfg_agg_route_hour a
                where a.route_id = r.route_id
                  and a.nap < l_ma

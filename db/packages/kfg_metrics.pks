@@ -17,8 +17,10 @@ create or replace package kfg_metrics as
   -- epitik ujra. p_full = true: teljes napi ujraepites (ejszakai KFG_BUILD_FULL job)
   procedure build_all(p_full in boolean default false);
 
-  -- Megbizhatosagi pontszam 0..100 a vonal+nap alapjan (modszertan szerint)
-  function reliability_score(p_route_id in varchar2, p_day in date) return number;
+  -- Megbizhatosagi pontszam 0..100 a vonal+nap alapjan (modszertan szerint);
+  -- p_hour megadasakor csak a nap adott orajabol
+  function reliability_score(p_route_id in varchar2, p_day in date,
+                             p_hour in integer default null) return number;
 
   -- Retencio (lasd a torzs kommentjet) - a build_all hivja
   procedure purge_old_data;

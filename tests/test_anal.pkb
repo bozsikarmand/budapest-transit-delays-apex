@@ -151,6 +151,46 @@ create or replace package body kfg_test_anal as
       raise;
   end test_prediction;
 
+  -- Elorejelzes: a korabbi napok AZONOS orajanak pontszamabol keszul, nem a
+  -- teljes napok pontszamabol. A kovetkezo ora tegnap kesesmentes volt (100
+  -- pont), a nap tobbi oraja nagyon rossz (0 pont).
+  procedure test_prediction_hour is
+    l_kov date := trunc(cast(systimestamp at time zone 'Europe/Budapest' as date), 'hh24') + 1/24;
+    l_nap date := trunc(l_kov);
+    l_ora integer := to_number(to_char(l_kov, 'hh24'));
+    l_score number;
+    l_days integer;
+    procedure takarit is
+    begin
+      delete from kfg_pred_next where route_id = c_route;
+      delete from kfg_agg_route_hour where route_id = c_route;
+      commit;
+    end;
+  begin
+    for i in 0 .. 23 loop
+      insert into kfg_agg_route_hour (route_id, nap, ora, obs_count, avg_dep_delay, pct_dep_gt5)
+      values (c_route, l_nap - 1, i, 100,
+              case when i = l_ora then 0 else 600 end,
+              case when i = l_ora then 0 else 100 end);
+    end loop;
+    commit;
+
+    kfg_metrics.build_prediction;
+
+    select max(pred_score), max(days_used) into l_score, l_days
+    from kfg_pred_next
+    where route_id = c_route and pred_nap = l_nap and pred_ora = l_ora;
+
+    kfg_test.assert_eq('predikcio: az adott ora pontszama szamit', 100, l_score);
+    kfg_test.assert_eq('predikcio: egy korabbi nap', 1, l_days);
+    takarit;
+  exception
+    when others then
+      rollback;
+      takarit;
+      raise;
+  end test_prediction_hour;
+
   procedure run is
   begin
     dbms_output.put_line('== kfg_test_anal ==');
@@ -158,6 +198,7 @@ create or replace package body kfg_test_anal as
     test_headway;
     test_trip_map;
     test_prediction;
+    test_prediction_hour;
     unseed_static;
     commit;
   exception
