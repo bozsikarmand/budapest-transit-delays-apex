@@ -111,8 +111,9 @@ EOF
 
 **AI tool:** with SQLcl 26.3 + APEX 26.2 the `keses_adatok` tool comes with
 the app import (`kfg-asszisztens.apx` contains it); no manual step is needed.
-With older combinations (e.g. APEX 26.1) apexlang did not support it – after
-the app import it has to be added once, by hand, in APEX Builder, following
+The OCI variant on APEX 26.1.6 also brings it: checked after the import of
+2026-12-17. With older combinations apexlang did not support it – after
+the app import it had to be added once, by hand, in APEX Builder, following
 the step-by-step guide at the top of
 `apex/shared-components/ai-agents/keses-adatok-tool.sql` (AI Agents → KFG
 asszisztens → Tools → Create). Without it the assistant fails with "An

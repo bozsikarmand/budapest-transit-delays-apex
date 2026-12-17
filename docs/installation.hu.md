@@ -109,7 +109,8 @@ EOF
 
 **AI-eszköz:** SQLcl 26.3 + APEX 26.2 esetén a `keses_adatok` eszköz az
 app-importtal jön (a `kfg-asszisztens.apx` tartalmazza), kézi lépés nem kell.
-Régebbi kombinációnál (pl. APEX 26.1) az apexlang nem támogatta – az app-import után egyszer, kézzel kell felvenni az
+Az OCI-s változattal APEX 26.1.6-on is jön (a 2026-12-17-i import után ellenőrizve).
+Régebbi kombinációnál az apexlang nem támogatta – az app-import után egyszer, kézzel kellett felvenni az
 APEX Builderben az `apex/shared-components/ai-agents/keses-adatok-tool.sql`
 fájl elején lévő lépésenkénti útmutató szerint (AI Agents → KFG asszisztens →
 Tools → Create). Enélkül az asszisztens „An unexpected error"-ral elszáll.
