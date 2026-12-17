@@ -4333,14 +4333,14 @@ textMessage PLUG_FOOTER_38 (
 
 textMessage PLUG_FOOTER_39 (
     message {
-        text: The table shows the reliability score expected for the next hour by line – the forecast is based on the average of the same hour on previous days (the number of history days is always shown). As more multi-day data accumulates, the forecast becomes more accurate, and the system will also store the back-measurement.
+        text: The table shows the reliability score expected for the next hour by line – the forecast is based on the average of the same hour on previous days (the number of history days is always shown; with fewer than 3 history days no score is given, because a single unusual day would decide it). As more multi-day data accumulates, the forecast becomes more accurate, and the system will also store the back-measurement.
         language: en
     }
 )
 
 textMessage PLUG_FOOTER_39 (
     message {
-        text: A táblázat a következő órára várható megbízhatósági pontszámot mutatja vonalanként - az előrejelzés az adott óra korábbi napokbeli átlagán alapul (az előzmény-napok száma mindig látható). Ahogy gyűlik a többnapos adat, az előrejelzés egyre pontosabb lesz, és a rendszer a későbbiekben a visszamérést is tárolja.
+        text: A táblázat a következő órára várható megbízhatósági pontszámot mutatja vonalanként - az előrejelzés az adott óra korábbi napokbeli átlagán alapul (az előzmény-napok száma mindig látható; 3 napnál kevesebb előzménynél nincs pontszám, mert egyetlen kiugró nap döntené el). Ahogy gyűlik a többnapos adat, az előrejelzés egyre pontosabb lesz, és a rendszer a későbbiekben a visszamérést is tárolja.
         language: hu
     }
 )
@@ -4543,14 +4543,14 @@ textMessage PLUG_FOOTER_7 (
 
 textMessage PLUG_FOOTER_8 (
     message {
-        text: The table shows the reliability score expected for the next hour by line – the forecast is based on the average of the same hour on previous days (the number of history days is always shown). As more multi-day data accumulates, the forecast becomes more accurate, and the system will also store the back-measurement.
+        text: The table shows the reliability score expected for the next hour by line – the forecast is based on the average of the same hour on previous days (the number of history days is always shown; with fewer than 3 history days no score is given, because a single unusual day would decide it). As more multi-day data accumulates, the forecast becomes more accurate, and the system will also store the back-measurement.
         language: en
     }
 )
 
 textMessage PLUG_FOOTER_8 (
     message {
-        text: A táblázat a következő órára várható megbízhatósági pontszámot mutatja vonalanként - az előrejelzés az adott óra korábbi napokbeli átlagán alapul (az előzmény-napok száma mindig látható). Ahogy gyűlik a többnapos adat, az előrejelzés egyre pontosabb lesz, és a rendszer a későbbiekben a visszamérést is tárolja.
+        text: A táblázat a következő órára várható megbízhatósági pontszámot mutatja vonalanként - az előrejelzés az adott óra korábbi napokbeli átlagán alapul (az előzmény-napok száma mindig látható; 3 napnál kevesebb előzménynél nincs pontszám, mert egyetlen kiugró nap döntené el). Ahogy gyűlik a többnapos adat, az előrejelzés egyre pontosabb lesz, és a rendszer a későbbiekben a visszamérést is tárolja.
         language: hu
     }
 )
@@ -6815,6 +6815,20 @@ textMessage KFG_POST_TITLE (
 textMessage KFG_POST_TITLE (
     message {
         text: Az 1.0-s kiadás (2026-10-26) óta készült bővítések
+        language: hu
+    }
+)
+
+textMessage KFG_KEVES_ADAT (
+    message {
+        text: not enough data
+        language: en
+    }
+)
+
+textMessage KFG_KEVES_ADAT (
+    message {
+        text: kevés adat
         language: hu
     }
 )

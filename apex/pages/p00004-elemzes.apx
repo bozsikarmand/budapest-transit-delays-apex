@@ -117,8 +117,11 @@ page 4 (
             type: sqlQuery
             sqlQuery:
                 ```sql
+                -- 3 napnal kevesebb elozmenynel egy-egy kiugro nap donti el a
+                -- pontszamot, ezert azt nem mutatjuk
                 select r.route_short_name as VONAL,
-                       p.pred_score as VART_PONTSZAM,
+                       case when p.days_used >= 3 then to_char(p.pred_score)
+                            else apex_lang.message('KFG_KEVES_ADAT') end as VART_PONTSZAM,
                        p.days_used as ELOZETT_NAPOK
                 from kfg_pred_next p
                 join kfg_st_route r on r.route_id = p.route_id
