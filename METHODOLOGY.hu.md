@@ -186,16 +186,16 @@ pontosságot a többnapos adatból kalibráljuk.)
 
 ## 5. Az ismert korlátaim (őszintén)
 
-- **Menetrendi horgony két forrásból**: a késést a feed `StopTimeUpdate`-jainak
+- **Menetrend szerinti időpont két forrásból**: a késést a feed `StopTimeUpdate`-jainak
   `schedule_relationship`-adata (realcity-kiterjesztés) adja; ha hiányzik, a
   statikus GTFS `stop_times`-ából számoljuk (`kfg_trip_map`-on át). Amíg a
   statikus betöltés folyamatban van / új instance-nél, egyes vonalaknál (pl. a
-  4-6-nál, amelynek STU-i gyakran horgony nélkül jönnek) a medián késés
+  4-6-nál, amelynek STU-i gyakran menetrend szerinti időpont nélkül jönnek) a medián késés
   átmenetileg NULL lehet megfigyelésszám mellett is - ez indulási állapot,
   nem hiba; az óránkénti build a következő körben kitölti.
 - **Az „8E 0 perc" jelenség**: a FUTÁR a hétvégén is küldhet **D-betűs
   (dinamikusan hozzáadott) járatokat** olyan route_id-kra, amelyek menetrend
-  szerint nem közlekednek - ezekhez nincs menetrendi horgony, így a késésük
+  szerint nem közlekednek - ezekhez nincs menetrend szerinti időpont, így a késésük
   0/NULL, az obs-számuk viszont magas. A jelenség a BKK feed sajátossága,
   a rendszer hűen rögzíti.
 - **OCI Always Free ADB (0,2 ECPU) sajátosságok**: a perces parse job hosszan
@@ -211,7 +211,7 @@ pontosságot a többnapos adatból kalibráljuk.)
 - Az eltűnő járművek oka (GPS-hiba vs. tényleges kiesés) a feedből nem
   dönthető el: a `schedule_relationship` és az ismétlődés vizsgálatával
   becsüljük, és a bizonytalanságot jelöljük.
-- A statikus GTFS betoltese (410 MB stop_times, PL/SQL) percekig tart -
-  ezert fut ejjel 3:40-kor.
-- Minden tarolt ido UTC (a scheduler-job sessionok es az SQLcl session
-  idozonaja eltert - lasd a tortenetet a repoban); a megjelenites Europe/Budapest.
+- A statikus GTFS betöltése (410 MB stop_times, PL/SQL) percekig tart -
+  ezért fut éjjel 3:40-kor.
+- Minden tárolt idő UTC (a scheduler-job sessionök és az SQLcl session
+  időzónája eltért - lásd a történetet a repóban); a megjelenítés Europe/Budapest.

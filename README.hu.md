@@ -122,7 +122,7 @@ A legfontosabb döntések:
   és parse-szinten. Ugyanazt az adatot kétszer betölteni nem lehet; ezt teszt
   ellenőrzi.
 - **Hibatűrés:** egy kiesett lekérdezés sosem állítja le a gyűjtőt. Minden
-  hívás naplózva van, így a lyukak kimutathatók. Az őrfolyamat szükség esetén
+  hívás naplózva van, így a lyukak kimutathatók. A felügyeleti folyamat szükség esetén
   újraindítja a gyűjtést.
 - **Retenció** a 20 GB-os Always Free keret betartásához: nyers payload 3 óra,
   STU 26 óra (2026-10-19-én 4 óráról emelve, mert a 4 órás ablakkal a napi
