@@ -37,6 +37,11 @@ Három, az adatban rejtve lévő tulajdonság, amit a nyers feedből kellett és
    realcity-kiterjesztés nem küldi (pl. a 4-6 esetében egyáltalán nem).
    A hiányzó-járat elemzés ettől függetlenül vonal+óra szinten marad.
 
+**Statikus idők és az elfogadott sáv:** a statikus indulási idő a GTFS
+szolgáltatási nap kezdetétől számít, ami budapesti idő szerint dél mínusz 12 óra.
+Az óraátállítás két napján ez egy órával eltér az éjféltől. A −5 perc és +3 óra
+közötti sávon kívüli késés hibás adat, és egyik késésmutatóba sem számít bele.
+
 A `VehiclePositions` timestampje a **fedélzeti GPS-állapot** ideje: ez közelebb
 áll a tényleges eseményhez.
 

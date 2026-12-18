@@ -16,7 +16,17 @@
 -- A keses forrasa soronkent:
 --   1) realcity ext (scheduled_departure) - ahol a feed kuldi
 --   2) statikus GTFS a kfg_trip_map parositason at - ahol nem (pl. 4-6)
+--
+-- A szolgaltatasi nap kezdete a GTFS szerint "del minusz 12 ora", nem ejfel:
+-- a ketto az oraatallitas ket napjan egy oraval elter.
+-- A -5 perc es +3 ora kozotti savon kivuli keses hibas adat, kimarad; a
+-- menetrendi ido nelkuli sorok (keses_mp = null) megmaradnak.
 create or replace view kfg_vw_dep_delay_obs as
+select stu_id, trip_id, route_id, direction_id, vehicle_id, stop_id, stop_sequence,
+       becsult_indulas_epoch, menetrendi_indulas_epoch, keses_mp,
+       departure_delay, departure_uncertainty, schedule_relationship, keses_forrasa,
+       observed_at, nap, ora
+from (
 select
   s.stu_id,
   s.trip_id,
@@ -28,16 +38,16 @@ select
   s.departure_time                             as becsult_indulas_epoch,
   coalesce(s.sched_departure_time,
            case when m.static_trip_id is not null and st2.departure_secs is not null
-                then (cast(sys_extract_utc(from_tz(to_timestamp(t.trip_start_date, 'YYYYMMDD'),
+                then round((cast(sys_extract_utc(from_tz(to_timestamp(t.trip_start_date, 'YYYYMMDD') + interval '12' hour,
                                                     'Europe/Budapest')) as date)
-                      - date '1970-01-01') * 86400 + st2.departure_secs
+                      - date '1970-01-01') * 86400) - 43200 + st2.departure_secs
            end)                                as menetrendi_indulas_epoch,
   (s.departure_time
      - coalesce(s.sched_departure_time,
                 case when m.static_trip_id is not null and st2.departure_secs is not null
-                     then (cast(sys_extract_utc(from_tz(to_timestamp(t.trip_start_date, 'YYYYMMDD'),
+                     then round((cast(sys_extract_utc(from_tz(to_timestamp(t.trip_start_date, 'YYYYMMDD') + interval '12' hour,
                                                          'Europe/Budapest')) as date)
-                           - date '1970-01-01') * 86400 + st2.departure_secs
+                           - date '1970-01-01') * 86400) - 43200 + st2.departure_secs
                 end))                         as keses_mp,
   s.departure_delay,
   s.departure_uncertainty,
@@ -56,7 +66,9 @@ left join kfg_trip_map m
 left join kfg_st_stop_time st2
   on st2.trip_id = m.static_trip_id and st2.stop_sequence = s.stop_sequence
 where s.departure_time is not null
-  and (s.schedule_relationship is null or s.schedule_relationship = 0);
+  and (s.schedule_relationship is null or s.schedule_relationship = 0)
+)
+where keses_mp is null or keses_mp between -300 and 10800;
 
 -- Menetrendi alap: kivalasztott vonalak jaratai megalloidokkel
 create or replace view kfg_vw_scheduled_trips as

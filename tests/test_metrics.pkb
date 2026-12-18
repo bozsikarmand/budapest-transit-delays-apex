@@ -74,6 +74,68 @@ create or replace package body kfg_test_metrics as
       kfg_test.assert_eq('reliability: inline keplet = fuggveny', l_fn, l_inline);
     end;
 
+    -- Szuro: a -5 perc es +3 ora kozotti savon kivuli keses hibas adat (2026-12-18)
+    declare
+      type t_num is table of number;
+      l_delays t_num := t_num(-300, 10800, -301, 10801, 73750);
+      l_cnt integer;
+      l_min number;
+      l_max number;
+    begin
+      for i in 1 .. l_delays.count loop
+        insert into kfg_rt_stop_time_update (raw_id, trip_id, stop_sequence, stop_id,
+                                             departure_time, sched_departure_time, observed_at)
+        values (l_raw, c_trip, 10 + i, 'S-SZURO', 1792101600 + l_delays(i), 1792101600, systimestamp);
+      end loop;
+      select count(*), min(keses_mp), max(keses_mp) into l_cnt, l_min, l_max
+        from kfg_vw_dep_delay_obs where route_id = c_route and stop_id = 'S-SZURO';
+      kfg_test.assert_eq('szuro: csak a savon beluli keses marad', 2, l_cnt);
+      kfg_test.assert_eq('szuro: also hatar = -300 mp', -300, l_min);
+      kfg_test.assert_eq('szuro: felso hatar = 10800 mp', 10800, l_max);
+      -- menetrendi ido nelkuli sor (keses = null) tovabbra is latszik
+      insert into kfg_rt_stop_time_update (raw_id, trip_id, stop_sequence, stop_id, departure_time, observed_at)
+      values (l_raw, c_trip, 20, 'S-NULL', 1792101600, systimestamp);
+      select count(*) into l_cnt
+        from kfg_vw_dep_delay_obs where route_id = c_route and stop_id = 'S-NULL' and keses_mp is null;
+      kfg_test.assert_eq('szuro: keses nelkuli sor megmarad', 1, l_cnt);
+    end;
+
+    -- A szolgaltatasi nap kezdete: del minusz 12 ora (GTFS). Oraatallitaskor ez
+    -- nem ejfel: 08:00 okt. 25-en 07:00 UTC (CET), marc. 28-an 06:00 UTC (CEST).
+    declare
+      l_cnt integer;
+      procedure ellenoriz(p_nap varchar2, p_utc date) is
+        l_sched number;
+        l_epoch number := round((p_utc - date '1970-01-01') * 86400);
+      begin
+        update kfg_rt_trip_update set trip_start_date = p_nap where raw_id = l_raw and trip_id = c_trip;
+        update kfg_rt_stop_time_update set departure_time = l_epoch + 60
+         where raw_id = l_raw and stop_id = 'S-DST';
+        select max(menetrendi_indulas_epoch) into l_sched
+          from kfg_vw_dep_delay_obs where route_id = c_route and stop_id = 'S-DST';
+        kfg_test.assert_eq('szolgaltatasi nap: ' || p_nap || ' 08:00', l_epoch, l_sched);
+      end;
+    begin
+      insert into kfg_st_stop (stop_id, stop_name) values ('S-DST', 'Teszt');
+      insert into kfg_st_stop_time (trip_id, stop_sequence, stop_id, departure_secs)
+      values (c_trip, 30, 'S-DST', 8 * 3600);
+      insert into kfg_trip_map (rt_trip_id, route_id, static_trip_id, mapped_at)
+      values (c_trip, c_route, c_trip, systimestamp);
+      insert into kfg_rt_stop_time_update (raw_id, trip_id, stop_sequence, stop_id, departure_time, observed_at)
+      values (l_raw, c_trip, 30, 'S-DST', 0, systimestamp);
+      ellenoriz('20261201', to_date('2026-12-01 07:00', 'YYYY-MM-DD HH24:MI'));
+      ellenoriz('20261025', to_date('2026-10-25 07:00', 'YYYY-MM-DD HH24:MI'));
+      ellenoriz('20270328', to_date('2027-03-28 06:00', 'YYYY-MM-DD HH24:MI'));
+      -- indulasi nap nelkul nincs menetrendi ido, de a sor hiba nelkul latszik
+      update kfg_rt_trip_update set trip_start_date = null where raw_id = l_raw and trip_id = c_trip;
+      select count(*) into l_cnt
+        from kfg_vw_dep_delay_obs where route_id = c_route and stop_id = 'S-DST' and keses_mp is null;
+      kfg_test.assert_eq('szolgaltatasi nap: hianyzo indulasi nap -> null', 1, l_cnt);
+      delete from kfg_trip_map where rt_trip_id = c_trip;
+      delete from kfg_st_stop_time where trip_id = c_trip;
+      delete from kfg_st_stop where stop_id = 'S-DST';
+    end;
+
     -- takaritas
     delete from kfg_agg_route_hour where route_id = c_route;
     delete from kfg_rt_stop_time_update where raw_id = l_raw;
@@ -87,6 +149,9 @@ create or replace package body kfg_test_metrics as
     when others then
       rollback;
       begin
+        delete from kfg_trip_map where rt_trip_id = c_trip;
+        delete from kfg_st_stop_time where trip_id = c_trip;
+        delete from kfg_st_stop where stop_id = 'S-DST';
         delete from kfg_rt_stop_time_update where trip_id = c_trip;
         delete from kfg_rt_trip_update where trip_id = c_trip;
         delete from kfg_rt_raw where feed_timestamp = 1729000999;

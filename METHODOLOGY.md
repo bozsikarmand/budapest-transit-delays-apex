@@ -40,6 +40,12 @@ Three properties hidden in the data, which had to be spotted in the raw feed
    example, it never does). The missing-trip analysis stays at route+hour
    level regardless.
 
+**Static times and the accepted range:** a static departure time counts from the
+start of the GTFS service day, which is noon minus 12 hours in Budapest time.
+This differs from midnight by one hour on the two clock-change days. Delays
+outside −5 minutes to +3 hours are treated as bad data and left out of every
+delay metric.
+
 The `VehiclePositions` timestamp is the time of the **on-board GPS state**: it
 is closer to the actual event.
 
