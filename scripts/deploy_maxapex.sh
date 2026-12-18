@@ -21,6 +21,11 @@
 #
 # Elofeltetel: .env-ben GROQ_API_KEY; elmentett SQLcl-kapcsolat
 #   (conn -save maxapex-kfg -savepwd ...) - jelszo nem kerulhet a repoba.
+#
+# SSH-alagut: a MaxAPEX 1521-es portja csak engedelyezett IP-rol erheto el, ezert
+#   a maxapex-kfg kapcsolat a localhost:1521/XEPDB1 cimre mutat. A script az
+#   MAXAPEX_SSH gepen at (SSH-alias, kornyezetbol vagy .env-bol) megnyitja az
+#   alagutat, es kilepeskor (hiba eseten is) bezarja. Mas kapcsolatnal kimarad.
 # ============================================================================
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -31,6 +36,31 @@ $1
 exit" | grep -vE '^\s*$' | tail -1 | xargs; }
 
 for f in "$@"; do [ -f "$f" ] || { echo "Nincs ilyen fajl: $f" >&2; exit 1; }; done
+
+if [ "${CONN_NAME}" = maxapex-kfg ]; then
+  echo "== SSH-alagut =="
+  if [ -z "${MAXAPEX_SSH:-}" ] && [ -f .env ]; then
+    MAXAPEX_SSH=$(sed -n 's/^MAXAPEX_SSH=//p' .env | tail -1 | tr -d '"\r')
+  fi
+  : "${MAXAPEX_SSH:?Hianyzik a MAXAPEX_SSH (az engedelyezett IP-ju gep SSH-aliasa, pl. a .env-ben)}"
+  # Foglalt portnal leall: nem tudni, hogy a 1521 mogott melyik adatbazis van
+  if (exec 3<>/dev/tcp/127.0.0.1/1521) 2>/dev/null; then
+    echo "A helyi 1521-es port foglalt (nyitott alagut vagy helyi adatbazis) - zard be, es inditsd ujra." >&2
+    exit 1
+  fi
+  TUNNEL_DIR=$(mktemp -d)
+  close_tunnel() {
+    ssh -S "${TUNNEL_DIR}/ctl" -O exit "${MAXAPEX_SSH}" 2>/dev/null || true
+    rm -rf "${TUNNEL_DIR}"
+  }
+  trap close_tunnel EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  ssh -f -N -M -S "${TUNNEL_DIR}/ctl" -o ExitOnForwardFailure=yes -o ConnectTimeout=10 \
+    -o ServerAliveInterval=30 -L 127.0.0.1:1521:hermes.maxapex.net:1521 \
+    "${MAXAPEX_SSH}" </dev/null >/dev/null
+  echo "nyitva"
+fi
 
 echo "== 1/7 Celpeldany =="
 APEX_VER=$(q "select version_no from apex_release;")
