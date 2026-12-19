@@ -16,6 +16,10 @@ Ez a három változat közül az első. Ugyanezt a rendszert később Laravelre
 és Cloudflare-re ([budapest-transit-delays-v3](https://github.com/bozsikarmand/budapest-transit-delays-v3))
 is átírtam.
 
+Készült egy ASP.NET Core-port is C#-ban (Blazor, PostgreSQL):
+[budapest-transit-delays-aspnet](https://github.com/bozsikarmand/budapest-transit-delays-aspnet).
+Egyelőre helyben, Dockerben fut, nyilvános példánya nincs.
+
 ## Állapot
 
 Aktív, 2026. Az 1.0-s kiadás 2026-10-26-án készült el; az azóta készült
